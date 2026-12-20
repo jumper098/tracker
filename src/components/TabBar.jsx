@@ -1,60 +1,37 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
-const TABS = [
-  { id: 'eintrag',   icon: '✚', label: 'Eintrag'   },
-  { id: 'sessions',  icon: '♠', label: 'Sessions'  },
-  { id: 'rangliste', icon: '🏆', label: 'Rangliste' },
-  { id: 'grafik',    icon: '📈', label: 'Statistik' },
-  { id: 'awards',    icon: '🎖', label: 'Awards'    },
-  { id: 'turnier',   icon: '🎰', label: 'Turnier'   },
+const I = {
+  tisch: <><ellipse cx="12" cy="12" rx="9" ry="6"/><path d="M3 12v2c0 3.3 4 6 9 6s9-2.7 9-6v-2"/></>,
+  abende: <><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></>,
+  rangliste: <><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></>,
+}
+
+export const TABS = [
+  { id: 'tisch', label: 'Tisch' },
+  { id: 'abende', label: 'Abende' },
+  { id: 'rangliste', label: 'Rangliste' },
 ]
 
 export default function TabBar({ active, onChange }) {
-  const navRef = useRef(null)
-
   const [hidden, setHidden] = useState(false)
 
+  // Bei offener Tastatur ausblenden
   useEffect(() => {
-    function updateBottom() {
-      if (!navRef.current) return
-      if (window.visualViewport) {
-        const vv = window.visualViewport
-        const bottom = window.innerHeight - vv.height - vv.offsetTop
-        // If keyboard is open (viewport significantly smaller), hide tab bar
-        const keyboardOpen = vv.height < window.innerHeight * 0.75
-        setHidden(keyboardOpen)
-        if (!keyboardOpen) {
-          navRef.current.style.bottom = Math.max(0, bottom) + 'px'
-        }
-      }
-    }
-
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', updateBottom)
-      window.visualViewport.addEventListener('scroll', updateBottom)
-    }
-    window.addEventListener('resize', updateBottom)
-    updateBottom()
-
-    return () => {
-      if (window.visualViewport) {
-        window.visualViewport.removeEventListener('resize', updateBottom)
-        window.visualViewport.removeEventListener('scroll', updateBottom)
-      }
-      window.removeEventListener('resize', updateBottom)
-    }
+    const vv = window.visualViewport
+    if (!vv) return
+    const update = () => setHidden(vv.height < window.innerHeight * 0.75)
+    vv.addEventListener('resize', update)
+    return () => vv.removeEventListener('resize', update)
   }, [])
 
+  if (hidden) return null
   return (
-    <nav ref={navRef} className="tab-bar" style={{ display: hidden ? 'none' : 'flex' }}>
+    <nav className="tab-bar" aria-label="Hauptnavigation">
       {TABS.map(t => (
-        <button
-          key={t.id}
-          className={`tab-btn ${active === t.id ? 'active' : ''}`}
-          onClick={() => onChange(t.id)}
-        >
-          <span className="tab-icon">{t.icon}</span>
-          {t.label}
+        <button key={t.id} className={`tab-btn ${active === t.id ? 'active' : ''}`} aria-current={active === t.id ? 'page' : undefined} onClick={() => onChange(t.id)}>
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{I[t.id]}</svg>
+          <span>{t.label}</span>
+          <span className="dot" aria-hidden="true" />
         </button>
       ))}
     </nav>

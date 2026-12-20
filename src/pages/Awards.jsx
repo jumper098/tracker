@@ -85,13 +85,7 @@ export default function Awards({ sessions, tournaments, avatars = {} }) {
   const totalAchs = ACHIEVEMENTS.length
 
   return (
-    <div style={{ padding: '20px 16px 100px' }}>
-      {/* Header */}
-      <div style={{ textAlign: 'center', marginBottom: '20px', paddingTop: '12px' }}>
-        <div className="font-display" style={{ fontSize: '1.3rem', color: 'var(--gold)', letterSpacing: '0.15em' }}>
-          ♠ AWARDS
-        </div>
-      </div>
+    <div style={{ padding: '8px 16px 20px', maxWidth: 600, margin: '0 auto' }}>
 
       {/* Year filter */}
       <div style={{ display: 'flex', gap: '6px', marginBottom: '16px' }}>
@@ -99,8 +93,8 @@ export default function Awards({ sessions, tournaments, avatars = {} }) {
           <button key={y} onClick={() => { setYearFilter(y); setSelectedPlayer(null) }} className="btn-ghost"
             style={{
               flex: 1, textAlign: 'center',
-              background: yearFilter === y ? 'rgba(201,168,76,0.2)' : undefined,
-              borderColor: yearFilter === y ? 'rgba(201,168,76,0.5)' : undefined,
+              background: yearFilter === y ? 'rgba(var(--gold-rgb),0.2)' : undefined,
+              borderColor: yearFilter === y ? 'rgba(var(--gold-rgb),0.5)' : undefined,
               color: yearFilter === y ? 'var(--gold-light)' : undefined,
             }}>
             {y === 'all' ? 'Alle' : y}
@@ -117,14 +111,14 @@ export default function Awards({ sessions, tournaments, avatars = {} }) {
           style={{
             flexShrink: 0, width: '80px', textAlign: 'center', cursor: 'pointer',
             padding: '12px 8px', borderRadius: '12px',
-            border: `1.5px solid ${selectedPlayer === 'all' ? 'rgba(201,168,76,0.6)' : 'rgba(201,168,76,0.15)'}`,
-            background: selectedPlayer === 'all' ? 'rgba(201,168,76,0.12)' : 'rgba(255,255,255,0.02)',
+            border: `1.5px solid ${selectedPlayer === 'all' ? 'rgba(var(--gold-rgb),0.6)' : 'rgba(var(--gold-rgb),0.15)'}`,
+            background: selectedPlayer === 'all' ? 'rgba(var(--gold-rgb),0.12)' : 'rgba(var(--fg-rgb),0.02)',
             transition: 'all 0.2s',
           }}>
           <div style={{
             width: '44px', height: '44px', borderRadius: '50%',
-            background: selectedPlayer === 'all' ? 'rgba(201,168,76,0.2)' : 'rgba(201,168,76,0.06)',
-            border: `2px solid ${selectedPlayer === 'all' ? 'var(--gold)' : 'rgba(201,168,76,0.25)'}`,
+            background: selectedPlayer === 'all' ? 'rgba(var(--gold-rgb),0.2)' : 'rgba(var(--gold-rgb),0.06)',
+            border: `2px solid ${selectedPlayer === 'all' ? 'var(--gold)' : 'rgba(var(--gold-rgb),0.25)'}`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: '1.3rem', margin: '0 auto 6px',
           }}>🃏</div>
@@ -132,8 +126,8 @@ export default function Awards({ sessions, tournaments, avatars = {} }) {
             fontSize: '0.7rem', fontWeight: 600, marginBottom: '6px',
             color: selectedPlayer === 'all' ? 'var(--gold)' : 'var(--text-primary)',
           }}>Alle</div>
-          <div style={{ height: '4px', background: 'rgba(255,255,255,0.08)', borderRadius: '2px', overflow: 'hidden', marginBottom: '3px' }}>
-            <div style={{ height: '100%', borderRadius: '2px', width: '100%', background: selectedPlayer === 'all' ? 'var(--gold)' : 'rgba(201,168,76,0.3)' }} />
+          <div style={{ height: '4px', background: 'rgba(var(--fg-rgb),0.08)', borderRadius: '2px', overflow: 'hidden', marginBottom: '3px' }}>
+            <div style={{ height: '100%', borderRadius: '2px', width: '100%', background: selectedPlayer === 'all' ? 'var(--gold)' : 'rgba(var(--gold-rgb),0.3)' }} />
           </div>
           <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>
             {totalAchs}/{totalAchs}
@@ -150,8 +144,8 @@ export default function Awards({ sessions, tournaments, avatars = {} }) {
               style={{
                 flexShrink: 0, width: '80px', textAlign: 'center', cursor: 'pointer',
                 padding: '12px 8px', borderRadius: '12px',
-                border: `1.5px solid ${isSelected ? 'rgba(201,168,76,0.6)' : 'rgba(201,168,76,0.15)'}`,
-                background: isSelected ? 'rgba(201,168,76,0.12)' : 'rgba(255,255,255,0.02)',
+                border: `1.5px solid ${isSelected ? 'rgba(var(--gold-rgb),0.6)' : 'rgba(var(--gold-rgb),0.15)'}`,
+                background: isSelected ? 'rgba(var(--gold-rgb),0.12)' : 'rgba(var(--fg-rgb),0.02)',
                 transition: 'all 0.2s',
               }}>
               {/* Avatar */}
@@ -163,11 +157,11 @@ export default function Awards({ sessions, tournaments, avatars = {} }) {
                 whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
               }}>{name}</div>
               {/* Progress bar */}
-              <div style={{ height: '4px', background: 'rgba(255,255,255,0.08)', borderRadius: '2px', overflow: 'hidden', marginBottom: '3px' }}>
+              <div style={{ height: '4px', background: 'rgba(var(--fg-rgb),0.08)', borderRadius: '2px', overflow: 'hidden', marginBottom: '3px' }}>
                 <div style={{
                   height: '100%', borderRadius: '2px',
                   width: `${pct}%`,
-                  background: isSelected ? 'var(--gold)' : 'rgba(201,168,76,0.5)',
+                  background: isSelected ? 'var(--gold)' : 'rgba(var(--gold-rgb),0.5)',
                   transition: 'width 0.4s ease',
                 }} />
               </div>
@@ -183,7 +177,7 @@ export default function Awards({ sessions, tournaments, avatars = {} }) {
       {selectedPlayer && selectedPlayer !== 'all' && (
         <div style={{
           marginBottom: '16px', padding: '12px 16px', borderRadius: '10px',
-          background: 'rgba(201,168,76,0.08)', border: '1px solid rgba(201,168,76,0.25)',
+          background: 'rgba(var(--gold-rgb),0.08)', border: '1px solid rgba(var(--gold-rgb),0.25)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         }}>
           <span style={{ fontFamily: 'Cinzel, serif', fontSize: '0.8rem', color: 'var(--gold)' }}>
@@ -210,8 +204,8 @@ export default function Awards({ sessions, tournaments, avatars = {} }) {
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                 padding: '10px 14px', borderRadius: isOpen ? '10px 10px 0 0' : '10px',
                 background: TIER_COLORS[tier.level],
-                border: '1px solid rgba(255,255,255,0.08)',
-                borderBottom: isOpen ? 'none' : '1px solid rgba(255,255,255,0.08)',
+                border: '1px solid rgba(var(--fg-rgb),0.08)',
+                borderBottom: isOpen ? 'none' : '1px solid rgba(var(--fg-rgb),0.08)',
                 cursor: 'pointer', userSelect: 'none',
               }}>
               <div style={{ fontFamily: 'Cinzel, serif', fontSize: '0.75rem', letterSpacing: '0.1em', color: 'var(--text-primary)' }}>
@@ -229,8 +223,8 @@ export default function Awards({ sessions, tournaments, avatars = {} }) {
             {isOpen && (
               <div style={{
                 display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px',
-                padding: '10px', background: 'rgba(0,0,0,0.15)',
-                border: '1px solid rgba(255,255,255,0.08)',
+                padding: '10px', background:'rgba(var(--fg-rgb),0.05)',
+                border: '1px solid rgba(var(--fg-rgb),0.08)',
                 borderTop: 'none',
                 borderRadius: '0 0 10px 10px',
                 marginTop: '-1px',
@@ -239,8 +233,8 @@ export default function Awards({ sessions, tournaments, avatars = {} }) {
                 {[...tierAchs.filter(a => a.unlocked), ...tierAchs.filter(a => !a.unlocked)].map(a => (
                   <div key={a.id} style={{
                     borderRadius: '10px', padding: '14px 12px', textAlign: 'center',
-                    background: a.unlocked ? 'linear-gradient(135deg, rgba(201,168,76,0.1), rgba(201,168,76,0.04))' : 'rgba(255,255,255,0.02)',
-                    border: `1px solid ${a.unlocked ? 'rgba(201,168,76,0.3)' : 'rgba(255,255,255,0.05)'}`,
+                    background: a.unlocked ? 'linear-gradient(135deg, rgba(var(--gold-rgb),0.1), rgba(var(--gold-rgb),0.04))' : 'rgba(var(--fg-rgb),0.02)',
+                    border: `1px solid ${a.unlocked ? 'rgba(var(--gold-rgb),0.3)' : 'rgba(var(--fg-rgb),0.05)'}`,
                     opacity: a.unlocked ? 1 : 0.45,
                     transition: 'all 0.2s',
                   }}>
@@ -257,7 +251,7 @@ export default function Awards({ sessions, tournaments, avatars = {} }) {
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '3px', justifyContent: 'center', marginTop: '6px' }}>
                         {a.holders.map(h => (
                           <span key={h} style={{
-                            background: 'rgba(201,168,76,0.15)', border: '1px solid rgba(201,168,76,0.3)',
+                            background: 'rgba(var(--gold-rgb),0.15)', border: '1px solid rgba(var(--gold-rgb),0.3)',
                             borderRadius: '10px', padding: '1px 7px', fontSize: '0.62rem', color: 'var(--gold)',
                           }}>{h}</span>
                         ))}

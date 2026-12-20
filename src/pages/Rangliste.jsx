@@ -41,24 +41,24 @@ function NeighborCard({ playerName, seatingHistory, sessions, avatars }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: showBoth ? '1fr 1fr' : '1fr', gap: '8px', marginBottom: '12px' }}>
       {showBest && (
-        <div style={{ background: 'rgba(74,222,128,0.06)', border: '1px solid rgba(74,222,128,0.2)', borderRadius: '8px', padding: '10px 12px' }}>
+        <div style={{ background: 'rgba(var(--pos-rgb),0.06)', border: '1px solid rgba(var(--pos-rgb),0.2)', borderRadius: '8px', padding: '10px 12px' }}>
           <div style={{ fontSize: '0.6rem', color: 'var(--text-muted)', fontFamily: 'Cinzel, serif', letterSpacing: '0.08em', marginBottom: '6px' }}>🍀 GLÜCKSNACHBAR</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Avatar name={best.name} avatars={avatars} size={22} />
             <div>
-              <div style={{ fontSize: '0.82rem', color: '#4ade80', fontWeight: 600 }}>{best.name}</div>
+              <div style={{ fontSize: '0.82rem', color: 'var(--pos)', fontWeight: 600 }}>{best.name}</div>
               <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{best.wr}% · {best.n}×</div>
             </div>
           </div>
         </div>
       )}
       {showWorst && (
-        <div style={{ background: 'rgba(248,113,113,0.06)', border: '1px solid rgba(248,113,113,0.2)', borderRadius: '8px', padding: '10px 12px' }}>
+        <div style={{ background: 'rgba(var(--neg-rgb),0.06)', border: '1px solid rgba(var(--neg-rgb),0.2)', borderRadius: '8px', padding: '10px 12px' }}>
           <div style={{ fontSize: '0.6rem', color: 'var(--text-muted)', fontFamily: 'Cinzel, serif', letterSpacing: '0.08em', marginBottom: '6px' }}>💀 PECHVOGEL</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Avatar name={worst.name} avatars={avatars} size={22} />
             <div>
-              <div style={{ fontSize: '0.82rem', color: '#f87171', fontWeight: 600 }}>{worst.name}</div>
+              <div style={{ fontSize: '0.82rem', color: 'var(--neg)', fontWeight: 600 }}>{worst.name}</div>
               <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{worst.wr}% · {worst.n}×</div>
             </div>
           </div>
@@ -242,19 +242,14 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
   })()
 
   return (
-    <div style={{ padding: '20px 16px 100px' }}>
-      <div style={{ textAlign: 'center', marginBottom: '20px', paddingTop: '12px' }}>
-        <div className="font-display" style={{ fontSize: '1.3rem', color: 'var(--gold)', letterSpacing: '0.15em' }}>
-          ♠ RANGLISTE
-        </div>
-      </div>
+    <div style={{ padding: '8px 16px 20px', maxWidth: 600, margin: '0 auto' }}>
 
       {/* Live Quick Stats */}
       {quickStats && (
         <div style={{ marginBottom: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
-            <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#f87171', animation: 'pulse 1.5s infinite' }} />
-            <span style={{ fontFamily: 'Cinzel, serif', fontSize: '0.6rem', color: '#f87171', letterSpacing: '0.15em' }}>LIVE</span>
+            <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: 'var(--neg)', animation: 'pulse 1.5s infinite' }} />
+            <span style={{ fontFamily: 'Cinzel, serif', fontSize: '0.6rem', color: 'var(--neg)', letterSpacing: '0.15em' }}>LIVE</span>
           </div>
           <div style={{ display: 'flex', gap: '8px' }}>
             {[
@@ -274,7 +269,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
                 icon: '💰', label: 'BEST WIN',
                 value: quickStats.biggestWin.player ? formatEuroSign(quickStats.biggestWin.amount) : '—',
                 players: quickStats.biggestWin.player ? [quickStats.biggestWin.player] : [],
-                color: '#4ade80',
+                color: 'var(--pos)',
               },
               {
                 icon: '📅', label: 'DABEI STREAK',
@@ -317,8 +312,8 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
           <button key={y} onClick={() => setYearFilter(y)} className="btn-ghost"
             style={{
               flex: 1, textAlign: 'center',
-              background: yearFilter === y ? 'rgba(201,168,76,0.2)' : undefined,
-              borderColor: yearFilter === y ? 'rgba(201,168,76,0.5)' : undefined,
+              background: yearFilter === y ? 'rgba(var(--gold-rgb),0.2)' : undefined,
+              borderColor: yearFilter === y ? 'rgba(var(--gold-rgb),0.5)' : undefined,
               color: yearFilter === y ? 'var(--gold-light)' : undefined,
             }}>
             {y}
@@ -338,8 +333,8 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 16px' }}>
               {/* Rank — uniform size for all */}
               <div style={{ width: '36px', height: '36px', borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                background: i === 0 ? 'rgba(201,168,76,0.15)' : i === 1 ? 'rgba(148,163,184,0.1)' : i === 2 ? 'rgba(205,127,50,0.1)' : 'rgba(255,255,255,0.05)',
-                border: `1px solid ${i === 0 ? 'rgba(201,168,76,0.4)' : i === 1 ? 'rgba(148,163,184,0.25)' : i === 2 ? 'rgba(205,127,50,0.25)' : 'rgba(255,255,255,0.08)'}` }}>
+                background: i === 0 ? 'rgba(var(--gold-rgb),0.15)' : i === 1 ? 'rgba(148,163,184,0.1)' : i === 2 ? 'rgba(205,127,50,0.1)' : 'rgba(var(--fg-rgb),0.05)',
+                border: `1px solid ${i === 0 ? 'rgba(var(--gold-rgb),0.4)' : i === 1 ? 'rgba(148,163,184,0.25)' : i === 2 ? 'rgba(205,127,50,0.25)' : 'rgba(var(--fg-rgb),0.08)'}` }}>
                 {i < 3
                   ? <span style={{ fontSize: '1.1rem' }}>{MEDALS[i]}</span>
                   : <span style={{ fontFamily: 'Cinzel, serif', fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)' }}>{i + 1}</span>
@@ -355,7 +350,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
                 {(yearBadges[p.name] || []).length > 0 && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
                     {(yearBadges[p.name] || []).map((b, bi) => (
-                      <div key={bi} style={{ display: 'flex', alignItems: 'center', gap: '2px', background: 'rgba(255,255,255,0.05)', borderRadius: '4px', padding: '1px 5px' }}>
+                      <div key={bi} style={{ display: 'flex', alignItems: 'center', gap: '2px', background: 'rgba(var(--fg-rgb),0.05)', borderRadius: '4px', padding: '1px 5px' }}>
                         <span style={{ fontSize: '0.7rem' }}>{b.emoji}</span>
                         <span style={{ fontSize: '0.58rem', color: 'var(--text-muted)', fontFamily: 'Cinzel, serif', fontWeight: 600 }}>{b.year}</span>
                       </div>
@@ -371,14 +366,14 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
               </div>
 
               {/* Expand indicator */}
-              <div style={{ width: '28px', height: '28px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: isOpen ? 'rgba(201,168,76,0.15)' : 'rgba(255,255,255,0.05)', border: `1px solid ${isOpen ? 'rgba(201,168,76,0.3)' : 'rgba(255,255,255,0.08)'}`, flexShrink: 0, color: isOpen ? 'var(--gold)' : 'var(--text-muted)', fontSize: '0.7rem', transition: 'all 0.2s' }}>
+              <div style={{ width: '28px', height: '28px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: isOpen ? 'rgba(var(--gold-rgb),0.15)' : 'rgba(var(--fg-rgb),0.05)', border: `1px solid ${isOpen ? 'rgba(var(--gold-rgb),0.3)' : 'rgba(var(--fg-rgb),0.08)'}`, flexShrink: 0, color: isOpen ? 'var(--gold)' : 'var(--text-muted)', fontSize: '0.7rem', transition: 'all 0.2s' }}>
                 {isOpen ? '▲' : '▼'}
               </div>
             </div>
 
             {/* Expanded */}
             {isOpen && (
-              <div style={{ borderTop: '1px solid rgba(201,168,76,0.1)', padding: '14px 16px' }}
+              <div style={{ borderTop: '1px solid rgba(var(--gold-rgb),0.1)', padding: '14px 16px' }}
                 onClick={e => e.stopPropagation()}>
 
                 {/* H2H Button — top */}
@@ -400,7 +395,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
                     { label: 'Win Streak 🔥', value: p.longestWinStreak + '×' },
                     { label: 'Loss Streak 💀', value: p.longestLossStreak + '×' },
                   ].map(s => (
-                    <div key={s.label} style={{ background: 'rgba(0,0,0,0.2)', borderRadius: '8px', padding: '10px 8px', textAlign: 'center', border: '1px solid rgba(255,255,255,0.04)' }}>
+                    <div key={s.label} style={{ background:'rgba(var(--fg-rgb),0.05)', borderRadius: '8px', padding: '10px 8px', textAlign: 'center', border: '1px solid rgba(var(--fg-rgb),0.04)' }}>
                       <div className="font-display" style={{ fontSize: '0.85rem', color: 'var(--gold)' }}>{s.value}</div>
                       <div style={{ fontSize: '0.6rem', color: 'var(--text-muted)', marginTop: '3px', fontFamily: 'Cinzel, serif', letterSpacing: '0.06em' }}>{s.label}</div>
                     </div>
@@ -409,12 +404,12 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
 
                 {/* Best / Worst */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '12px' }}>
-                  <div style={{ background: 'rgba(74,222,128,0.06)', border: '1px solid rgba(74,222,128,0.2)', borderRadius: '8px', padding: '10px 12px' }}>
+                  <div style={{ background: 'rgba(var(--pos-rgb),0.06)', border: '1px solid rgba(var(--pos-rgb),0.2)', borderRadius: '8px', padding: '10px 12px' }}>
                     <div style={{ fontSize: '0.6rem', color: 'var(--text-muted)', fontFamily: 'Cinzel, serif', letterSpacing: '0.08em', marginBottom: '4px' }}>BESTE SESSION</div>
                     <div className="font-display profit-pos" style={{ fontSize: '0.95rem' }}>{p.bestWin !== -Infinity ? formatEuroSign(p.bestWin) : '—'}</div>
                     {p.bestWinDate && <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '3px' }}>{formatDate(p.bestWinDate)}</div>}
                   </div>
-                  <div style={{ background: 'rgba(248,113,113,0.06)', border: '1px solid rgba(248,113,113,0.2)', borderRadius: '8px', padding: '10px 12px' }}>
+                  <div style={{ background: 'rgba(var(--neg-rgb),0.06)', border: '1px solid rgba(var(--neg-rgb),0.2)', borderRadius: '8px', padding: '10px 12px' }}>
                     <div style={{ fontSize: '0.6rem', color: 'var(--text-muted)', fontFamily: 'Cinzel, serif', letterSpacing: '0.08em', marginBottom: '4px' }}>SCHLECHTESTE</div>
                     <div className="font-display profit-neg" style={{ fontSize: '0.95rem' }}>{p.worstLoss !== Infinity ? formatEuroSign(p.worstLoss) : '—'}</div>
                     {p.worstLossDate && <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '3px' }}>{formatDate(p.worstLossDate)}</div>}
@@ -428,13 +423,13 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
                 {p.sessions > 0 && (
                   <div style={{ marginBottom: '12px' }}>
                     <div style={{ display: 'flex', borderRadius: '6px', overflow: 'hidden', height: '8px', marginBottom: '4px' }}>
-                      <div style={{ flex: p.wins, background: '#4ade80', opacity: 0.8 }} />
-                      <div style={{ flex: p.losses, background: '#f87171', opacity: 0.8 }} />
+                      <div style={{ flex: p.wins, background: 'var(--pos)', opacity: 0.8 }} />
+                      <div style={{ flex: p.losses, background: 'var(--neg)', opacity: 0.8 }} />
                       <div style={{ flex: p.sessions - p.wins - p.losses, background: 'var(--text-muted)', opacity: 0.3 }} />
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.68rem', color: 'var(--text-muted)' }}>
-                      <span style={{ color: '#4ade80' }}>✓ {p.wins} Siege</span>
-                      <span style={{ color: '#f87171' }}>✗ {p.losses} Niederlagen</span>
+                      <span style={{ color: 'var(--pos)' }}>✓ {p.wins} Siege</span>
+                      <span style={{ color: 'var(--neg)' }}>✗ {p.losses} Niederlagen</span>
                     </div>
                   </div>
                 )}
@@ -455,7 +450,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
                         return (
                           <div key={s.id} style={{
                             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                            padding: '7px 0', borderBottom: '1px solid rgba(255,255,255,0.04)',
+                            padding: '7px 0', borderBottom: '1px solid rgba(var(--fg-rgb),0.04)',
                             fontSize: '0.82rem',
                           }}>
                             <span style={{ color: 'var(--text-muted)' }}>{formatDate(s.date)}</span>
@@ -496,8 +491,8 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
                 <button key={y} onClick={() => setH2hYear(y)} className="btn-ghost"
                   style={{
                     flex: 1, textAlign: 'center',
-                    background: h2hYear === y ? 'rgba(201,168,76,0.2)' : undefined,
-                    borderColor: h2hYear === y ? 'rgba(201,168,76,0.5)' : undefined,
+                    background: h2hYear === y ? 'rgba(var(--gold-rgb),0.2)' : undefined,
+                    borderColor: h2hYear === y ? 'rgba(var(--gold-rgb),0.5)' : undefined,
                     color: h2hYear === y ? 'var(--gold-light)' : undefined,
                     fontSize: '0.7rem', padding: '6px 4px',
                   }}>
@@ -524,7 +519,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
                   <div>
                     <Avatar name={h2hA} avatars={avatars} size={52} style={{ margin: '0 auto 6px', display: 'block' }} />
                     <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: '4px' }}>{h2hA}</div>
-                    <div className="font-display" style={{ fontSize: '2rem', color: '#4ade80' }}>{h2h.winsA}</div>
+                    <div className="font-display" style={{ fontSize: '2rem', color: 'var(--pos)' }}>{h2h.winsA}</div>
                   </div>
                   <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
                     VS<br />
@@ -541,8 +536,8 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
                 {h2h.total > 0 && (
                   <div style={{ marginBottom: '4px' }}>
                     <div style={{ display: 'flex', borderRadius: '6px', overflow: 'hidden', height: '8px' }}>
-                      <div style={{ flex: h2h.winsA, background: '#4ade80' }} />
-                      <div style={{ flex: h2h.draws, background: 'rgba(255,255,255,0.15)' }} />
+                      <div style={{ flex: h2h.winsA, background: 'var(--pos)' }} />
+                      <div style={{ flex: h2h.draws, background: 'rgba(var(--fg-rgb),0.15)' }} />
                       <div style={{ flex: h2h.winsB, background: '#60a5fa' }} />
                     </div>
                   </div>
@@ -568,7 +563,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
                   const bWins = row.aVal !== null && (row.lowerBetter ? row.bVal < row.aVal : row.bVal > row.aVal)
                   return (
                     <div key={row.label} style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: '6px', alignItems: 'center', marginBottom: '6px' }}>
-                      <div style={{ textAlign: 'right', fontFamily: 'Cinzel, serif', fontSize: '0.82rem', color: aWins ? '#4ade80' : 'var(--text-primary)', fontWeight: aWins ? 700 : 400 }}>
+                      <div style={{ textAlign: 'right', fontFamily: 'Cinzel, serif', fontSize: '0.82rem', color: aWins ? 'var(--pos)' : 'var(--text-primary)', fontWeight: aWins ? 700 : 400 }}>
                         {row.a}{aWins ? ' ✓' : ''}
                       </div>
                       <div style={{ textAlign: 'center', fontSize: '0.6rem', color: 'var(--text-muted)', fontFamily: 'Cinzel, serif', letterSpacing: '0.06em', minWidth: '60px' }}>{row.label}</div>
@@ -581,7 +576,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
 
                 {/* Beste / Schlechteste Sessions */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '12px' }}>
-                  <div style={{ background: 'rgba(74,222,128,0.06)', border: '1px solid rgba(74,222,128,0.15)', borderRadius: '8px', padding: '8px 10px' }}>
+                  <div style={{ background: 'rgba(var(--pos-rgb),0.06)', border: '1px solid rgba(var(--pos-rgb),0.15)', borderRadius: '8px', padding: '8px 10px' }}>
                     <div style={{ fontSize: '0.58rem', color: 'var(--text-muted)', fontFamily: 'Cinzel, serif', marginBottom: '6px' }}>BESTE SESSION</div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem' }}>
                       <div>
@@ -594,7 +589,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
                       </div>
                     </div>
                   </div>
-                  <div style={{ background: 'rgba(248,113,113,0.06)', border: '1px solid rgba(248,113,113,0.15)', borderRadius: '8px', padding: '8px 10px' }}>
+                  <div style={{ background: 'rgba(var(--neg-rgb),0.06)', border: '1px solid rgba(var(--neg-rgb),0.15)', borderRadius: '8px', padding: '8px 10px' }}>
                     <div style={{ fontSize: '0.58rem', color: 'var(--text-muted)', fontFamily: 'Cinzel, serif', marginBottom: '6px' }}>SCHLECHTESTE</div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem' }}>
                       <div>

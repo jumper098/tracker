@@ -7,7 +7,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 
 const BLIND_PRESETS = {
   turbo: {
-    label: '⚡ TURBO', color: '#f87171', desc: '12 Min · 10 Level', chips: 4200,
+    label: '⚡ TURBO', color: 'var(--neg)', desc: '12 Min · 10 Level', chips: 4200,
     blinds: [
       {sb:5,bb:10,duration:12},{sb:10,bb:25,duration:12},{sb:25,bb:50,duration:12},
       {sb:50,bb:100,duration:12},{sb:75,bb:150,duration:12},{sb:100,bb:200,duration:12},
@@ -16,7 +16,7 @@ const BLIND_PRESETS = {
     ]
   },
   standard: {
-    label: '♠ STANDARD', color: '#C9A84C', desc: '20 Min · 14 Level', chips: 4800,
+    label: '♠ STANDARD', color: 'var(--gold)', desc: '20 Min · 14 Level', chips: 4800,
     blinds: [
       {sb:5,bb:10,duration:20},{sb:10,bb:25,duration:20},{sb:25,bb:50,duration:20},
       {sb:35,bb:75,duration:20},{sb:50,bb:100,duration:20},{sb:75,bb:150,duration:20},
@@ -473,10 +473,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div style={{ padding: '20px 16px 100px' }}>
-      <div style={{ textAlign:'center', marginBottom:'20px', paddingTop:'12px' }}>
-        <div className="font-display" style={{ fontSize:'1.3rem', color:'var(--gold)', letterSpacing:'0.15em' }}>♠ TURNIER</div>
-      </div>
+    <div style={{ padding: '8px 16px 20px', maxWidth: 600, margin: '0 auto' }}>
 
       {/* Sub nav — always visible except during live view */}
       {view !== 'live' && (
@@ -490,9 +487,9 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
             <button key={v.id} onClick={() => setView(v.id)} className="btn-ghost"
               style={{
                 flex:1, textAlign:'center', fontSize:'0.65rem',
-                background: view===v.id ? 'rgba(201,168,76,0.2)' : undefined,
-                borderColor: v.id==='live' ? 'rgba(248,113,113,0.5)' : view===v.id ? 'rgba(201,168,76,0.5)' : undefined,
-                color: v.id==='live' ? '#f87171' : view===v.id ? 'var(--gold-light)' : undefined,
+                background: view===v.id ? 'rgba(var(--gold-rgb),0.2)' : undefined,
+                borderColor: v.id==='live' ? 'rgba(var(--neg-rgb),0.5)' : view===v.id ? 'rgba(var(--gold-rgb),0.5)' : undefined,
+                color: v.id==='live' ? 'var(--neg)' : view===v.id ? 'var(--gold-light)' : undefined,
               }}>{v.label}</button>
           ))}
         </div>
@@ -529,7 +526,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                 if (p.key !== 'custom') { setBlinds(p.blinds.map(b=>({...b}))); setTChips(String(p.chips)) }
               }} className="btn-ghost" style={{
                 padding:'8px 4px', textAlign:'center',
-                background: preset===p.key ? 'rgba(201,168,76,0.15)' : undefined,
+                background: preset===p.key ? 'rgba(var(--gold-rgb),0.15)' : undefined,
                 borderColor: preset===p.key ? p.color : undefined,
               }}>
                 <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.62rem', color: preset===p.key ? p.color : 'var(--text-muted)' }}>{p.label}</div>
@@ -541,13 +538,13 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
           {/* Blind table */}
           <div className="card" style={{ marginBottom:'14px' }}>
             <div className="font-display" style={{ fontSize:'0.75rem', color:'var(--gold)', letterSpacing:'0.1em', marginBottom:'12px' }}>BLIND STRUKTUR</div>
-            <div style={{ display:'flex', gap:'8px', alignItems:'center', marginBottom:'10px', padding:'8px 10px', borderRadius:'8px', background:'rgba(201,168,76,0.05)', border:'1px solid rgba(201,168,76,0.15)' }}>
+            <div style={{ display:'flex', gap:'8px', alignItems:'center', marginBottom:'10px', padding:'8px 10px', borderRadius:'8px', background:'rgba(var(--gold-rgb),0.05)', border:'1px solid rgba(var(--gold-rgb),0.15)' }}>
               <span style={{ fontSize:'0.7rem', color:'var(--text-muted)', fontFamily:'Cinzel,serif', whiteSpace:'nowrap' }}>Alle Level:</span>
               <input className="input-field" type="number" placeholder="Min" value={globalDur} onChange={e=>setGlobalDur(e.target.value)} style={{ width:'70px', textAlign:'center' }} />
               <button className="btn-ghost" style={{ flex:1, fontSize:'0.65rem' }}
                 onClick={() => { const d=parseInt(globalDur); if(d) setBlinds(prev=>prev.map(b=>b.pause?b:{...b,duration:d})) }}>✓ Übernehmen</button>
             </div>
-            <div style={{ display:'grid', gridTemplateColumns:'24px 1fr 1fr 56px 36px', gap:'4px', padding:'4px 6px', borderRadius:'6px', background:'rgba(201,168,76,0.08)', marginBottom:'6px' }}>
+            <div style={{ display:'grid', gridTemplateColumns:'24px 1fr 1fr 56px 36px', gap:'4px', padding:'4px 6px', borderRadius:'6px', background:'rgba(var(--gold-rgb),0.08)', marginBottom:'6px' }}>
               {['#','SB','BB','MIN',''].map((h,i) => (
                 <div key={i} style={{ fontFamily:'Cinzel,serif', fontSize:'0.52rem', color:'var(--gold)', textAlign:'center' }}>{h}</div>
               ))}
@@ -618,7 +615,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                   setPayouts(pcts.map((pct,i)=>({place:i+1,pct})))
                 }}>⚡ Auto</button>
             </div>
-            <div style={{ fontSize:'0.75rem', color:payouts.reduce((s,p)=>s+(p.pct||0),0)===100?'#4ade80':'#f87171', textAlign:'right', marginTop:'8px' }}>
+            <div style={{ fontSize:'0.75rem', color:payouts.reduce((s,p)=>s+(p.pct||0),0)===100?'var(--pos)':'var(--neg)', textAlign:'right', marginTop:'8px' }}>
               Gesamt: {payouts.reduce((s,p)=>s+(p.pct||0),0).toFixed(1)}%{payouts.reduce((s,p)=>s+(p.pct||0),0)===100&&' ✓'}
             </div>
           </div>
@@ -630,8 +627,8 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
               {players.map(name => (
                 <button key={name} onClick={()=>setTPlayers(prev=>prev.includes(name)?prev.filter(p=>p!==name):[...prev,name])}
                   style={{ padding:'6px 14px', borderRadius:'20px', cursor:'pointer', fontSize:'0.85rem',
-                    border:`1px solid ${tPlayers.includes(name)?'rgba(201,168,76,0.6)':'rgba(255,255,255,0.1)'}`,
-                    background:tPlayers.includes(name)?'rgba(201,168,76,0.15)':'transparent',
+                    border:`1px solid ${tPlayers.includes(name)?'rgba(var(--gold-rgb),0.6)':'rgba(var(--fg-rgb),0.1)'}`,
+                    background:tPlayers.includes(name)?'rgba(var(--gold-rgb),0.15)':'transparent',
                     color:tPlayers.includes(name)?'var(--gold)':'var(--text-muted)' }}>
                   {tPlayers.includes(name)?'✓ ':''}{name}
                 </button>
@@ -645,15 +642,15 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
 
       {/* ── RESUME BANNER — shown when tournament is running but user is in overview ── */}
       {t && view !== 'live' && (
-        <div style={{ marginBottom:'16px', padding:'14px 16px', borderRadius:'12px', background:'rgba(74,222,128,0.08)', border:'1px solid rgba(74,222,128,0.3)', display:'flex', alignItems:'center', gap:'12px' }}>
+        <div style={{ marginBottom:'16px', padding:'14px 16px', borderRadius:'12px', background:'rgba(var(--pos-rgb),0.08)', border:'1px solid rgba(var(--pos-rgb),0.3)', display:'flex', alignItems:'center', gap:'12px' }}>
           <div style={{ fontSize:'1.2rem' }}>🔴</div>
           <div style={{ flex:1 }}>
-            <div className="font-display" style={{ fontSize:'0.75rem', color:'#4ade80', letterSpacing:'0.1em' }}>{t.name}</div>
+            <div className="font-display" style={{ fontSize:'0.75rem', color:'var(--pos)', letterSpacing:'0.1em' }}>{t.name}</div>
             <div style={{ fontSize:'0.7rem', color:'var(--text-muted)', marginTop:'2px' }}>
               Level {realLevelNum} · {activePlayers} im Spiel · {totalPot}€ Pot
             </div>
           </div>
-          <button onClick={()=>setView('live')} style={{ padding:'9px 16px', borderRadius:'8px', border:'1px solid rgba(74,222,128,0.5)', background:'rgba(74,222,128,0.15)', color:'#4ade80', fontFamily:'Cinzel,serif', fontSize:'0.7rem', letterSpacing:'0.08em', cursor:'pointer', flexShrink:0 }}>
+          <button onClick={()=>setView('live')} style={{ padding:'9px 16px', borderRadius:'8px', border:'1px solid rgba(var(--pos-rgb),0.5)', background:'rgba(var(--pos-rgb),0.15)', color:'var(--pos)', fontFamily:'Cinzel,serif', fontSize:'0.7rem', letterSpacing:'0.08em', cursor:'pointer', flexShrink:0 }}>
             ▶ FORTSETZEN
           </button>
         </div>
@@ -662,23 +659,23 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
       {/* ── LIVE ── */}
       {t && view === 'live' && (() => {
         if (tvMode) return (
-          <div style={{ position:'fixed',inset:0,background:'#0a0a0c',zIndex:1000,display:'flex',flexDirection:'column',padding:'14px 20px',fontFamily:'Cinzel,serif',overflow:'hidden' }}>
+          <div style={{ position:'fixed',inset:0,background:'var(--bg)',zIndex:1000,display:'flex',flexDirection:'column',padding:'14px 20px',fontFamily:'Cinzel,serif',overflow:'hidden' }}>
 
             {/* Top bar */}
             <div style={{ display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'16px',flexShrink:0 }}>
               <div style={{ fontSize:'1.1rem',color:'var(--gold)',letterSpacing:'0.2em' }}>🎰 {t.name}</div>
               <div style={{ display:'flex',gap:'10px' }}>
                 <button onClick={()=>{ if(lvl>0) advanceLevel(t,lvl-1) }} disabled={lvl===0}
-                  style={{ padding:'10px 18px',borderRadius:'8px',border:'1px solid rgba(255,255,255,0.12)',background:'rgba(255,255,255,0.05)',color:'var(--text-muted)',fontFamily:'Cinzel,serif',fontSize:'1rem',cursor:'pointer',opacity:lvl===0?0.3:1 }}>◄</button>
+                  style={{ padding:'10px 18px',borderRadius:'8px',border:'1px solid rgba(var(--fg-rgb),0.12)',background:'rgba(var(--fg-rgb),0.05)',color:'var(--text-muted)',fontFamily:'Cinzel,serif',fontSize:'1rem',cursor:'pointer',opacity:lvl===0?0.3:1 }}>◄</button>
                 <button onClick={()=>{ if(lvl<t.blinds.length-1) advanceLevel(t,lvl+1) }} disabled={lvl>=t.blinds.length-1}
-                  style={{ padding:'10px 18px',borderRadius:'8px',border:'1px solid rgba(255,255,255,0.12)',background:'rgba(255,255,255,0.05)',color:'var(--text-muted)',fontFamily:'Cinzel,serif',fontSize:'1rem',cursor:'pointer',opacity:lvl>=t.blinds.length-1?0.3:1 }}>►</button>
-                <button onClick={syncFromServer} style={{ padding:'10px 18px',borderRadius:'8px',border:'1px solid rgba(74,222,128,0.3)',background:'rgba(74,222,128,0.08)',color:'#4ade80',fontFamily:'Cinzel,serif',fontSize:'1rem',cursor:'pointer' }} title="Synchronisieren">↻</button>
-                <button onClick={toggleTimer} style={{ padding:'10px 28px',borderRadius:'8px',border:`1px solid ${t.timerPaused?'rgba(74,222,128,0.5)':'rgba(248,113,113,0.4)'}`,background:t.timerPaused?'rgba(74,222,128,0.12)':'rgba(248,113,113,0.1)',color:t.timerPaused?'#4ade80':'#f87171',fontFamily:'Cinzel,serif',fontSize:'0.9rem',cursor:'pointer',letterSpacing:'0.1em' }}>
+                  style={{ padding:'10px 18px',borderRadius:'8px',border:'1px solid rgba(var(--fg-rgb),0.12)',background:'rgba(var(--fg-rgb),0.05)',color:'var(--text-muted)',fontFamily:'Cinzel,serif',fontSize:'1rem',cursor:'pointer',opacity:lvl>=t.blinds.length-1?0.3:1 }}>►</button>
+                <button onClick={syncFromServer} style={{ padding:'10px 18px',borderRadius:'8px',border:'1px solid rgba(var(--pos-rgb),0.3)',background:'rgba(var(--pos-rgb),0.08)',color:'var(--pos)',fontFamily:'Cinzel,serif',fontSize:'1rem',cursor:'pointer' }} title="Synchronisieren">↻</button>
+                <button onClick={toggleTimer} style={{ padding:'10px 28px',borderRadius:'8px',border:`1px solid ${t.timerPaused?'rgba(var(--pos-rgb),0.5)':'rgba(var(--neg-rgb),0.4)'}`,background:t.timerPaused?'rgba(var(--pos-rgb),0.12)':'rgba(var(--neg-rgb),0.1)',color:t.timerPaused?'var(--pos)':'var(--neg)',fontFamily:'Cinzel,serif',fontSize:'0.9rem',cursor:'pointer',letterSpacing:'0.1em' }}>
                   {t.timerPaused ? '▶ WEITER' : '⏸ PAUSE'}
                 </button>
-                <button onClick={syncFromServer} style={{ padding:'10px 18px',borderRadius:'8px',border:'1px solid rgba(74,222,128,0.3)',background:'rgba(74,222,128,0.08)',color:'#4ade80',fontFamily:'Cinzel,serif',fontSize:'1rem',cursor:'pointer' }} title="Synchronisieren">↻</button>
-                <button onClick={()=>{ setManagePlayers(true); setRemoveAsk(null) }} style={{ padding:'10px 18px',borderRadius:'8px',border:'1px solid rgba(74,222,128,0.3)',background:'rgba(74,222,128,0.08)',color:'#4ade80',fontFamily:'Cinzel,serif',fontSize:'1rem',cursor:'pointer' }}>👥</button>
-                <button onClick={()=>setTvMode(false)} style={{ padding:'10px 18px',borderRadius:'8px',border:'1px solid rgba(255,255,255,0.15)',background:'rgba(255,255,255,0.06)',color:'var(--text-muted)',fontFamily:'Cinzel,serif',fontSize:'0.8rem',cursor:'pointer' }}>✕ EXIT</button>
+                <button onClick={syncFromServer} style={{ padding:'10px 18px',borderRadius:'8px',border:'1px solid rgba(var(--pos-rgb),0.3)',background:'rgba(var(--pos-rgb),0.08)',color:'var(--pos)',fontFamily:'Cinzel,serif',fontSize:'1rem',cursor:'pointer' }} title="Synchronisieren">↻</button>
+                <button onClick={()=>{ setManagePlayers(true); setRemoveAsk(null) }} style={{ padding:'10px 18px',borderRadius:'8px',border:'1px solid rgba(var(--pos-rgb),0.3)',background:'rgba(var(--pos-rgb),0.08)',color:'var(--pos)',fontFamily:'Cinzel,serif',fontSize:'1rem',cursor:'pointer' }}>👥</button>
+                <button onClick={()=>setTvMode(false)} style={{ padding:'10px 18px',borderRadius:'8px',border:'1px solid rgba(var(--fg-rgb),0.15)',background:'rgba(var(--fg-rgb),0.06)',color:'var(--text-muted)',fontFamily:'Cinzel,serif',fontSize:'0.8rem',cursor:'pointer' }}>✕ EXIT</button>
               </div>
             </div>
 
@@ -689,7 +686,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
               <div style={{ display:'flex',flexDirection:'column',gap:'10px',minHeight:0 }}>
 
                 {/* Timer + Blinds block */}
-                <div style={{ textAlign:'center',background:'rgba(0,0,0,0.35)',borderRadius:'18px',border:`2px solid ${isPause?'rgba(96,165,250,0.4)':timerColor+'66'}`,padding:'12px 24px 10px',flex:'1 1 0',display:'flex',flexDirection:'column',justifyContent:'space-between',minHeight:0,overflow:'hidden' }}>
+                <div style={{ textAlign:'center',background:'rgba(var(--fg-rgb),0.05)',borderRadius:'18px',border:`2px solid ${isPause?'rgba(96,165,250,0.4)':timerColor+'66'}`,padding:'12px 24px 10px',flex:'1 1 0',display:'flex',flexDirection:'column',justifyContent:'space-between',minHeight:0,overflow:'hidden' }}>
 
                   {/* Level label */}
                   <div style={{ flexShrink:0 }}>
@@ -708,12 +705,12 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
 
                   {/* Blinds */}
                   {!isPause && (
-                    <div style={{ display:'flex',justifyContent:'center',gap:'0',background:'rgba(201,168,76,0.06)',borderRadius:'12px',border:'1px solid rgba(201,168,76,0.15)',overflow:'hidden',flexShrink:0 }}>
+                    <div style={{ display:'flex',justifyContent:'center',gap:'0',background:'rgba(var(--gold-rgb),0.06)',borderRadius:'12px',border:'1px solid rgba(var(--gold-rgb),0.15)',overflow:'hidden',flexShrink:0 }}>
                       <div style={{ flex:1,textAlign:'center',padding:'12px 16px' }}>
                         <div style={{ fontSize:'clamp(0.5rem,0.8vw,0.7rem)',color:'var(--text-muted)',letterSpacing:'0.2em',marginBottom:'6px' }}>SMALL BLIND</div>
                         <div style={{ fontSize:'clamp(2.2rem,5vw,4.5rem)',color:'var(--gold)',lineHeight:1 }}>{currentBlind?.sb}</div>
                       </div>
-                      <div style={{ width:'1px',background:'rgba(201,168,76,0.2)',margin:'8px 0' }} />
+                      <div style={{ width:'1px',background:'rgba(var(--gold-rgb),0.2)',margin:'8px 0' }} />
                       <div style={{ flex:1,textAlign:'center',padding:'12px 16px' }}>
                         <div style={{ fontSize:'clamp(0.5rem,0.8vw,0.7rem)',color:'var(--text-muted)',letterSpacing:'0.2em',marginBottom:'6px' }}>BIG BLIND</div>
                         <div style={{ fontSize:'clamp(2.2rem,5vw,4.5rem)',color:'var(--gold)',lineHeight:1 }}>{currentBlind?.bb}</div>
@@ -736,12 +733,12 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                 {/* Stats row */}
                 <div style={{ display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'10px',flexShrink:0 }}>
                   {[
-                    {label:'GESAMTPOT',value:totalPot+'€',color:'#4ade80'},
+                    {label:'GESAMTPOT',value:totalPot+'€',color:'var(--pos)'},
                     {label:'CHIPS',value:totalChips.toLocaleString(),color:'#38bdf8'},
                     {label:'Ø STACK',value:avgStack.toLocaleString(),color:'#a78bfa'},
                     {label:'REBUYS',value:totalRebuys,color:'#f472b6'},
                   ].map(s=>(
-                    <div key={s.label} style={{ textAlign:'center',padding:'16px 8px',borderRadius:'12px',background:'rgba(0,0,0,0.3)',border:'1px solid rgba(255,255,255,0.07)' }}>
+                    <div key={s.label} style={{ textAlign:'center',padding:'16px 8px',borderRadius:'12px',background:'rgba(var(--fg-rgb),0.05)',border:'1px solid rgba(var(--fg-rgb),0.07)' }}>
                       <div style={{ fontSize:'clamp(0.5rem,0.8vw,0.7rem)',color:'var(--text-muted)',letterSpacing:'0.12em',marginBottom:'8px' }}>{s.label}</div>
                       <div style={{ fontSize:'clamp(1.8rem,3.5vw,3rem)',color:s.color,lineHeight:1 }}>{s.value}</div>
                     </div>
@@ -752,7 +749,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                 {t.payouts.some(p=>p.pct>0) && (
                   <div style={{ display:'flex',gap:'10px',flexShrink:0 }}>
                     {t.payouts.filter(p=>p.pct>0).map((p,i)=>(
-                      <div key={i} style={{ flex:1,textAlign:'center',padding:'14px 8px',borderRadius:'12px',background:'rgba(0,0,0,0.3)',border:'1px solid rgba(201,168,76,0.18)' }}>
+                      <div key={i} style={{ flex:1,textAlign:'center',padding:'14px 8px',borderRadius:'12px',background:'rgba(var(--fg-rgb),0.05)',border:'1px solid rgba(var(--gold-rgb),0.18)' }}>
                         <div style={{ fontSize:'clamp(1.2rem,2vw,1.6rem)',marginBottom:'6px' }}>{['🥇','🥈','🥉'][i]||`${i+1}.`}</div>
                         <div style={{ fontSize:'clamp(1.6rem,3vw,2.6rem)',color:'var(--gold)',lineHeight:1 }}>{Math.round(totalPot*p.pct/100)}€</div>
                         <div style={{ fontSize:'clamp(0.55rem,0.9vw,0.75rem)',color:'var(--text-muted)',marginTop:'4px' }}>{p.pct}%</div>
@@ -764,30 +761,30 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
 
               {/* RIGHT — Players */}
               <div style={{ display:'flex',flexDirection:'column',gap:'8px',overflowY:'auto',minHeight:0 }}>
-                <div style={{ fontSize:'clamp(0.6rem,0.9vw,0.75rem)',color:'#4ade80',letterSpacing:'0.2em',marginBottom:'4px',flexShrink:0 }}>IM SPIEL ({activePlayers})</div>
+                <div style={{ fontSize:'clamp(0.6rem,0.9vw,0.75rem)',color:'var(--pos)',letterSpacing:'0.2em',marginBottom:'4px',flexShrink:0 }}>IM SPIEL ({activePlayers})</div>
                 {t.players.filter(p=>!p.eliminated).map(p=>(
-                  <div key={p.name} style={{ display:'flex',alignItems:'center',gap:'10px',padding:'12px 14px',borderRadius:'12px',background:'rgba(74,222,128,0.06)',border:'1px solid rgba(74,222,128,0.18)',flexShrink:0 }}>
+                  <div key={p.name} style={{ display:'flex',alignItems:'center',gap:'10px',padding:'12px 14px',borderRadius:'12px',background:'rgba(var(--pos-rgb),0.06)',border:'1px solid rgba(var(--pos-rgb),0.18)',flexShrink:0 }}>
                     <Avatar name={p.name} avatars={avatars} size={38} />
                     <span style={{ flex:1,fontSize:'clamp(0.9rem,1.5vw,1.2rem)',color:'var(--text-primary)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>{p.name}</span>
                     {(p.rebuys||0)>0 && <span style={{ fontSize:'0.8rem',color:'#f472b6',background:'rgba(244,114,182,0.12)',border:'1px solid rgba(244,114,182,0.3)',borderRadius:'6px',padding:'3px 8px',flexShrink:0 }}>{p.rebuys}×R</span>}
                     <button onClick={()=>setRebuyConfirm(p.name)} style={{ padding:'6px 12px',borderRadius:'6px',border:'1px solid rgba(244,114,182,0.4)',background:'rgba(244,114,182,0.1)',color:'#f472b6',fontSize:'0.8rem',cursor:'pointer',flexShrink:0 }}>+R</button>
-                    <button onClick={()=>eliminatePlayer(p.name)} style={{ padding:'6px 12px',borderRadius:'6px',border:'1px solid rgba(248,113,113,0.35)',background:'rgba(248,113,113,0.08)',color:'#f87171',fontSize:'0.8rem',cursor:'pointer',flexShrink:0 }}>✕</button>
+                    <button onClick={()=>eliminatePlayer(p.name)} style={{ padding:'6px 12px',borderRadius:'6px',border:'1px solid rgba(var(--neg-rgb),0.35)',background:'rgba(var(--neg-rgb),0.08)',color:'var(--neg)',fontSize:'0.8rem',cursor:'pointer',flexShrink:0 }}>✕</button>
                   </div>
                 ))}
 
                 {t.players.filter(p=>p.eliminated).length>0 && (
                   <>
-                    <div style={{ fontSize:'clamp(0.6rem,0.9vw,0.75rem)',color:'#f87171',letterSpacing:'0.2em',marginTop:'10px',marginBottom:'4px',flexShrink:0 }}>AUSGESCHIEDEN</div>
+                    <div style={{ fontSize:'clamp(0.6rem,0.9vw,0.75rem)',color:'var(--neg)',letterSpacing:'0.2em',marginTop:'10px',marginBottom:'4px',flexShrink:0 }}>AUSGESCHIEDEN</div>
                     {[...t.players.filter(p=>p.eliminated)].sort((a,b)=>(a.place||99)-(b.place||99)).map(p=>{
                       const medal=p.place===1?'🥇':p.place===2?'🥈':p.place===3?'🥉':`${p.place}.`
                       const prize=t.payouts[p.place-1]?Math.round(totalPot*t.payouts[p.place-1].pct/100):0
                       return (
-                        <div key={p.name} style={{ display:'flex',alignItems:'center',gap:'8px',padding:'10px 12px',borderRadius:'10px',background:'rgba(248,113,113,0.05)',border:'1px solid rgba(248,113,113,0.12)',flexShrink:0 }}>
+                        <div key={p.name} style={{ display:'flex',alignItems:'center',gap:'8px',padding:'10px 12px',borderRadius:'10px',background:'rgba(var(--neg-rgb),0.05)',border:'1px solid rgba(var(--neg-rgb),0.12)',flexShrink:0 }}>
                           <span style={{ fontSize:'1rem',minWidth:'24px' }}>{medal}</span>
                           <Avatar name={p.name} avatars={avatars} size={30} />
-                          <span style={{ flex:1,fontSize:'clamp(0.85rem,1.3vw,1.05rem)',color:'#f87171',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>{p.name}</span>
-                          {prize>0 && <span style={{ fontSize:'clamp(0.8rem,1.2vw,1rem)',color:'#4ade80',fontFamily:'Cinzel,serif',flexShrink:0 }}>+{prize}€</span>}
-                          <button onClick={()=>rejoinPlayer(p.name)} style={{ width:'28px',height:'28px',borderRadius:'50%',border:'1px solid rgba(74,222,128,0.5)',background:'rgba(74,222,128,0.12)',color:'#4ade80',fontSize:'1.1rem',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0 }}>+</button>
+                          <span style={{ flex:1,fontSize:'clamp(0.85rem,1.3vw,1.05rem)',color:'var(--neg)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>{p.name}</span>
+                          {prize>0 && <span style={{ fontSize:'clamp(0.8rem,1.2vw,1rem)',color:'var(--pos)',fontFamily:'Cinzel,serif',flexShrink:0 }}>+{prize}€</span>}
+                          <button onClick={()=>rejoinPlayer(p.name)} style={{ width:'28px',height:'28px',borderRadius:'50%',border:'1px solid rgba(var(--pos-rgb),0.5)',background:'rgba(var(--pos-rgb),0.12)',color:'var(--pos)',fontSize:'1.1rem',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0 }}>+</button>
                         </div>
                       )
                     })}
@@ -817,17 +814,17 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
 
         return (
         <div>
-          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'12px', padding:'8px 12px', borderRadius:'8px', background:'rgba(0,0,0,0.2)', border:'1px solid rgba(255,255,255,0.06)' }}>
+          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'12px', padding:'8px 12px', borderRadius:'8px', background:'rgba(var(--fg-rgb),0.05)', border:'1px solid rgba(var(--fg-rgb),0.06)' }}>
             <span className="font-display" style={{ fontSize:'0.7rem', color:'var(--gold-light)' }}>{t.name}</span>
             <div style={{ display:'flex',alignItems:'center',gap:'8px' }}>
               <span style={{ fontSize:'0.7rem', color:'var(--text-muted)' }}>{activePlayers} im Spiel</span>
-              <button onClick={()=>{ setManagePlayers(true); setRemoveAsk(null) }} style={{ padding:'5px 12px',borderRadius:'7px',border:'1px solid rgba(74,222,128,0.35)',background:'rgba(74,222,128,0.08)',color:'#4ade80',fontFamily:'Cinzel,serif',fontSize:'0.6rem',letterSpacing:'0.06em',cursor:'pointer' }}>👥 Spieler</button>
-              <button onClick={()=>setTvMode(true)} style={{ padding:'5px 12px',borderRadius:'7px',border:'1px solid rgba(201,168,76,0.35)',background:'rgba(201,168,76,0.08)',color:'var(--gold)',fontFamily:'Cinzel,serif',fontSize:'0.6rem',letterSpacing:'0.06em',cursor:'pointer' }}>📺 TV</button>
+              <button onClick={()=>{ setManagePlayers(true); setRemoveAsk(null) }} style={{ padding:'5px 12px',borderRadius:'7px',border:'1px solid rgba(var(--pos-rgb),0.35)',background:'rgba(var(--pos-rgb),0.08)',color:'var(--pos)',fontFamily:'Cinzel,serif',fontSize:'0.6rem',letterSpacing:'0.06em',cursor:'pointer' }}>👥 Spieler</button>
+              <button onClick={()=>setTvMode(true)} style={{ padding:'5px 12px',borderRadius:'7px',border:'1px solid rgba(var(--gold-rgb),0.35)',background:'rgba(var(--gold-rgb),0.08)',color:'var(--gold)',fontFamily:'Cinzel,serif',fontSize:'0.6rem',letterSpacing:'0.06em',cursor:'pointer' }}>📺 TV</button>
             </div>
           </div>
 
           {/* Timer card */}
-          <div style={{ borderRadius:'14px', background:'rgba(0,0,0,0.35)', border:`1px solid ${isPause?'rgba(96,165,250,0.3)':'rgba(201,168,76,0.2)'}`, marginBottom:'14px', overflow:'hidden' }}>
+          <div style={{ borderRadius:'14px', background:'rgba(var(--fg-rgb),0.05)', border:`1px solid ${isPause?'rgba(96,165,250,0.3)':'rgba(var(--gold-rgb),0.2)'}`, marginBottom:'14px', overflow:'hidden' }}>
             {isPause ? (
               <div style={{ textAlign:'center', padding:'18px 16px 12px' }}>
                 <div className="font-display" style={{ fontSize:'0.6rem', color:'#60a5fa', letterSpacing:'0.18em', marginBottom:'6px' }}>☕ PAUSE</div>
@@ -843,20 +840,20 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                 <div style={{ textAlign:'center', padding:'18px 16px 10px' }}>
                   <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.55rem', color:'var(--text-muted)', letterSpacing:'0.18em', marginBottom:'4px' }}>LEVEL {realLevelNum}</div>
                   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:'10px' }}>
-                    <button onClick={()=>adjustTimer(-30)} style={{ padding:'6px 10px', borderRadius:'7px', border:'1px solid rgba(255,255,255,0.1)', background:'rgba(255,255,255,0.05)', color:'var(--text-muted)', fontFamily:'Cinzel,serif', fontSize:'0.65rem', cursor:'pointer' }}>−30s</button>
+                    <button onClick={()=>adjustTimer(-30)} style={{ padding:'6px 10px', borderRadius:'7px', border:'1px solid rgba(var(--fg-rgb),0.1)', background:'rgba(var(--fg-rgb),0.05)', color:'var(--text-muted)', fontFamily:'Cinzel,serif', fontSize:'0.65rem', cursor:'pointer' }}>−30s</button>
                     <div style={{ fontFamily:'Cinzel,serif', fontSize:'5rem', color:timerColor, lineHeight:1, letterSpacing:'0.05em' }}>{timerMin}:{timerSec}</div>
-                    <button onClick={()=>adjustTimer(30)} style={{ padding:'6px 10px', borderRadius:'7px', border:'1px solid rgba(255,255,255,0.1)', background:'rgba(255,255,255,0.05)', color:'var(--text-muted)', fontFamily:'Cinzel,serif', fontSize:'0.65rem', cursor:'pointer' }}>+30s</button>
+                    <button onClick={()=>adjustTimer(30)} style={{ padding:'6px 10px', borderRadius:'7px', border:'1px solid rgba(var(--fg-rgb),0.1)', background:'rgba(var(--fg-rgb),0.05)', color:'var(--text-muted)', fontFamily:'Cinzel,serif', fontSize:'0.65rem', cursor:'pointer' }}>+30s</button>
                   </div>
                 </div>
-                <div style={{ display:'grid', gridTemplateColumns:'1fr 1px 1fr 1px 1fr', background:'rgba(201,168,76,0.06)', borderTop:'1px solid rgba(201,168,76,0.2)' }}>
+                <div style={{ display:'grid', gridTemplateColumns:'1fr 1px 1fr 1px 1fr', background:'rgba(var(--gold-rgb),0.06)', borderTop:'1px solid rgba(var(--gold-rgb),0.2)' }}>
                   {[
                     {label:'SMALL BLIND', value:currentBlind?.sb},
                     null,
                     {label:'BIG BLIND', value:currentBlind?.bb},
                     null,
-                    {label:'POT', value:totalPot+'€', color:'#4ade80'},
+                    {label:'POT', value:totalPot+'€', color:'var(--pos)'},
                   ].map((item,i) => item===null
-                    ? <div key={i} style={{ background:'rgba(201,168,76,0.15)' }} />
+                    ? <div key={i} style={{ background:'rgba(var(--gold-rgb),0.15)' }} />
                     : <div key={i} style={{ textAlign:'center', padding:'10px 4px' }}>
                         <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.42rem', color:'var(--text-muted)', letterSpacing:'0.1em', marginBottom:'3px' }}>{item.label}</div>
                         <div className="font-display" style={{ fontSize:'1.1rem', color:item.color||'var(--gold)' }}>{item.value}</div>
@@ -864,7 +861,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                   )}
                 </div>
                 {nextBlind && (
-                  <div style={{ display:'flex', justifyContent:'center', gap:'16px', padding:'8px 16px', background:'rgba(0,0,0,0.2)', borderTop:'1px solid rgba(255,255,255,0.04)' }}>
+                  <div style={{ display:'flex', justifyContent:'center', gap:'16px', padding:'8px 16px', background:'rgba(var(--fg-rgb),0.05)', borderTop:'1px solid rgba(var(--fg-rgb),0.04)' }}>
                     <div style={{ fontSize:'0.6rem', color:'var(--text-muted)' }}>Nächstes: {nextBlind.pause?'☕ Pause':`${nextBlind.sb} / ${nextBlind.bb}`}</div>
                     <div style={{ fontSize:'0.6rem', color:'var(--text-muted)' }}>{nextBlind.duration} Min</div>
                   </div>
@@ -872,15 +869,15 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
               </>
             )}
             <div style={{ display:'flex', gap:'8px', justifyContent:'center', padding:'10px 16px 14px' }}>
-              <button onClick={toggleTimer} style={{ padding:'9px 22px', borderRadius:'8px', cursor:'pointer', border:'1px solid rgba(74,222,128,0.4)', background:'rgba(74,222,128,0.12)', color:'#4ade80', fontFamily:'Cinzel,serif', fontSize:'0.72rem' }}>
+              <button onClick={toggleTimer} style={{ padding:'9px 22px', borderRadius:'8px', cursor:'pointer', border:'1px solid rgba(var(--pos-rgb),0.4)', background:'rgba(var(--pos-rgb),0.12)', color:'var(--pos)', fontFamily:'Cinzel,serif', fontSize:'0.72rem' }}>
                 {t.timerPaused ? '▶ WEITER' : '⏸ PAUSE'}
               </button>
               <button onClick={() => { if(lvl>0) advanceLevel(t,lvl-1) }} disabled={lvl===0}
-                style={{ padding:'9px 16px',borderRadius:'8px',border:'1px solid rgba(255,255,255,0.12)',background:'rgba(255,255,255,0.05)',color:'var(--text-muted)',fontFamily:'Cinzel,serif',fontSize:'0.8rem',cursor:'pointer',opacity:lvl===0?0.3:1 }}>◄</button>
+                style={{ padding:'9px 16px',borderRadius:'8px',border:'1px solid rgba(var(--fg-rgb),0.12)',background:'rgba(var(--fg-rgb),0.05)',color:'var(--text-muted)',fontFamily:'Cinzel,serif',fontSize:'0.8rem',cursor:'pointer',opacity:lvl===0?0.3:1 }}>◄</button>
               <button onClick={() => { if(lvl<t.blinds.length-1) advanceLevel(t,lvl+1) }} disabled={lvl>=t.blinds.length-1}
-                style={{ padding:'9px 16px',borderRadius:'8px',border:'1px solid rgba(255,255,255,0.12)',background:'rgba(255,255,255,0.05)',color:'var(--text-muted)',fontFamily:'Cinzel,serif',fontSize:'0.8rem',cursor:'pointer',opacity:lvl>=t.blinds.length-1?0.3:1 }}>►</button>
+                style={{ padding:'9px 16px',borderRadius:'8px',border:'1px solid rgba(var(--fg-rgb),0.12)',background:'rgba(var(--fg-rgb),0.05)',color:'var(--text-muted)',fontFamily:'Cinzel,serif',fontSize:'0.8rem',cursor:'pointer',opacity:lvl>=t.blinds.length-1?0.3:1 }}>►</button>
               <button onClick={syncFromServer}
-                style={{ padding:'9px 16px',borderRadius:'8px',border:'1px solid rgba(74,222,128,0.3)',background:'rgba(74,222,128,0.08)',color:'#4ade80',fontSize:'1rem',cursor:'pointer' }} title="Synchronisieren">↻</button>
+                style={{ padding:'9px 16px',borderRadius:'8px',border:'1px solid rgba(var(--pos-rgb),0.3)',background:'rgba(var(--pos-rgb),0.08)',color:'var(--pos)',fontSize:'1rem',cursor:'pointer' }} title="Synchronisieren">↻</button>
             </div>
           </div>
 
@@ -888,10 +885,10 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
           <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:'8px', marginBottom:'8px' }}>
             {[
               {label:'GESAMTPOT', value:totalPot+'€', color:'var(--gold)'},
-              {label:'BUY-INS', value:t.players.length, color:'#4ade80'},
+              {label:'BUY-INS', value:t.players.length, color:'var(--pos)'},
               {label:'REBUYS', value:totalRebuys, color:'#f472b6'},
             ].map(s => (
-              <div key={s.label} style={{ textAlign:'center', padding:'10px 8px', borderRadius:'10px', background:'rgba(0,0,0,0.2)', border:'1px solid rgba(255,255,255,0.06)' }}>
+              <div key={s.label} style={{ textAlign:'center', padding:'10px 8px', borderRadius:'10px', background:'rgba(var(--fg-rgb),0.05)', border:'1px solid rgba(var(--fg-rgb),0.06)' }}>
                 <div style={{ fontSize:'0.48rem', color:'var(--text-muted)', letterSpacing:'0.1em', marginBottom:'4px', fontFamily:'Cinzel,serif' }}>{s.label}</div>
                 <div className="font-display" style={{ fontSize:'1.4rem', color:s.color, lineHeight:1 }}>{s.value}</div>
               </div>
@@ -902,7 +899,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
               {label:'CHIPS IM UMLAUF', value:totalChips.toLocaleString()},
               {label:'Ø STACK', value:avgStack.toLocaleString()},
             ].map(s => (
-              <div key={s.label} style={{ textAlign:'center', padding:'8px', borderRadius:'10px', background:'rgba(0,0,0,0.2)', border:'1px solid rgba(255,255,255,0.06)' }}>
+              <div key={s.label} style={{ textAlign:'center', padding:'8px', borderRadius:'10px', background:'rgba(var(--fg-rgb),0.05)', border:'1px solid rgba(var(--fg-rgb),0.06)' }}>
                 <div style={{ fontSize:'0.48rem', color:'var(--text-muted)', letterSpacing:'0.1em', marginBottom:'4px', fontFamily:'Cinzel,serif' }}>{s.label}</div>
                 <div className="font-display" style={{ fontSize:'1rem', color:'#38bdf8', lineHeight:1 }}>{s.value}</div>
               </div>
@@ -913,7 +910,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
           {t.payouts.some(p=>p.pct>0) && (
             <div style={{ display:'flex', gap:'6px', marginBottom:'14px' }}>
               {t.payouts.filter(p=>p.pct>0).map((p,i) => (
-                <div key={i} style={{ flex:1, textAlign:'center', padding:'8px 4px', borderRadius:'8px', background:'rgba(0,0,0,0.2)', border:'1px solid rgba(255,255,255,0.06)' }}>
+                <div key={i} style={{ flex:1, textAlign:'center', padding:'8px 4px', borderRadius:'8px', background:'rgba(var(--fg-rgb),0.05)', border:'1px solid rgba(var(--fg-rgb),0.06)' }}>
                   <div style={{ fontSize:'1rem' }}>{['🥇','🥈','🥉'][i]||`${i+1}.`}</div>
                   <div className="font-display" style={{ fontSize:'0.9rem', color:'var(--gold)' }}>{Math.round(totalPot*p.pct/100)}€</div>
                   <div style={{ fontSize:'0.6rem', color:'var(--text-muted)' }}>{p.pct}%</div>
@@ -924,20 +921,20 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
 
           {/* Active players */}
           <div style={{ marginBottom:'14px' }}>
-            <div className="font-display" style={{ fontSize:'0.7rem', color:'#4ade80', letterSpacing:'0.12em', marginBottom:'8px' }}>NOCH IM SPIEL ({activePlayers})</div>
+            <div className="font-display" style={{ fontSize:'0.7rem', color:'var(--pos)', letterSpacing:'0.12em', marginBottom:'8px' }}>NOCH IM SPIEL ({activePlayers})</div>
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'6px' }}>
               {t.players.filter(p=>!p.eliminated).map(p => (
-                <div key={p.name} style={{ display:'flex', alignItems:'center', gap:'5px', padding:'7px 8px', borderRadius:'10px', background:'rgba(0,0,0,0.2)', border:'1px solid rgba(255,255,255,0.06)' }}>
+                <div key={p.name} style={{ display:'flex', alignItems:'center', gap:'5px', padding:'7px 8px', borderRadius:'10px', background:'rgba(var(--fg-rgb),0.05)', border:'1px solid rgba(var(--fg-rgb),0.06)' }}>
                   <Avatar name={p.name} avatars={avatars} size={22} />
                   <span style={{ flex:1, fontSize:'0.72rem', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{p.name}</span>
                   {(p.rebuys||0)>0 && (
                     <>
                       <span style={{ fontFamily:'Cinzel,serif',fontSize:'0.65rem',color:'#f472b6',background:'rgba(244,114,182,0.12)',border:'1px solid rgba(244,114,182,0.3)',borderRadius:'6px',padding:'1px 5px',flexShrink:0 }}>{p.rebuys}×</span>
-                      <button onClick={()=>removeRebuy(p.name)} style={{ width:'18px',height:'18px',borderRadius:'50%',border:'1px solid rgba(255,255,255,0.12)',background:'rgba(255,255,255,0.05)',color:'var(--text-muted)',fontSize:'0.7rem',cursor:'pointer',flexShrink:0 }}>−</button>
+                      <button onClick={()=>removeRebuy(p.name)} style={{ width:'18px',height:'18px',borderRadius:'50%',border:'1px solid rgba(var(--fg-rgb),0.12)',background:'rgba(var(--fg-rgb),0.05)',color:'var(--text-muted)',fontSize:'0.7rem',cursor:'pointer',flexShrink:0 }}>−</button>
                     </>
                   )}
                   <button onClick={()=>setRebuyConfirm(p.name)} style={{ width:'18px',height:'18px',borderRadius:'50%',border:'1px solid rgba(244,114,182,0.4)',background:'rgba(244,114,182,0.1)',color:'#f472b6',fontSize:'0.7rem',cursor:'pointer',flexShrink:0 }}>+</button>
-                  <button onClick={()=>eliminatePlayer(p.name)} style={{ padding:'2px 5px',borderRadius:'5px',border:'1px solid rgba(248,113,113,0.3)',background:'rgba(248,113,113,0.08)',color:'#f87171',fontSize:'0.62rem',cursor:'pointer',flexShrink:0 }}>✕</button>
+                  <button onClick={()=>eliminatePlayer(p.name)} style={{ padding:'2px 5px',borderRadius:'5px',border:'1px solid rgba(var(--neg-rgb),0.3)',background:'rgba(var(--neg-rgb),0.08)',color:'var(--neg)',fontSize:'0.62rem',cursor:'pointer',flexShrink:0 }}>✕</button>
                 </div>
               ))}
             </div>
@@ -946,17 +943,17 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
           {/* Eliminated */}
           {t.players.filter(p=>p.eliminated).length > 0 && (
             <div style={{ marginBottom:'14px' }}>
-              <div className="font-display" style={{ fontSize:'0.7rem', color:'#f87171', letterSpacing:'0.12em', marginBottom:'8px' }}>AUSGESCHIEDEN</div>
+              <div className="font-display" style={{ fontSize:'0.7rem', color:'var(--neg)', letterSpacing:'0.12em', marginBottom:'8px' }}>AUSGESCHIEDEN</div>
               {[...t.players.filter(p=>p.eliminated)].sort((a,b)=>(a.place||99)-(b.place||99)).map(p => {
                 const medal = p.place===1?'🥇':p.place===2?'🥈':p.place===3?'🥉':`${p.place}.`
                 const prize = t.payouts[p.place-1] ? Math.round(totalPot*t.payouts[p.place-1].pct/100) : 0
                 return (
-                  <div key={p.name} style={{ display:'flex',alignItems:'center',gap:'8px',padding:'6px 10px',borderRadius:'8px',background:'rgba(248,113,113,0.06)',border:'1px solid rgba(248,113,113,0.15)',marginBottom:'4px' }}>
+                  <div key={p.name} style={{ display:'flex',alignItems:'center',gap:'8px',padding:'6px 10px',borderRadius:'8px',background:'rgba(var(--neg-rgb),0.06)',border:'1px solid rgba(var(--neg-rgb),0.15)',marginBottom:'4px' }}>
                     <span style={{ fontSize:'0.85rem' }}>{medal}</span>
                     <Avatar name={p.name} avatars={avatars} size={22} />
-                    <span style={{ fontSize:'0.78rem',color:'#f87171',flex:1 }}>{p.name}</span>
-                    {prize>0 && <span style={{ fontFamily:'Cinzel,serif',fontSize:'0.78rem',color:'#4ade80' }}>+{prize}€</span>}
-                    <button onClick={()=>rejoinPlayer(p.name)} style={{ width:'22px',height:'22px',borderRadius:'50%',border:'1px solid rgba(74,222,128,0.5)',background:'rgba(74,222,128,0.12)',color:'#4ade80',fontSize:'0.9rem',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0 }}>+</button>
+                    <span style={{ fontSize:'0.78rem',color:'var(--neg)',flex:1 }}>{p.name}</span>
+                    {prize>0 && <span style={{ fontFamily:'Cinzel,serif',fontSize:'0.78rem',color:'var(--pos)' }}>+{prize}€</span>}
+                    <button onClick={()=>rejoinPlayer(p.name)} style={{ width:'22px',height:'22px',borderRadius:'50%',border:'1px solid rgba(var(--pos-rgb),0.5)',background:'rgba(var(--pos-rgb),0.12)',color:'var(--pos)',fontSize:'0.9rem',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0 }}>+</button>
                   </div>
                 )
               })}
@@ -1005,7 +1002,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
 
                   {/* Photo thumbnail */}
                   {photo && (
-                    <div style={{ flexShrink:0,width:'80px',borderRadius:'8px',overflow:'hidden',border:'1px solid rgba(201,168,76,0.2)' }}>
+                    <div style={{ flexShrink:0,width:'80px',borderRadius:'8px',overflow:'hidden',border:'1px solid rgba(var(--gold-rgb),0.2)' }}>
                       <img src={photo} alt={ht.name} style={{ width:'100%',height:'100%',objectFit:'cover',display:'block' }} />
                     </div>
                   )}
@@ -1062,13 +1059,13 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                     <div style={{ flex:1,minWidth:0 }}>
                       <div style={{ fontWeight:600,fontSize:'1rem',marginBottom:'3px' }}>{p.name}</div>
                       <div style={{ display:'flex',gap:'6px',flexWrap:'wrap' }}>
-                        <span style={{ fontSize:'0.68rem',color:'#C9A84C' }}>🥇 {p.wins}×</span>
-                        <span style={{ fontSize:'0.68rem',color:'#4ade80' }}>💰 {p.itm}× ITM</span>
+                        <span style={{ fontSize:'0.68rem',color:'var(--gold)' }}>🥇 {p.wins}×</span>
+                        <span style={{ fontSize:'0.68rem',color:'var(--pos)' }}>💰 {p.itm}× ITM</span>
                         <span style={{ fontSize:'0.68rem',color:'var(--text-muted)' }}>🎰 {p.played}</span>
                       </div>
                     </div>
                     <div style={{ textAlign:'right',flexShrink:0 }}>
-                      {p.prizeMoney>0 && <div className="font-display" style={{ fontSize:'0.9rem',color:'#4ade80' }}>+{p.prizeMoney}€</div>}
+                      {p.prizeMoney>0 && <div className="font-display" style={{ fontSize:'0.9rem',color:'var(--pos)' }}>+{p.prizeMoney}€</div>}
                       <div style={{ fontSize:'0.7rem',color:'var(--text-muted)' }}>{itmPct}% ITM</div>
                     </div>
                     <div style={{ color:'var(--text-muted)',fontSize:'0.9rem',marginLeft:'4px' }}>{isOpen?'▲':'▼'}</div>
@@ -1076,7 +1073,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
 
                   {/* Expanded stats */}
                   {isOpen && (
-                    <div style={{ borderTop:'1px solid rgba(201,168,76,0.1)',padding:'14px 16px' }}
+                    <div style={{ borderTop:'1px solid rgba(var(--gold-rgb),0.1)',padding:'14px 16px' }}
                       onClick={e=>e.stopPropagation()}>
 
                       {/* Stats grid */}
@@ -1090,9 +1087,9 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                           {label:'Platz 3 🥉',value:p.third},
                           {label:'Bester Platz',value:p.bestPlace===Infinity?'—':'#'+p.bestPlace},
                           {label:'Rebuys',value:p.rebuys},
-                          {label:'Preisgeld',value:p.prizeMoney>0?'+'+p.prizeMoney+'€':'—',color:p.prizeMoney>0?'#4ade80':undefined},
+                          {label:'Preisgeld',value:p.prizeMoney>0?'+'+p.prizeMoney+'€':'—',color:p.prizeMoney>0?'var(--pos)':undefined},
                         ].map(s=>(
-                          <div key={s.label} style={{ background:'rgba(0,0,0,0.2)',borderRadius:'8px',padding:'10px 8px',textAlign:'center',border:'1px solid rgba(255,255,255,0.04)' }}>
+                          <div key={s.label} style={{ background:'rgba(var(--fg-rgb),0.05)',borderRadius:'8px',padding:'10px 8px',textAlign:'center',border:'1px solid rgba(var(--fg-rgb),0.04)' }}>
                             <div className="font-display" style={{ fontSize:'0.85rem',color:s.color||'var(--gold)' }}>{s.value}</div>
                             <div style={{ fontSize:'0.6rem',color:'var(--text-muted)',marginTop:'3px',fontFamily:'Cinzel,serif',letterSpacing:'0.06em' }}>{s.label}</div>
                           </div>
@@ -1103,13 +1100,13 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                       {p.played>0 && (
                         <div style={{ marginBottom:'14px' }}>
                           <div style={{ display:'flex',borderRadius:'6px',overflow:'hidden',height:'8px',marginBottom:'4px' }}>
-                            <div style={{ flex:p.wins,background:'#C9A84C',opacity:0.9 }} />
-                            <div style={{ flex:p.itm-p.wins,background:'#4ade80',opacity:0.7 }} />
-                            <div style={{ flex:p.played-p.itm,background:'rgba(255,255,255,0.1)' }} />
+                            <div style={{ flex:p.wins,background:'var(--gold)',opacity:0.9 }} />
+                            <div style={{ flex:p.itm-p.wins,background:'var(--pos)',opacity:0.7 }} />
+                            <div style={{ flex:p.played-p.itm,background:'rgba(var(--fg-rgb),0.1)' }} />
                           </div>
                           <div style={{ display:'flex',justifyContent:'space-between',fontSize:'0.65rem',color:'var(--text-muted)' }}>
-                            <span style={{ color:'#C9A84C' }}>🥇 {p.wins} Siege</span>
-                            <span style={{ color:'#4ade80' }}>💰 {p.itm} ITM</span>
+                            <span style={{ color:'var(--gold)' }}>🥇 {p.wins} Siege</span>
+                            <span style={{ color:'var(--pos)' }}>💰 {p.itm} ITM</span>
                             <span>🎰 {p.played} gesamt</span>
                           </div>
                         </div>
@@ -1122,13 +1119,13 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                       {[...p.tournaments].sort((a,b)=>b.date.localeCompare(a.date)).map((t,ti)=>{
                         const medal = t.place===1?'🥇':t.place===2?'🥈':t.place===3?'🥉':`#${t.place}`
                         return (
-                          <div key={ti} style={{ display:'flex',alignItems:'center',justifyContent:'space-between',padding:'7px 0',borderBottom:'1px solid rgba(255,255,255,0.04)',fontSize:'0.8rem' }}>
+                          <div key={ti} style={{ display:'flex',alignItems:'center',justifyContent:'space-between',padding:'7px 0',borderBottom:'1px solid rgba(var(--fg-rgb),0.04)',fontSize:'0.8rem' }}>
                             <span style={{ color:'var(--text-muted)',fontSize:'0.72rem',minWidth:'72px' }}>{t.date}</span>
                             <span style={{ flex:1,marginLeft:'8px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',color:'var(--text-primary)' }}>{t.name}</span>
                             <span style={{ margin:'0 8px' }}>{medal}</span>
                             {t.rebuys>0 && <span style={{ fontSize:'0.65rem',color:'#f472b6',marginRight:'6px' }}>{t.rebuys}R</span>}
                             {t.prize>0
-                              ? <span className="font-display" style={{ color:'#4ade80',fontSize:'0.78rem' }}>+{t.prize}€</span>
+                              ? <span className="font-display" style={{ color:'var(--pos)',fontSize:'0.78rem' }}>+{t.prize}€</span>
                               : <span style={{ color:'var(--text-muted)',fontSize:'0.78rem' }}>–</span>}
                           </div>
                         )
@@ -1163,7 +1160,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                       {label:'Buy-In',value:formatEuro(detailT.buyin)},
                       {label:'Rebuys',value:totalRebuys,color:'#f472b6'},
                     ].map(s=>(
-                      <div key={s.label} style={{ textAlign:'center',padding:'10px 8px',borderRadius:'8px',background:'rgba(0,0,0,0.2)',border:'1px solid rgba(255,255,255,0.06)' }}>
+                      <div key={s.label} style={{ textAlign:'center',padding:'10px 8px',borderRadius:'8px',background:'rgba(var(--fg-rgb),0.05)',border:'1px solid rgba(var(--fg-rgb),0.06)' }}>
                         <div className="font-display" style={{ fontSize:'0.85rem',color:s.color||'var(--gold)' }}>{s.value}</div>
                         <div style={{ fontSize:'0.6rem',color:'var(--text-muted)',marginTop:'2px' }}>{s.label}</div>
                       </div>
@@ -1172,9 +1169,9 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                   <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px',marginBottom:'20px' }}>
                     {[
                       {label:'Entries gesamt',value:totalEntries},
-                      {label:'Gesamtpot',value:formatEuro(realPot),color:'#4ade80'},
+                      {label:'Gesamtpot',value:formatEuro(realPot),color:'var(--pos)'},
                     ].map(s=>(
-                      <div key={s.label} style={{ textAlign:'center',padding:'10px 8px',borderRadius:'8px',background:'rgba(0,0,0,0.2)',border:'1px solid rgba(255,255,255,0.06)' }}>
+                      <div key={s.label} style={{ textAlign:'center',padding:'10px 8px',borderRadius:'8px',background:'rgba(var(--fg-rgb),0.05)',border:'1px solid rgba(var(--fg-rgb),0.06)' }}>
                         <div className="font-display" style={{ fontSize:'0.85rem',color:s.color||'var(--gold)' }}>{s.value}</div>
                         <div style={{ fontSize:'0.6rem',color:'var(--text-muted)',marginTop:'2px' }}>{s.label}</div>
                       </div>
@@ -1191,12 +1188,12 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                             <img src={photoUrl} alt={detailT.name} onClick={()=>setLightbox(photoUrl)}
                               style={{ width:'100%',maxHeight:'200px',objectFit:'cover',cursor:'pointer',display:'block' }} />
                             <button onClick={()=>removeTourneyPhoto(detailT.id)}
-                              style={{ position:'absolute',top:'8px',right:'8px',background:'rgba(0,0,0,0.7)',border:'1px solid rgba(248,113,113,0.5)',color:'#f87171',borderRadius:'6px',padding:'4px 10px',fontSize:'0.7rem',cursor:'pointer',fontFamily:'Cinzel,serif' }}>
+                              style={{ position:'absolute',top:'8px',right:'8px',background:'rgba(0,0,0,0.7)',border:'1px solid rgba(var(--neg-rgb),0.5)',color:'var(--neg)',borderRadius:'6px',padding:'4px 10px',fontSize:'0.7rem',cursor:'pointer',fontFamily:'Cinzel,serif' }}>
                               🗑 Entfernen
                             </button>
                           </div>
                         ) : (
-                          <label style={{ display:'block',border:'2px dashed rgba(201,168,76,0.25)',borderRadius:'12px',padding:'16px',textAlign:'center',cursor:'pointer',background:'rgba(201,168,76,0.03)' }}>
+                          <label style={{ display:'block',border:'2px dashed rgba(var(--gold-rgb),0.25)',borderRadius:'12px',padding:'16px',textAlign:'center',cursor:'pointer',background:'rgba(var(--gold-rgb),0.03)' }}>
                             <div style={{ fontSize:'1.5rem',marginBottom:'4px' }}>📷</div>
                             <div style={{ fontFamily:'Cinzel,serif',fontSize:'0.65rem',color:'var(--text-muted)',letterSpacing:'0.1em' }}>FOTO HINZUFÜGEN</div>
                             <input type="file" accept="image/*" style={{ display:'none' }}
@@ -1213,9 +1210,9 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                       <div className="font-display" style={{ fontSize:'0.72rem',color:'var(--gold)',marginBottom:'8px' }}>PREISGELD</div>
                       <div style={{ display:'flex',gap:'6px',marginBottom:'20px' }}>
                         {(detailT.payouts||[]).filter(p=>p.pct>0).map((p,i)=>(
-                          <div key={i} style={{ flex:1,textAlign:'center',padding:'8px 4px',borderRadius:'8px',background:'rgba(0,0,0,0.2)',border:'1px solid rgba(255,255,255,0.06)' }}>
+                          <div key={i} style={{ flex:1,textAlign:'center',padding:'8px 4px',borderRadius:'8px',background:'rgba(var(--fg-rgb),0.05)',border:'1px solid rgba(var(--fg-rgb),0.06)' }}>
                             <div style={{ fontSize:'1rem' }}>{['🥇','🥈','🥉'][i]||`${i+1}.`}</div>
-                            <div className="font-display" style={{ fontSize:'0.9rem',color:'#4ade80' }}>{formatEuro(Math.round(realPot*p.pct/100))}</div>
+                            <div className="font-display" style={{ fontSize:'0.9rem',color:'var(--pos)' }}>{formatEuro(Math.round(realPot*p.pct/100))}</div>
                             <div style={{ fontSize:'0.6rem',color:'var(--text-muted)' }}>{p.pct}%</div>
                           </div>
                         ))}
@@ -1234,7 +1231,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                     const rebuys = playerData?.rebuys||0
                     const itm = r.place <= payoutPlaces
                     return (
-                      <div key={r.name} style={{ display:'flex',alignItems:'center',gap:'10px',padding:'10px 12px',borderRadius:'8px',marginBottom:'6px',background:itm?'rgba(201,168,76,0.06)':'rgba(0,0,0,0.15)',border:`1px solid ${r.place===1?'rgba(201,168,76,0.3)':itm?'rgba(74,222,128,0.15)':'rgba(255,255,255,0.05)'}` }}>
+                      <div key={r.name} style={{ display:'flex',alignItems:'center',gap:'10px',padding:'10px 12px',borderRadius:'8px',marginBottom:'6px',background:itm?'rgba(var(--gold-rgb),0.06)':'rgba(0,0,0,0.15)',border:`1px solid ${r.place===1?'rgba(var(--gold-rgb),0.3)':itm?'rgba(var(--pos-rgb),0.15)':'rgba(var(--fg-rgb),0.05)'}` }}>
                         <span style={{ fontSize:'1.1rem',minWidth:'24px' }}>{medal}</span>
                         <Avatar name={r.name} avatars={avatars} size={30} />
                         <div style={{ flex:1 }}>
@@ -1242,7 +1239,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                           {rebuys>0 && <div style={{ fontSize:'0.65rem',color:'#f472b6' }}>{rebuys}× Rebuy</div>}
                         </div>
                         {prize>0
-                          ? <span className="font-display" style={{ color:'#4ade80',fontSize:'0.85rem' }}>+{formatEuro(prize)}</span>
+                          ? <span className="font-display" style={{ color:'var(--pos)',fontSize:'0.85rem' }}>+{formatEuro(prize)}</span>
                           : <span style={{ fontSize:'0.7rem',color:'var(--text-muted)' }}>–</span>
                         }
                       </div>
@@ -1254,7 +1251,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                     <>
                       <div className="font-display" style={{ fontSize:'0.65rem',color:'var(--text-muted)',letterSpacing:'0.1em',margin:'12px 0 6px' }}>WEITERE SPIELER</div>
                       {(detailT.players||[]).filter(p=> !(detailT.results||[]).find(r=>r.name===p.name)).map(p=>(
-                        <div key={p.name} style={{ display:'flex',alignItems:'center',gap:'10px',padding:'8px 12px',borderRadius:'8px',marginBottom:'4px',background:'rgba(0,0,0,0.1)',border:'1px solid rgba(255,255,255,0.04)' }}>
+                        <div key={p.name} style={{ display:'flex',alignItems:'center',gap:'10px',padding:'8px 12px',borderRadius:'8px',marginBottom:'4px',background:'rgba(var(--fg-rgb),0.05)',border:'1px solid rgba(var(--fg-rgb),0.04)' }}>
                           <Avatar name={p.name} avatars={avatars} size={26} />
                           <span style={{ flex:1,fontSize:'0.85rem',color:'var(--text-muted)' }}>{p.name}</span>
                           {(p.rebuys||0)>0 && <span style={{ fontSize:'0.65rem',color:'#f472b6' }}>{p.rebuys}× Rebuy</span>}
@@ -1310,12 +1307,12 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
               <div className="font-display" style={{ fontSize:'0.9rem',color:'var(--gold)',letterSpacing:'0.1em',marginBottom:'4px',textAlign:'center' }}>👥 SPIELER VERWALTEN</div>
               <div style={{ fontSize:'0.72rem',color:'var(--text-muted)',textAlign:'center',marginBottom:'18px' }}>Nachmelden kostet {t.buyin}€ Buy-In · {t.chips?.toLocaleString()} Chips</div>
 
-              <div className="font-display" style={{ fontSize:'0.7rem',color:'#4ade80',letterSpacing:'0.12em',marginBottom:'8px' }}>NACHMELDEN</div>
+              <div className="font-display" style={{ fontSize:'0.7rem',color:'var(--pos)',letterSpacing:'0.12em',marginBottom:'8px' }}>NACHMELDEN</div>
               {available.length > 0 ? (
                 <div style={{ display:'flex',flexWrap:'wrap',gap:'8px',marginBottom:'10px' }}>
                   {available.map(name => (
                     <button key={name} onClick={()=>addLatePlayer(name)}
-                      style={{ padding:'6px 14px',borderRadius:'20px',cursor:'pointer',fontSize:'0.85rem',border:'1px solid rgba(74,222,128,0.35)',background:'rgba(74,222,128,0.06)',color:'#4ade80' }}>
+                      style={{ padding:'6px 14px',borderRadius:'20px',cursor:'pointer',fontSize:'0.85rem',border:'1px solid rgba(var(--pos-rgb),0.35)',background:'rgba(var(--pos-rgb),0.06)',color:'var(--pos)' }}>
                       + {name}
                     </button>
                   ))}
@@ -1332,21 +1329,21 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                   onClick={()=>{ addLatePlayer(newPlayerName); setNewPlayerName('') }}>+ Hinzufügen</button>
               </div>
 
-              <div className="font-display" style={{ fontSize:'0.7rem',color:'#f87171',letterSpacing:'0.12em',marginBottom:'4px' }}>ENTFERNEN</div>
+              <div className="font-display" style={{ fontSize:'0.7rem',color:'var(--neg)',letterSpacing:'0.12em',marginBottom:'4px' }}>ENTFERNEN</div>
               <div style={{ fontSize:'0.68rem',color:'var(--text-muted)',marginBottom:'8px' }}>Nur für Fehleintragungen: Spieler fliegt komplett raus, sein Buy-In und Rebuys gehen aus dem Pot. Wer ausscheidet, bitte weiter mit ✕ markieren.</div>
               {t.players.map(p => (
-                <div key={p.name} style={{ display:'flex',alignItems:'center',gap:'8px',padding:'6px 8px',borderRadius:'8px',background:'rgba(0,0,0,0.2)',border:'1px solid rgba(255,255,255,0.06)',marginBottom:'4px' }}>
+                <div key={p.name} style={{ display:'flex',alignItems:'center',gap:'8px',padding:'6px 8px',borderRadius:'8px',background:'rgba(var(--fg-rgb),0.05)',border:'1px solid rgba(var(--fg-rgb),0.06)',marginBottom:'4px' }}>
                   <Avatar name={p.name} avatars={avatars} size={22} />
-                  <span style={{ flex:1,fontSize:'0.8rem',color:p.eliminated?'#f87171':'var(--text-primary)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>
+                  <span style={{ flex:1,fontSize:'0.8rem',color:p.eliminated?'var(--neg)':'var(--text-primary)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>
                     {p.name}{p.eliminated && p.place ? ` · ${p.place}.` : ''}{(p.rebuys||0)>0 ? ` · ${p.rebuys}×R` : ''}
                   </span>
                   {removeAsk === p.name ? (
                     <>
-                      <button onClick={()=>setRemoveAsk(null)} style={{ padding:'3px 8px',borderRadius:'6px',border:'1px solid rgba(255,255,255,0.15)',background:'transparent',color:'var(--text-muted)',fontSize:'0.68rem',cursor:'pointer' }}>Nein</button>
-                      <button onClick={()=>{ removePlayer(p.name); setRemoveAsk(null) }} style={{ padding:'3px 8px',borderRadius:'6px',border:'1px solid rgba(248,113,113,0.5)',background:'rgba(248,113,113,0.15)',color:'#f87171',fontSize:'0.68rem',cursor:'pointer' }}>Wirklich entfernen</button>
+                      <button onClick={()=>setRemoveAsk(null)} style={{ padding:'3px 8px',borderRadius:'6px',border:'1px solid rgba(var(--fg-rgb),0.15)',background:'transparent',color:'var(--text-muted)',fontSize:'0.68rem',cursor:'pointer' }}>Nein</button>
+                      <button onClick={()=>{ removePlayer(p.name); setRemoveAsk(null) }} style={{ padding:'3px 8px',borderRadius:'6px',border:'1px solid rgba(var(--neg-rgb),0.5)',background:'rgba(var(--neg-rgb),0.15)',color:'var(--neg)',fontSize:'0.68rem',cursor:'pointer' }}>Wirklich entfernen</button>
                     </>
                   ) : (
-                    <button onClick={()=>setRemoveAsk(p.name)} disabled={t.players.length <= 2} style={{ padding:'3px 8px',borderRadius:'6px',border:'1px solid rgba(248,113,113,0.3)',background:'rgba(248,113,113,0.06)',color:'#f87171',fontSize:'0.68rem',cursor:t.players.length<=2?'not-allowed':'pointer',opacity:t.players.length<=2?0.4:1 }}>🗑 Entfernen</button>
+                    <button onClick={()=>setRemoveAsk(p.name)} disabled={t.players.length <= 2} style={{ padding:'3px 8px',borderRadius:'6px',border:'1px solid rgba(var(--neg-rgb),0.3)',background:'rgba(var(--neg-rgb),0.06)',color:'var(--neg)',fontSize:'0.68rem',cursor:t.players.length<=2?'not-allowed':'pointer',opacity:t.players.length<=2?0.4:1 }}>🗑 Entfernen</button>
                   )}
                 </div>
               ))}

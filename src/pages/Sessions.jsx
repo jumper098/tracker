@@ -212,12 +212,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
     : 0
 
   return (
-    <div style={{ padding: '20px 16px 100px' }}>
-      <div style={{ textAlign: 'center', marginBottom: '20px', paddingTop: '12px' }}>
-        <div className="font-display" style={{ fontSize: '1.3rem', color: 'var(--gold)', letterSpacing: '0.15em' }}>
-          ♠ SESSIONS
-        </div>
-      </div>
+    <div style={{ padding: '8px 16px 20px', maxWidth: 600, margin: '0 auto' }}>
 
       {/* ── MONATSABRECHNUNG MODAL ── */}
       {showMonat && (() => {
@@ -252,12 +247,12 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
         }
 
         return (
-          <div style={{ position:'fixed', inset:0, background:'#0a0a0c', zIndex:500, overflowY:'auto', padding:'20px 16px 100px' }}>
+          <div style={{ position:'fixed', inset:0, background:'var(--bg)', zIndex:500, overflowY:'auto', padding:'20px 16px 100px' }}>
             {/* Header */}
             <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'20px', paddingTop:'8px' }}>
               <div className="font-display" style={{ fontSize:'1.1rem', color:'var(--gold)', letterSpacing:'0.12em' }}>📊 MONATSABRECHNUNG</div>
               <button onClick={() => setShowMonat(false)}
-                style={{ background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'8px', color:'var(--text-muted)', padding:'6px 14px', cursor:'pointer', fontSize:'0.85rem' }}>✕</button>
+                style={{ background:'rgba(var(--fg-rgb),0.06)', border:'1px solid rgba(var(--fg-rgb),0.1)', borderRadius:'8px', color:'var(--text-muted)', padding:'6px 14px', cursor:'pointer', fontSize:'0.85rem' }}>✕</button>
             </div>
             {/* Month selector */}
             <div style={{ display:'flex', gap:'6px', marginBottom:'16px', overflowX:'auto', paddingBottom:'4px' }}>
@@ -265,8 +260,8 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                 <button key={ym} onClick={() => setSelectedMonth(ym)}
                   className="btn-ghost"
                   style={{ flexShrink:0, fontSize:'0.7rem', padding:'6px 12px',
-                    background: selectedMonth === ym ? 'rgba(201,168,76,0.2)' : undefined,
-                    borderColor: selectedMonth === ym ? 'rgba(201,168,76,0.5)' : undefined,
+                    background: selectedMonth === ym ? 'rgba(var(--gold-rgb),0.2)' : undefined,
+                    borderColor: selectedMonth === ym ? 'rgba(var(--gold-rgb),0.5)' : undefined,
                     color: selectedMonth === ym ? 'var(--gold)' : undefined }}>
                   {getMonthLabel(ym).split(' ')[0].slice(0,3)} {ym.slice(2,4)}
                 </button>
@@ -302,7 +297,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                     const totalBuyin = ps.reduce((s, e) => s + e.buy_in, 0)
                     const totalCashout = ps.reduce((s, e) => s + e.cash_out, 0)
                     return (
-                      <div key={name} style={{ display:'flex', alignItems:'center', gap:'10px', padding:'10px 0', borderBottom: i < players.length-1 ? '1px solid rgba(255,255,255,0.05)' : 'none' }}>
+                      <div key={name} style={{ display:'flex', alignItems:'center', gap:'10px', padding:'10px 0', borderBottom: i < players.length-1 ? '1px solid rgba(var(--fg-rgb),0.05)' : 'none' }}>
                         <div style={{ width:'22px', textAlign:'center', fontFamily:'Cinzel,serif', fontSize:'0.75rem', color:'var(--text-muted)', flexShrink:0 }}>{i+1}.</div>
                         <Avatar name={name} avatars={avatars} size={34} />
                         <div style={{ flex:1, minWidth:0 }}>
@@ -328,16 +323,16 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                     💸 MONATSAUSGLEICH
                   </div>
                   {transfers.length === 0 ? (
-                    <div style={{ textAlign:'center', color:'#4ade80', padding:'12px 0', fontSize:'0.85rem' }}>✓ Alles ausgeglichen!</div>
+                    <div style={{ textAlign:'center', color:'var(--pos)', padding:'12px 0', fontSize:'0.85rem' }}>✓ Alles ausgeglichen!</div>
                   ) : (
                     transfers.map((t, i) => (
-                      <div key={i} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 12px', background:'rgba(0,0,0,0.2)', borderRadius:'8px', marginBottom:'8px', border:'1px solid rgba(201,168,76,0.1)' }}>
+                      <div key={i} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 12px', background:'rgba(var(--fg-rgb),0.05)', borderRadius:'8px', marginBottom:'8px', border:'1px solid rgba(var(--gold-rgb),0.1)' }}>
                         <div style={{ display:'flex', alignItems:'center', gap:'8px' }}>
                           <Avatar name={t.from} avatars={avatars} size={24} />
-                          <span style={{ color:'#f87171', fontSize:'0.85rem' }}>{t.from}</span>
+                          <span style={{ color:'var(--neg)', fontSize:'0.85rem' }}>{t.from}</span>
                           <span style={{ color:'var(--text-muted)' }}>→</span>
                           <Avatar name={t.to} avatars={avatars} size={24} />
-                          <span style={{ color:'#4ade80', fontSize:'0.85rem' }}>{t.to}</span>
+                          <span style={{ color:'var(--pos)', fontSize:'0.85rem' }}>{t.to}</span>
                         </div>
                         <div className="font-display" style={{ color:'var(--gold)', fontSize:'0.9rem' }}>{t.amount.toFixed(2)}€</div>
                       </div>
@@ -347,7 +342,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
 
                 {/* WhatsApp share */}
                 <button onClick={shareWhatsApp}
-                  style={{ width:'100%', padding:'14px', borderRadius:'12px', border:'1px solid rgba(74,222,128,0.4)', background:'rgba(74,222,128,0.1)', color:'#4ade80', fontFamily:'Cinzel,serif', fontSize:'0.8rem', cursor:'pointer', letterSpacing:'0.08em', display:'flex', alignItems:'center', justifyContent:'center', gap:'10px' }}>
+                  style={{ width:'100%', padding:'14px', borderRadius:'12px', border:'1px solid rgba(var(--pos-rgb),0.4)', background:'rgba(var(--pos-rgb),0.1)', color:'var(--pos)', fontFamily:'Cinzel,serif', fontSize:'0.8rem', cursor:'pointer', letterSpacing:'0.08em', display:'flex', alignItems:'center', justifyContent:'center', gap:'10px' }}>
                   📤 ALS NACHRICHT TEILEN
                 </button>
               </>
@@ -374,12 +369,12 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
         const podiumHeights = [70, 90, 55] // px — 2nd, 1st, 3rd
         const podiumColors = [
           'rgba(160,160,180,0.12)', // silver - 2nd
-          'rgba(201,168,76,0.12)',  // gold - 1st
+          'rgba(var(--gold-rgb),0.12)',  // gold - 1st
           'rgba(180,120,60,0.08)',  // bronze - 3rd
         ]
         const podiumBorders = [
           'rgba(160,160,180,0.25)',
-          'rgba(201,168,76,0.35)',
+          'rgba(var(--gold-rgb),0.35)',
           'rgba(180,120,60,0.2)',
         ]
         const medals = ['🥈', '🥇', '🥉']
@@ -436,7 +431,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
               })}
             </div>
             {/* Podium base line */}
-            <div style={{ height: '3px', background: 'rgba(201,168,76,0.2)', borderRadius: '2px', marginTop: '-1px' }} />
+            <div style={{ height: '3px', background: 'rgba(var(--gold-rgb),0.2)', borderRadius: '2px', marginTop: '-1px' }} />
           </div>
         )
       })()}
@@ -466,8 +461,8 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
             style={{
               flex: 1,
               textAlign: 'center',
-              background: yearFilter === y ? 'rgba(201,168,76,0.2)' : undefined,
-              borderColor: yearFilter === y ? 'rgba(201,168,76,0.5)' : undefined,
+              background: yearFilter === y ? 'rgba(var(--gold-rgb),0.2)' : undefined,
+              borderColor: yearFilter === y ? 'rgba(var(--gold-rgb),0.5)' : undefined,
               color: yearFilter === y ? 'var(--gold-light)' : undefined,
             }}>
             {y === 'all' ? 'Alle' : y}
@@ -477,7 +472,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
 
       {/* Monatsabrechnung Button */}
       <button onClick={() => setShowMonat(true)}
-        style={{ width:'100%', padding:'11px', borderRadius:'10px', border:'1px solid rgba(201,168,76,0.3)', background:'rgba(201,168,76,0.07)', color:'var(--gold)', fontFamily:'Cinzel,serif', fontSize:'0.78rem', letterSpacing:'0.08em', cursor:'pointer', marginBottom:'16px', display:'flex', alignItems:'center', justifyContent:'center', gap:'8px' }}>
+        style={{ width:'100%', padding:'11px', borderRadius:'10px', border:'1px solid rgba(var(--gold-rgb),0.3)', background:'rgba(var(--gold-rgb),0.07)', color:'var(--gold)', fontFamily:'Cinzel,serif', fontSize:'0.78rem', letterSpacing:'0.08em', cursor:'pointer', marginBottom:'16px', display:'flex', alignItems:'center', justifyContent:'center', gap:'8px' }}>
         📊 MONATSABRECHNUNG
       </button>
 
@@ -505,11 +500,11 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
 
         return (
           <div key={date} className="card" style={{ marginBottom: '12px', padding: '0',
-            border: isMilestone ? '1.5px solid rgba(201,168,76,0.6)' : undefined,
-            boxShadow: isMilestone ? '0 0 20px rgba(201,168,76,0.15)' : undefined,
-            background: isMilestone ? 'linear-gradient(135deg, rgba(201,168,76,0.07) 0%, rgba(10,10,12,0.98) 60%)' : undefined }}>
+            border: isMilestone ? '1.5px solid rgba(var(--gold-rgb),0.6)' : undefined,
+            boxShadow: isMilestone ? '0 0 20px rgba(var(--gold-rgb),0.15)' : undefined,
+            background: isMilestone ? 'linear-gradient(135deg, rgba(var(--gold-rgb),0.07) 0%, var(--sheet) 60%)' : undefined }}>
             {isMilestone && (
-              <div style={{ background:'linear-gradient(90deg, rgba(201,168,76,0.3), rgba(201,168,76,0.1), rgba(201,168,76,0.3))', padding:'6px 16px', display:'flex', alignItems:'center', gap:'8px', borderBottom:'1px solid rgba(201,168,76,0.2)' }}>
+              <div style={{ background:'linear-gradient(90deg, rgba(var(--gold-rgb),0.3), rgba(var(--gold-rgb),0.1), rgba(var(--gold-rgb),0.3))', padding:'6px 16px', display:'flex', alignItems:'center', gap:'8px', borderBottom:'1px solid rgba(var(--gold-rgb),0.2)' }}>
                 <span style={{ fontSize:'1rem' }}>🏆</span>
                 <span style={{ fontFamily:'Cinzel,serif', fontSize:'0.68rem', color:'var(--gold)', letterSpacing:'0.15em' }}>
                   {milestoneNum}. SESSION — MEILENSTEIN
@@ -526,20 +521,20 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                 </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '4px', display:'flex', gap:'10px', alignItems:'center' }}>
                   <span>Pot {formatEuro(potTotal)}</span>
-                  {sessionName && <span style={{ color:'rgba(255,255,255,0.3)' }}>{formatDate(date)}</span>}
+                  {sessionName && <span style={{ color:'rgba(var(--fg-rgb),0.3)' }}>{formatDate(date)}</span>}
                 </div>
                 {/* Player chips */}
                 <div style={{ display: 'flex', marginTop: '6px', gap: '0' }}>
                   {night.slice(0,6).map((s, i) => (
                     <div key={s.id} style={{ marginLeft: i === 0 ? 0 : '-8px', zIndex: night.length - i }}>
                       <Avatar name={s.player_name} avatars={avatars} size={24}
-                        style={{ border: '1.5px solid rgba(20,20,22,0.9)' }} />
+                        style={{ border: '1.5px solid var(--sheet)' }} />
                     </div>
                   ))}
                   {night.length > 6 && (
                     <div style={{
                       marginLeft: '-8px', width: '24px', height: '24px', borderRadius: '50%',
-                      background: 'rgba(201,168,76,0.15)', border: '1.5px solid rgba(20,20,22,0.9)',
+                      background: 'rgba(var(--gold-rgb),0.15)', border: '1.5px solid var(--sheet)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       fontSize: '0.5rem', color: 'var(--gold)', fontFamily: 'Cinzel, serif', zIndex: 0,
                     }}>+{night.length - 6}</div>
@@ -561,7 +556,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
             </div>
 
             {isOpen && (
-              <div style={{ borderTop: '1px solid rgba(201,168,76,0.1)', padding: '8px 16px 16px' }}>
+              <div style={{ borderTop: '1px solid rgba(var(--gold-rgb),0.1)', padding: '8px 16px 16px' }}>
 
                 {/* Photo section */}
                 <div style={{ marginBottom: '16px' }}>
@@ -575,15 +570,15 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                       })} style={{
                         position: 'absolute', top: '8px', right: '8px',
                         background: 'rgba(0,0,0,0.7)', border: 'none', borderRadius: '50%',
-                        width: '28px', height: '28px', color: '#f87171', cursor: 'pointer', fontSize: '0.8rem',
+                        width: '28px', height: '28px', color: 'var(--neg)', cursor: 'pointer', fontSize: '0.8rem',
                       }}>✕</button>
                     </div>
                   ) : (
                     <label style={{
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                       padding: '12px', borderRadius: '8px', cursor: 'pointer',
-                      border: '1px dashed rgba(201,168,76,0.25)', color: 'var(--text-muted)', fontSize: '0.85rem',
-                      background: 'rgba(201,168,76,0.04)',
+                      border: '1px dashed rgba(var(--gold-rgb),0.25)', color: 'var(--text-muted)', fontSize: '0.85rem',
+                      background: 'rgba(var(--gold-rgb),0.04)',
                     }}>
                       📷 Foto hinzufügen
                       <input type="file" accept="image/*" style={{ display: 'none' }}
@@ -598,19 +593,19 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                   return (
                     <div key={s.id} style={{
                       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                      padding: '10px 0', borderBottom: '1px solid rgba(255,255,255,0.04)',
+                      padding: '10px 0', borderBottom: '1px solid rgba(var(--fg-rgb),0.04)',
                     }}>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
                           {avatars[s.player_name] ? (
                             <img src={avatars[safeName(s.player_name)]} alt={s.player_name} style={{
                               width: '28px', height: '28px', borderRadius: '50%',
-                              objectFit: 'cover', border: '1px solid rgba(201,168,76,0.3)', flexShrink: 0,
+                              objectFit: 'cover', border: '1px solid rgba(var(--gold-rgb),0.3)', flexShrink: 0,
                             }} />
                           ) : (
                             <div style={{
                               width: '28px', height: '28px', borderRadius: '50%',
-                              background: 'rgba(201,168,76,0.1)', border: '1px dashed rgba(201,168,76,0.25)',
+                              background: 'rgba(var(--gold-rgb),0.1)', border: '1px dashed rgba(var(--gold-rgb),0.25)',
                               display: 'flex', alignItems: 'center', justifyContent: 'center',
                               fontSize: '0.8rem', flexShrink: 0,
                             }}>👤</div>
@@ -686,7 +681,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
               <label className="section-label">Datum</label>
               <input className="input-field" type="date" value={editValues.date}
                 onChange={e => setEditValues(v => ({ ...v, date: e.target.value }))}
-                style={{ colorScheme: 'dark' }} />
+                style={{ colorScheme:'inherit' }} />
             </div>
             <div style={{ marginBottom: '12px' }}>
               <label className="section-label">Buy-In (€) ohne Rebuys/Add-ons</label>
@@ -725,7 +720,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
 
             {/* Profit preview */}
             <div style={{
-              background: 'rgba(0,0,0,0.2)', borderRadius: '8px',
+              background:'rgba(var(--fg-rgb),0.05)', borderRadius: '8px',
               padding: '10px 14px', marginBottom: '16px',
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
             }}>
@@ -760,7 +755,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
             </div>
             {settlementResult?.adjustmentNote && (
               <div style={{
-                background: 'rgba(201,168,76,0.08)', border: '1px solid rgba(201,168,76,0.25)',
+                background: 'rgba(var(--gold-rgb),0.08)', border: '1px solid rgba(var(--gold-rgb),0.25)',
                 borderRadius: '8px', padding: '10px 12px', marginBottom: '16px',
                 fontSize: '0.78rem', color: 'var(--gold-light)',
               }}>
@@ -773,13 +768,13 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
               settlement.map((t, i) => (
                 <div key={i} style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  padding: '12px 14px', background: 'rgba(0,0,0,0.2)',
-                  borderRadius: '8px', marginBottom: '8px', border: '1px solid rgba(201,168,76,0.1)',
+                  padding: '12px 14px', background:'rgba(var(--fg-rgb),0.05)',
+                  borderRadius: '8px', marginBottom: '8px', border: '1px solid rgba(var(--gold-rgb),0.1)',
                 }}>
                   <div style={{ fontSize: '0.9rem' }}>
-                    <span style={{ color: '#f87171' }}>{t.from}</span>
+                    <span style={{ color: 'var(--neg)' }}>{t.from}</span>
                     <span style={{ color: 'var(--text-muted)', margin: '0 8px' }}>→</span>
-                    <span style={{ color: '#4ade80' }}>{t.to}</span>
+                    <span style={{ color: 'var(--pos)' }}>{t.to}</span>
                   </div>
                   <div className="font-display" style={{ color: 'var(--gold)', fontSize: '0.9rem' }}>
                     {formatEuro(t.amount)}
@@ -902,11 +897,11 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                       <button onClick={() => { setEditingNote(date); setNoteText(note) }}
                         style={{ background:'none', border:'none', color:'var(--text-muted)', cursor:'pointer', fontSize:'0.9rem' }}>✏️</button>
                       <button onClick={() => deleteNote(date)}
-                        style={{ background:'none', border:'none', color:'rgba(248,113,113,0.6)', cursor:'pointer', fontSize:'0.9rem' }}>🗑</button>
+                        style={{ background:'none', border:'none', color:'rgba(var(--neg-rgb),0.6)', cursor:'pointer', fontSize:'0.9rem' }}>🗑</button>
                     </>
                   ) : (
                     <button onClick={() => { setEditingNote(date); setNoteText('') }}
-                      style={{ background:'none', border:'1px dashed rgba(201,168,76,0.3)', borderRadius:'8px', padding:'6px 14px', color:'var(--text-muted)', cursor:'pointer', fontSize:'0.78rem', fontFamily:'Cinzel,serif', letterSpacing:'0.06em' }}>
+                      style={{ background:'none', border:'1px dashed rgba(var(--gold-rgb),0.3)', borderRadius:'8px', padding:'6px 14px', color:'var(--text-muted)', cursor:'pointer', fontSize:'0.78rem', fontFamily:'Cinzel,serif', letterSpacing:'0.06em' }}>
                       + Notiz hinzufügen
                     </button>
                   )}
@@ -918,7 +913,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                 {photoDates.map((_,i) => (
                   <div key={i} onClick={() => setGalleryIndex(i)}
                     style={{ width: i===idx ? '20px' : '6px', height:'6px', borderRadius:'3px', cursor:'pointer', transition:'all 0.2s',
-                      background: i===idx ? 'var(--gold)' : 'rgba(255,255,255,0.2)' }} />
+                      background: i===idx ? 'var(--gold)' : 'rgba(var(--fg-rgb),0.2)' }} />
                 ))}
               </div>
             </div>

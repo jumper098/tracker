@@ -6,9 +6,9 @@ import Avatar from '../components/Avatar'
 import { calcYearBadges } from '../lib/badges'
 
 // ─── Spieler des Monats ───────────────────────────────────────────────────────
-const RANK_COLORS = ['var(--gold)', '#94a3b8', '#cd7f32']
-const RANK_BG = ['rgba(201,168,76,0.12)', 'rgba(148,163,184,0.08)', 'rgba(205,127,50,0.08)']
-const RANK_BORDER = ['rgba(201,168,76,0.4)', 'rgba(148,163,184,0.2)', 'rgba(205,127,50,0.2)']
+const RANK_COLORS = ['#C9A84C', '#94a3b8', '#cd7f32']
+const RANK_BG = ['rgba(var(--gold-rgb),0.12)', 'rgba(148,163,184,0.08)', 'rgba(205,127,50,0.08)']
+const RANK_BORDER = ['rgba(var(--gold-rgb),0.4)', 'rgba(148,163,184,0.2)', 'rgba(205,127,50,0.2)']
 const RANK_MEDAL = ['🥇', '🥈', '🥉']
 
 function calcMonthRanking(sessions, yearMonth) {
@@ -54,19 +54,19 @@ function RankingModal({ sessions, yearMonth, avatars, onClose }) {
   return (
     <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.88)', display:'flex', alignItems:'flex-end', justifyContent:'center', zIndex:600 }}
       onClick={onClose}>
-      <div style={{ width:'100%', maxWidth:'480px', maxHeight:'88vh', overflowY:'auto', borderRadius:'20px 20px 0 0', background:'#0f1318', border:'1px solid rgba(201,168,76,0.2)', padding:'24px 20px 40px' }}
+      <div style={{ width:'100%', maxWidth:'480px', maxHeight:'88vh', overflowY:'auto', borderRadius:'20px 20px 0 0', background:'var(--bg)', border:'1px solid rgba(var(--gold-rgb),0.2)', padding:'24px 20px 40px' }}
         onClick={e => e.stopPropagation()}>
         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'20px' }}>
           <div>
             <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.9rem', color:'var(--gold)', fontWeight:700 }}>📊 MONATSRANGLISTE</div>
             <div style={{ fontSize:'0.7rem', color:'var(--text-muted)', marginTop:'2px' }}>{getMonthLabel(yearMonth)}</div>
           </div>
-          <button onClick={onClose} style={{ background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'8px', color:'var(--text-muted)', padding:'6px 12px', cursor:'pointer', fontSize:'0.8rem' }}>✕</button>
+          <button onClick={onClose} style={{ background:'rgba(var(--fg-rgb),0.06)', border:'1px solid rgba(var(--fg-rgb),0.1)', borderRadius:'8px', color:'var(--text-muted)', padding:'6px 12px', cursor:'pointer', fontSize:'0.8rem' }}>✕</button>
         </div>
-        <div style={{ marginBottom:'20px', padding:'14px', borderRadius:'12px', background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.07)' }}>
-          <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.55rem', color:'rgba(201,168,76,0.5)', letterSpacing:'0.15em', marginBottom:'10px' }}>BEWERTUNGSKRITERIEN</div>
+        <div style={{ marginBottom:'20px', padding:'14px', borderRadius:'12px', background:'rgba(var(--fg-rgb),0.03)', border:'1px solid rgba(var(--fg-rgb),0.07)' }}>
+          <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.55rem', color:'rgba(var(--gold-rgb),0.5)', letterSpacing:'0.15em', marginBottom:'10px' }}>BEWERTUNGSKRITERIEN</div>
           {[
-            { label:'Gesamtprofit im Monat', pts:'40 Pkt', color:'#4ade80' },
+            { label:'Gesamtprofit im Monat', pts:'40 Pkt', color:'var(--pos)' },
             { label:'Winrate (Gewinn-Sessions)', pts:'30 Pkt', color:'#a78bfa' },
             { label:'Anzahl Sessions', pts:'20 Pkt', color:'#60a5fa' },
             { label:'Bestes Einzelergebnis', pts:'5 Pkt', color:'#fbbf24' },
@@ -77,14 +77,14 @@ function RankingModal({ sessions, yearMonth, avatars, onClose }) {
               <span style={{ fontFamily:'Cinzel,serif', fontSize:'0.7rem', color:c.color, flexShrink:0, marginLeft:'8px' }}>{c.pts}</span>
             </div>
           ))}
-          <div style={{ borderTop:'1px solid rgba(255,255,255,0.06)', marginTop:'8px', paddingTop:'8px', display:'flex', justifyContent:'space-between' }}>
+          <div style={{ borderTop:'1px solid rgba(var(--fg-rgb),0.06)', marginTop:'8px', paddingTop:'8px', display:'flex', justifyContent:'space-between' }}>
             <span style={{ fontSize:'0.7rem', color:'var(--text-muted)' }}>Mind. 2 Sessions für Wertung</span>
             <span style={{ fontFamily:'Cinzel,serif', fontSize:'0.72rem', color:'var(--gold)' }}>= 100 Pkt</span>
           </div>
         </div>
         <div style={{ display:'flex', flexDirection:'column', gap:'8px' }}>
           {qualified.map((p, i) => (
-            <div key={p.name} style={{ padding:'12px 14px', borderRadius:'12px', background:RANK_BG[i]||'rgba(255,255,255,0.02)', border:`1px solid ${RANK_BORDER[i]||'rgba(255,255,255,0.06)'}` }}>
+            <div key={p.name} style={{ padding:'12px 14px', borderRadius:'12px', background:RANK_BG[i]||'rgba(var(--fg-rgb),0.02)', border:`1px solid ${RANK_BORDER[i]||'rgba(var(--fg-rgb),0.06)'}` }}>
               <div style={{ display:'flex', alignItems:'center', gap:'10px', marginBottom:'8px' }}>
                 <span style={{ fontSize:'1.1rem', flexShrink:0 }}>{RANK_MEDAL[i]||`${i+1}.`}</span>
                 <Avatar name={p.name} avatars={avatars} size={32} />
@@ -96,15 +96,15 @@ function RankingModal({ sessions, yearMonth, avatars, onClose }) {
               </div>
               <div style={{ display:'grid', gridTemplateColumns:'repeat(5,1fr)', gap:'4px' }}>
                 {[
-                  { label:'Profit', val:(p.profit>=0?'+':'')+p.profit.toFixed(0)+'€', color:'#4ade80' },
+                  { label:'Profit', val:(p.profit>=0?'+':'')+p.profit.toFixed(0)+'€', color:'var(--pos)' },
                   { label:'Win%', val:Math.round(p.wins/p.sessions*100)+'%', color:'#a78bfa' },
                   { label:'Sessions', val:p.sessions+'×', color:'#60a5fa' },
                   { label:'Best', val:(p.bestSession>=0?'+':'')+p.bestSession.toFixed(0)+'€', color:'#fbbf24' },
                   { label:'Rebuys', val:p.totalRebuys+'×', color:'#f472b6' },
                 ].map(s => (
-                  <div key={s.label} style={{ textAlign:'center', padding:'4px 2px', borderRadius:'6px', background:'rgba(0,0,0,0.25)' }}>
+                  <div key={s.label} style={{ textAlign:'center', padding:'4px 2px', borderRadius:'6px', background:'rgba(var(--fg-rgb),0.05)' }}>
                     <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.65rem', color:s.color }}>{s.val}</div>
-                    <div style={{ fontSize:'0.45rem', color:'rgba(255,255,255,0.3)', marginTop:'1px' }}>{s.label}</div>
+                    <div style={{ fontSize:'0.45rem', color:'rgba(var(--fg-rgb),0.3)', marginTop:'1px' }}>{s.label}</div>
                   </div>
                 ))}
               </div>
@@ -112,9 +112,9 @@ function RankingModal({ sessions, yearMonth, avatars, onClose }) {
           ))}
           {unqualified.length > 0 && (
             <>
-              <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.5rem', color:'rgba(255,255,255,0.15)', letterSpacing:'0.15em', margin:'4px 0 2px 2px' }}>NICHT QUALIFIZIERT (&lt;2 Sessions)</div>
+              <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.5rem', color:'rgba(var(--fg-rgb),0.15)', letterSpacing:'0.15em', margin:'4px 0 2px 2px' }}>NICHT QUALIFIZIERT (&lt;2 Sessions)</div>
               {unqualified.map(p => (
-                <div key={p.name} style={{ display:'flex', alignItems:'center', gap:'10px', padding:'9px 12px', borderRadius:'10px', background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.05)', opacity:0.5 }}>
+                <div key={p.name} style={{ display:'flex', alignItems:'center', gap:'10px', padding:'9px 12px', borderRadius:'10px', background:'rgba(var(--fg-rgb),0.02)', border:'1px solid rgba(var(--fg-rgb),0.05)', opacity:0.5 }}>
                   <Avatar name={p.name} avatars={avatars} size={26} />
                   <div style={{ flex:1, fontSize:'0.8rem', color:'var(--text-muted)' }}>{p.name}</div>
                   <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.75rem', color:'var(--text-muted)' }}>{p.score.toFixed(1)} Pkt</div>
@@ -140,12 +140,12 @@ function PlayerOfMonth({ sessions, avatars }) {
 
   return (
     <div style={{ marginBottom:'24px' }}>
-      <div style={{ borderRadius:'20px', background:'linear-gradient(135deg,rgba(201,168,76,0.1) 0%,rgba(10,10,12,0.95) 60%)', border:'1px solid rgba(201,168,76,0.3)', padding:'18px', marginBottom:'12px' }}>
+      <div style={{ borderRadius:'20px', background:'linear-gradient(135deg,rgba(var(--gold-rgb),0.1) 0%,var(--sheet) 60%)', border:'1px solid rgba(var(--gold-rgb),0.3)', padding:'18px', marginBottom:'12px' }}>
         <div style={{ display:'flex', alignItems:'center', gap:'8px', marginBottom:'16px' }}>
-          <div style={{ fontSize:'1.1rem', filter:'drop-shadow(0 0 6px rgba(201,168,76,0.8))', animation:'crownFloat 3s ease-in-out infinite' }}>👑</div>
+          <div style={{ fontSize:'1.1rem', filter:'drop-shadow(0 0 6px rgba(var(--gold-rgb),0.8))', animation:'crownFloat 3s ease-in-out infinite' }}>👑</div>
           <div>
-            <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.8rem', fontWeight:700, color:'rgba(201,168,76,0.9)', letterSpacing:'0.15em' }}>SPIELER DES MONATS</div>
-            <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.7rem', fontWeight:600, color:'rgba(201,168,76,0.6)', letterSpacing:'0.12em' }}>{getMonthLabel(currentYM).toUpperCase()}</div>
+            <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.8rem', fontWeight:700, color:'rgba(var(--gold-rgb),0.9)', letterSpacing:'0.15em' }}>SPIELER DES MONATS</div>
+            <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.7rem', fontWeight:600, color:'rgba(var(--gold-rgb),0.6)', letterSpacing:'0.12em' }}>{getMonthLabel(currentYM).toUpperCase()}</div>
           </div>
         </div>
         {top3.length === 0 ? (
@@ -162,7 +162,7 @@ function PlayerOfMonth({ sessions, avatars }) {
                   {i === 0 ? (
                     <div style={{ position:'relative', flexShrink:0 }}>
                       <div style={{ position:'absolute', inset:'-3px', borderRadius:'50%', background:'conic-gradient(from 0deg,#C9A84C,#f5d885,#C9A84C,#8a6a1a,#C9A84C)', animation:'ringRotate 4s linear infinite' }} />
-                      <div style={{ position:'relative', zIndex:1, background:'#0a0a0c', borderRadius:'50%', padding:'2px' }}>
+                      <div style={{ position:'relative', zIndex:1, background:'var(--bg)', borderRadius:'50%', padding:'2px' }}>
                         <Avatar name={p.name} avatars={avatars} size={38} />
                       </div>
                     </div>
@@ -180,7 +180,7 @@ function PlayerOfMonth({ sessions, avatars }) {
                 </div>
               ))}
             </div>
-            <button onClick={() => setModalYM(currentYM)} style={{ width:'100%', marginTop:'10px', padding:'8px', borderRadius:'10px', border:'1px solid rgba(201,168,76,0.2)', background:'rgba(201,168,76,0.05)', color:'rgba(201,168,76,0.5)', fontFamily:'Cinzel,serif', fontSize:'0.6rem', letterSpacing:'0.1em', cursor:'pointer' }}>
+            <button onClick={() => setModalYM(currentYM)} style={{ width:'100%', marginTop:'10px', padding:'8px', borderRadius:'10px', border:'1px solid rgba(var(--gold-rgb),0.2)', background:'rgba(var(--gold-rgb),0.05)', color:'rgba(var(--gold-rgb),0.5)', fontFamily:'Cinzel,serif', fontSize:'0.6rem', letterSpacing:'0.1em', cursor:'pointer' }}>
               VOLLSTÄNDIGE RANGLISTE →
             </button>
           </>
@@ -188,20 +188,20 @@ function PlayerOfMonth({ sessions, avatars }) {
       </div>
       {pastMonths.length > 0 && (
         <div>
-          <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.5rem', color:'rgba(255,255,255,0.2)', letterSpacing:'0.18em', marginBottom:'8px', paddingLeft:'2px' }}>VERGANGENE SIEGER</div>
+          <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.5rem', color:'rgba(var(--fg-rgb),0.2)', letterSpacing:'0.18em', marginBottom:'8px', paddingLeft:'2px' }}>VERGANGENE SIEGER</div>
           <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
             {pastMonths.map(ym => {
               const winner = calcPlayerOfMonth(sessions, ym)
               if (!winner) return null
               return (
-                <div key={ym} style={{ display:'flex', alignItems:'center', gap:'10px', padding:'9px 12px', borderRadius:'12px', background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.06)', cursor:'pointer' }}
+                <div key={ym} style={{ display:'flex', alignItems:'center', gap:'10px', padding:'9px 12px', borderRadius:'12px', background:'rgba(var(--fg-rgb),0.03)', border:'1px solid rgba(var(--fg-rgb),0.06)', cursor:'pointer' }}
                   onClick={() => setModalYM(ym)}>
                   <Avatar name={winner.name} avatars={avatars} size={28} />
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ fontSize:'0.82rem', color:'var(--text-primary)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{winner.name}</div>
                     <div style={{ fontSize:'0.58rem', color:'var(--text-muted)', marginTop:'1px' }}>{getMonthLabel(ym)}</div>
                   </div>
-                  <span style={{ fontSize:'0.7rem', color:'rgba(201,168,76,0.5)' }}>👑</span>
+                  <span style={{ fontSize:'0.7rem', color:'rgba(var(--gold-rgb),0.5)' }}>👑</span>
                 </div>
               )
             })}
@@ -558,7 +558,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
         <div style={{ marginBottom:'14px' }}>
           <label className="section-label">Datum</label>
           <input className="input-field" type="date" value={sDate} onChange={e => setSDate(e.target.value)}
-            style={{ width:'100%', colorScheme:'dark', boxSizing:'border-box' }} />
+            style={{ width:'100%', colorScheme:'inherit', boxSizing:'border-box' }} />
         </div>
         <div style={{ marginBottom:'14px' }}>
           <label className="section-label">Buy-In (€) — gilt für alle</label>
@@ -582,12 +582,12 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
             return (
               <button key={name} onClick={() => setSPlayers(prev => sel ? prev.filter(p => p !== name) : [...prev, name])}
                 style={{ display:'flex', alignItems:'center', gap:'7px', padding:'7px 14px', borderRadius:'20px', cursor:'pointer', fontSize:'0.85rem',
-                  border:`1px solid ${sel ? 'rgba(201,168,76,0.6)' : 'rgba(255,255,255,0.1)'}`,
-                  background: sel ? 'rgba(201,168,76,0.15)' : 'transparent',
+                  border:`1px solid ${sel ? 'rgba(var(--gold-rgb),0.6)' : 'rgba(var(--fg-rgb),0.1)'}`,
+                  background: sel ? 'rgba(var(--gold-rgb),0.15)' : 'transparent',
                   color: sel ? 'var(--gold)' : 'var(--text-muted)' }}>
                 <Avatar name={name} avatars={avatars} size={22} />
                 {sel ? '✓ ' : ''}{name}
-                <span style={{ fontSize:'0.6rem', color: sel ? 'rgba(201,168,76,0.6)' : 'rgba(255,255,255,0.2)' }}>{count}×</span>
+                <span style={{ fontSize:'0.6rem', color: sel ? 'rgba(var(--gold-rgb),0.6)' : 'rgba(var(--fg-rgb),0.2)' }}>{count}×</span>
               </button>
             )
           })}
@@ -623,14 +623,14 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
   return (
     <div>
       {/* Header */}
-      <div style={{ marginBottom:'12px', padding:'12px 14px', borderRadius:'12px', background:'rgba(0,0,0,0.2)', border:'1px solid rgba(255,255,255,0.06)' }}>
+      <div className="hero" style={{ marginBottom:'14px', padding:'16px 18px' }}>
         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'10px' }}>
           <div>
             <div className="font-display" style={{ fontSize:'0.8rem', color:'var(--gold)' }}>{session.name}</div>
             <div style={{ fontSize:'0.7rem', color:'var(--text-muted)', marginTop:'2px' }}>{session.date}</div>
           </div>
           <div style={{ textAlign:'center' }}>
-            <div style={{ fontFamily:'Cinzel,serif', fontSize:'1.4rem', color:'#4ade80', letterSpacing:'0.05em' }}>
+            <div style={{ fontFamily:'Cinzel,serif', fontSize:'1.4rem', color:'var(--pos)', letterSpacing:'0.05em' }}>
               ⏱ {formatElapsed(elapsed)}
             </div>
             <div style={{ fontSize:'0.6rem', color:'var(--text-muted)' }}>LAUFZEIT</div>
@@ -652,7 +652,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
             </button>
           </div>
           <button onClick={refreshSession}
-            style={{ width:'56px', flexShrink:0, borderRadius:'10px', border:'1px solid rgba(74,222,128,0.35)', background:'rgba(74,222,128,0.08)', color:'#4ade80', fontSize:'1.8rem', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}
+            style={{ width:'56px', flexShrink:0, borderRadius:'10px', border:'1px solid rgba(var(--pos-rgb),0.35)', background:'rgba(var(--pos-rgb),0.08)', color:'var(--pos)', fontSize:'1.8rem', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}
             title="Aktualisieren">
             ↻
           </button>
@@ -668,8 +668,8 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
         const seatInfo = seatResult?.find(s => s.name === p.name)
         return (
           <div key={p.name} className="card" style={{ marginBottom:'10px', padding:'16px',
-            border:`1px solid ${hasCashout ? 'rgba(74,222,128,0.3)' : 'rgba(255,255,255,0.08)'}`,
-            background: hasCashout ? 'rgba(74,222,128,0.05)' : undefined }}>
+            border:`1px solid ${hasCashout ? 'rgba(var(--pos-rgb),0.3)' : 'rgba(var(--fg-rgb),0.08)'}`,
+            background: hasCashout ? 'rgba(var(--pos-rgb),0.05)' : undefined }}>
 
             {/* Top row: Avatar + Name + Info */}
             <div style={{ display:'flex', alignItems:'center', gap:'12px', marginBottom:'12px' }}>
@@ -684,7 +684,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
                     </div>
                   ))}
                   {p.lateJoin && <span style={{ fontSize:'0.6rem', color:'#60a5fa', background:'rgba(96,165,250,0.12)', border:'1px solid rgba(96,165,250,0.3)', borderRadius:'4px', padding:'1px 6px' }}>LATE</span>}
-                  {seatInfo && <span style={{ fontSize:'0.6rem', fontFamily:'Cinzel,serif', color: seatInfo.dealer ? 'var(--gold)' : '#a78bfa', background: seatInfo.dealer ? 'rgba(201,168,76,0.15)' : 'rgba(167,139,250,0.12)', border:`1px solid ${seatInfo.dealer ? 'rgba(201,168,76,0.4)' : 'rgba(167,139,250,0.3)'}`, borderRadius:'4px', padding:'1px 7px' }}>
+                  {seatInfo && <span style={{ fontSize:'0.6rem', fontFamily:'Cinzel,serif', color: seatInfo.dealer ? 'var(--gold)' : '#a78bfa', background: seatInfo.dealer ? 'rgba(var(--gold-rgb),0.15)' : 'rgba(167,139,250,0.12)', border:`1px solid ${seatInfo.dealer ? 'rgba(var(--gold-rgb),0.4)' : 'rgba(167,139,250,0.3)'}`, borderRadius:'4px', padding:'1px 7px' }}>
                     {seatInfo.dealer ? '🃏 ' : ''}Sitzplatz {seatInfo.seat}
                   </span>}
                 </div>
@@ -693,7 +693,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
                   {p.rebuys.length > 0 && <span style={{ fontSize:'0.8rem', color:'#f472b6', fontWeight:600 }}>{p.rebuys.length}× Rebuy</span>}
                   {addons.length > 0 && <span style={{ fontSize:'0.8rem', color:'#fb923c', fontWeight:600 }}>{addons.length}× Add-on</span>}
                   {hasCashout && (
-                    <span style={{ fontSize:'0.85rem', fontFamily:'Cinzel,serif', color: profit > 0 ? '#4ade80' : profit < 0 ? '#f87171' : 'var(--text-muted)', fontWeight:700, marginLeft:'auto' }}>
+                    <span style={{ fontSize:'0.85rem', fontFamily:'Cinzel,serif', color: profit > 0 ? 'var(--pos)' : profit < 0 ? 'var(--neg)' : 'var(--text-muted)', fontWeight:700, marginLeft:'auto' }}>
                       {profit > 0 ? '+' : ''}{profit}€
                     </span>
                   )}
@@ -701,7 +701,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
               </div>
               {hasCashout && (
                 <button onClick={() => removeCashout(p.name)}
-                  style={{ width:'28px', height:'28px', borderRadius:'50%', border:'1px solid rgba(255,255,255,0.15)', background:'rgba(255,255,255,0.05)', color:'var(--text-muted)', fontSize:'0.8rem', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>✕</button>
+                  style={{ width:'28px', height:'28px', borderRadius:'50%', border:'1px solid rgba(var(--fg-rgb),0.15)', background:'rgba(var(--fg-rgb),0.05)', color:'var(--text-muted)', fontSize:'0.8rem', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>✕</button>
               )}
             </div>
 
@@ -709,11 +709,11 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
             <div style={{ display:'flex', gap:'8px' }}>
               {!hasCashout ? (
                 <button onClick={() => { setCashoutModal(p.name); setCashoutValue('') }}
-                  style={{ flex:2, padding:'9px', borderRadius:'8px', border:'1px solid rgba(74,222,128,0.45)', background:'rgba(74,222,128,0.1)', color:'#4ade80', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer', fontWeight:600 }}>
+                  style={{ flex:2, padding:'9px', borderRadius:'8px', border:'1px solid rgba(var(--pos-rgb),0.45)', background:'rgba(var(--pos-rgb),0.1)', color:'var(--pos)', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer', fontWeight:600 }}>
                   💰 Cash-Out
                 </button>
               ) : (
-                <div style={{ flex:2, padding:'9px', borderRadius:'8px', background:'rgba(74,222,128,0.06)', border:'1px solid rgba(74,222,128,0.2)', textAlign:'center', fontFamily:'Cinzel,serif', fontSize:'0.75rem', color:'#4ade80' }}>
+                <div style={{ flex:2, padding:'9px', borderRadius:'8px', background:'rgba(var(--pos-rgb),0.06)', border:'1px solid rgba(var(--pos-rgb),0.2)', textAlign:'center', fontFamily:'Cinzel,serif', fontSize:'0.75rem', color:'var(--pos)' }}>
                   ✓ {p.cashout}€
                 </div>
               )}
@@ -737,7 +737,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
               )}
               {!hasCashout && (
                 <button onClick={() => setRemoveConfirm(p.name)}
-                  style={{ padding:'9px 11px', borderRadius:'8px', border:'1px solid rgba(248,113,113,0.25)', background:'rgba(248,113,113,0.05)', color:'#f87171', fontSize:'0.85rem', cursor:'pointer' }}>✕</button>
+                  style={{ padding:'9px 11px', borderRadius:'8px', border:'1px solid rgba(var(--neg-rgb),0.25)', background:'rgba(var(--neg-rgb),0.05)', color:'var(--neg)', fontSize:'0.85rem', cursor:'pointer' }}>✕</button>
               )}
             </div>
           </div>
@@ -747,11 +747,11 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
       {/* Pot balance */}
       {allCashedOut && (
         <div style={{ marginBottom:'12px', padding:'12px 16px', borderRadius:'10px',
-          background: Math.abs(diff) < 0.01 ? 'rgba(74,222,128,0.08)' : 'rgba(248,113,113,0.08)',
-          border: `1px solid ${Math.abs(diff) < 0.01 ? 'rgba(74,222,128,0.3)' : 'rgba(248,113,113,0.3)'}` }}>
+          background: Math.abs(diff) < 0.01 ? 'rgba(var(--pos-rgb),0.08)' : 'rgba(var(--neg-rgb),0.08)',
+          border: `1px solid ${Math.abs(diff) < 0.01 ? 'rgba(var(--pos-rgb),0.3)' : 'rgba(var(--neg-rgb),0.3)'}` }}>
           <div style={{ display:'flex', justifyContent:'space-between', fontSize:'0.8rem' }}>
             <span style={{ color:'var(--text-muted)' }}>Pot: {totalPot}€ · Cash-Outs: {cashoutSum}€</span>
-            <span style={{ color: Math.abs(diff) < 0.01 ? '#4ade80' : '#f87171', fontFamily:'Cinzel,serif' }}>
+            <span style={{ color: Math.abs(diff) < 0.01 ? 'var(--pos)' : 'var(--neg)', fontFamily:'Cinzel,serif' }}>
               {Math.abs(diff) < 0.01 ? '✓ Ausgeglichen' : `Differenz: ${diff > 0 ? '+' : ''}${diff.toFixed(2)}€`}
             </span>
           </div>
@@ -761,7 +761,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
       {/* Actions */}
       <div style={{ marginBottom:'12px' }}>
         <button onClick={() => setEndConfirm(true)}
-          style={{ width:'100%', padding:'14px', borderRadius:'10px', border:'1px solid rgba(201,168,76,0.4)', background:'rgba(201,168,76,0.12)', color:'var(--gold)', fontFamily:'Cinzel,serif', fontSize:'0.8rem', cursor:'pointer', letterSpacing:'0.08em' }}>
+          style={{ width:'100%', padding:'14px', borderRadius:'10px', border:'1px solid rgba(var(--gold-rgb),0.4)', background:'rgba(var(--gold-rgb),0.12)', color:'var(--gold)', fontFamily:'Cinzel,serif', fontSize:'0.8rem', cursor:'pointer', letterSpacing:'0.08em' }}>
           ✓ SESSION BEENDEN
         </button>
       </div>
@@ -822,7 +822,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
         <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.85)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:500, padding:'20px' }}
           onClick={() => setCashoutModal(null)}>
           <div className="card" style={{ maxWidth:'320px', width:'100%', padding:'24px' }} onClick={e => e.stopPropagation()}>
-            <div className="font-display" style={{ fontSize:'0.85rem', color:'#4ade80', marginBottom:'6px' }}>💰 CASH-OUT</div>
+            <div className="font-display" style={{ fontSize:'0.85rem', color:'var(--pos)', marginBottom:'6px' }}>💰 CASH-OUT</div>
             <div style={{ fontSize:'1rem', marginBottom:'16px' }}>{cashoutModal}</div>
             <label className="section-label">Betrag (€)</label>
             <input className="input-field" type="number" value={cashoutValue}
@@ -833,7 +833,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
             <div style={{ display:'flex', gap:'10px' }}>
               <button className="btn-ghost" style={{ flex:1 }} onClick={() => setCashoutModal(null)}>Abbrechen</button>
               <button onClick={() => setCashout(cashoutModal, cashoutValue)}
-                style={{ flex:1, padding:'13px', borderRadius:'10px', border:'1px solid rgba(74,222,128,0.4)', background:'rgba(74,222,128,0.12)', color:'#4ade80', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer' }}>
+                style={{ flex:1, padding:'13px', borderRadius:'10px', border:'1px solid rgba(var(--pos-rgb),0.4)', background:'rgba(var(--pos-rgb),0.12)', color:'var(--pos)', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer' }}>
                 ✓ Bestätigen
               </button>
             </div>
@@ -874,12 +874,12 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
           onClick={() => setRemoveConfirm(null)}>
           <div className="card" style={{ maxWidth:'320px', width:'100%', padding:'24px', textAlign:'center' }} onClick={e => e.stopPropagation()}>
             <div style={{ fontSize:'2rem', marginBottom:'8px' }}>✕</div>
-            <div className="font-display" style={{ fontSize:'0.85rem', color:'#f87171', marginBottom:'8px' }}>SPIELER ENTFERNEN?</div>
+            <div className="font-display" style={{ fontSize:'0.85rem', color:'var(--neg)', marginBottom:'8px' }}>SPIELER ENTFERNEN?</div>
             <div style={{ fontSize:'1rem', marginBottom:'20px' }}>{removeConfirm}</div>
             <div style={{ display:'flex', gap:'10px' }}>
               <button className="btn-ghost" style={{ flex:1 }} onClick={() => setRemoveConfirm(null)}>Abbrechen</button>
               <button onClick={() => removePlayer(removeConfirm)}
-                style={{ flex:1, padding:'13px', borderRadius:'10px', border:'1px solid rgba(248,113,113,0.4)', background:'rgba(248,113,113,0.1)', color:'#f87171', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer' }}>
+                style={{ flex:1, padding:'13px', borderRadius:'10px', border:'1px solid rgba(var(--neg-rgb),0.4)', background:'rgba(var(--neg-rgb),0.1)', color:'var(--neg)', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer' }}>
                 ✓ Entfernen
               </button>
             </div>
@@ -922,7 +922,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
                   <div style={{ display:'flex', gap:'10px' }}>
                     <button className="btn-ghost" style={{ flex:1 }} onClick={() => setSeatConfirmClose(false)}>Zurück</button>
                     <button onClick={() => { setSeatConfirmClose(false); setSeatDrawModal(false); setDragIdx(null) }}
-                      style={{ flex:1, padding:'13px', borderRadius:'10px', border:'1px solid rgba(248,113,113,0.4)', background:'rgba(248,113,113,0.1)', color:'#f87171', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer' }}>
+                      style={{ flex:1, padding:'13px', borderRadius:'10px', border:'1px solid rgba(var(--neg-rgb),0.4)', background:'rgba(var(--neg-rgb),0.1)', color:'var(--neg)', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer' }}>
                       Verwerfen
                     </button>
                   </div>
@@ -933,7 +933,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
             <div className="card" style={{ maxWidth:'380px', width:'100%', padding:'24px', maxHeight:'92vh', overflowY:'auto' }}>
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'16px' }}>
                 <div className="font-display" style={{ fontSize:'1rem', color:'#a78bfa', letterSpacing:'0.12em' }}>🎲 PLÄTZE & DEALER</div>
-                <button onClick={tryClose} style={{ background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'8px', color:'var(--text-muted)', padding:'5px 10px', cursor:'pointer', fontSize:'0.8rem' }}>✕</button>
+                <button onClick={tryClose} style={{ background:'rgba(var(--fg-rgb),0.06)', border:'1px solid rgba(var(--fg-rgb),0.1)', borderRadius:'8px', color:'var(--text-muted)', padding:'5px 10px', cursor:'pointer', fontSize:'0.8rem' }}>✕</button>
               </div>
 
               {drawing ? (
@@ -950,7 +950,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
                           <ellipse cx="160" cy="160" rx="130" ry="130" fill="#1a3a1a" stroke="#2d5a2d" strokeWidth="3"/>
                           <ellipse cx="160" cy="160" rx="114" ry="114" fill="#1e4620" stroke="#3a7a3a" strokeWidth="1.5"/>
                           <ellipse cx="160" cy="160" rx="148" ry="148" fill="none" stroke="#4a3000" strokeWidth="14"/>
-                          <text x="160" y="166" textAnchor="middle" fontSize="24" fill="rgba(255,255,255,0.07)" fontFamily="serif">♠</text>
+                          <text x="160" y="166" textAnchor="middle" fontSize="24" fill="rgba(var(--fg-rgb),0.07)" fontFamily="serif">♠</text>
                           {seatResult.map((p, i) => {
                             const angle = (2 * Math.PI * i / n) - Math.PI / 2
                             const px = 160 + 116 * Math.cos(angle)
@@ -963,10 +963,10 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
                                 {/* Ring around avatar */}
                                 <circle cx={px} cy={py} r="20"
                                   fill="transparent"
-                                  stroke={isDealer ? '#C9A84C' : 'rgba(167,139,250,0.7)'}
+                                  stroke={isDealer ? 'var(--gold)' : 'rgba(167,139,250,0.7)'}
                                   strokeWidth={isDealer ? 3 : 2}/>
                                 {/* Seat number badge */}
-                                <circle cx={px+14} cy={py+14} r="9" fill={isDealer ? '#C9A84C' : '#5b21b6'} stroke="#0a0a0c" strokeWidth="1.5"/>
+                                <circle cx={px+14} cy={py+14} r="9" fill={isDealer ? 'var(--gold)' : '#5b21b6'} stroke="#0a0a0c" strokeWidth="1.5"/>
                                 <text x={px+14} y={py+15} textAnchor="middle" dominantBaseline="middle" fontSize="8" fontWeight="900" fill={isDealer ? '#000' : '#fff'} fontFamily="serif">{p.seat}</text>
                                 {/* Dealer chip */}
                                 {isDealer && (
@@ -977,7 +977,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
                                 )}
                                 {/* Name */}
                                 <text x={labelX} y={labelY} textAnchor="middle" dominantBaseline="middle"
-                                  fontSize="10" fill={isDealer ? '#f5d885' : 'rgba(255,255,255,0.95)'}
+                                  fontSize="10" fill={isDealer ? '#f5d885' : 'rgba(var(--fg-rgb),0.95)'}
                                   fontWeight="700" fontFamily="sans-serif">
                                   {p.name.length > 8 ? p.name.slice(0,7)+'…' : p.name}
                                 </text>
@@ -1002,7 +1002,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
                   </div>
 
                   {dealer && (
-                    <div style={{ textAlign:'center', marginBottom:'14px', padding:'7px 14px', borderRadius:'10px', background:'rgba(201,168,76,0.1)', border:'1px solid rgba(201,168,76,0.3)' }}>
+                    <div style={{ textAlign:'center', marginBottom:'14px', padding:'7px 14px', borderRadius:'10px', background:'rgba(var(--gold-rgb),0.1)', border:'1px solid rgba(var(--gold-rgb),0.3)' }}>
                       <span style={{ fontFamily:'Cinzel,serif', fontSize:'0.75rem', color:'var(--gold)' }}>🃏 DEALER: {dealer.name} — Sitzplatz {dealer.seat}</span>
                     </div>
                   )}
@@ -1010,24 +1010,24 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
                   {/* Save button right under dealer line */}
                   {!seatSaved ? (
                     <button onClick={saveSeatOrder}
-                      style={{ width:'100%', padding:'10px', borderRadius:'10px', border:'1px solid rgba(74,222,128,0.4)', background:'rgba(74,222,128,0.12)', color:'#4ade80', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer', letterSpacing:'0.08em', marginBottom:'12px' }}>
+                      style={{ width:'100%', padding:'10px', borderRadius:'10px', border:'1px solid rgba(var(--pos-rgb),0.4)', background:'rgba(var(--pos-rgb),0.12)', color:'var(--pos)', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer', letterSpacing:'0.08em', marginBottom:'12px' }}>
                       💾 SITZORDNUNG SPEICHERN
                     </button>
                   ) : (
-                    <div style={{ textAlign:'center', padding:'8px', borderRadius:'10px', background:'rgba(74,222,128,0.08)', border:'1px solid rgba(74,222,128,0.2)', color:'#4ade80', fontFamily:'Cinzel,serif', fontSize:'0.7rem', marginBottom:'12px' }}>
+                    <div style={{ textAlign:'center', padding:'8px', borderRadius:'10px', background:'rgba(var(--pos-rgb),0.08)', border:'1px solid rgba(var(--pos-rgb),0.2)', color:'var(--pos)', fontFamily:'Cinzel,serif', fontSize:'0.7rem', marginBottom:'12px' }}>
                       ✓ Gespeichert
                     </div>
                   )}
 
                   {/* Up/Down arrow seat editor */}
-                  <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.55rem', color:'rgba(255,255,255,0.3)', letterSpacing:'0.15em', marginBottom:'8px' }}>SITZORDNUNG ANPASSEN</div>
+                  <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.55rem', color:'rgba(var(--fg-rgb),0.3)', letterSpacing:'0.15em', marginBottom:'8px' }}>SITZORDNUNG ANPASSEN</div>
                   <div style={{ display:'flex', flexDirection:'column', gap:'6px', marginBottom:'14px' }}>
                     {[...seatResult].sort((a,b) => a.seat - b.seat).map((p, idx, arr) => (
                       <div key={p.name} style={{ display:'flex', alignItems:'center', gap:'10px', padding:'8px 12px', borderRadius:'10px',
-                        background: p.dealer ? 'rgba(201,168,76,0.08)' : 'rgba(255,255,255,0.03)',
-                        border: `1px solid ${p.dealer ? 'rgba(201,168,76,0.25)' : 'rgba(255,255,255,0.07)'}` }}>
+                        background: p.dealer ? 'rgba(var(--gold-rgb),0.08)' : 'rgba(var(--fg-rgb),0.03)',
+                        border: `1px solid ${p.dealer ? 'rgba(var(--gold-rgb),0.25)' : 'rgba(var(--fg-rgb),0.07)'}` }}>
                         {/* Seat number */}
-                        <div style={{ width:'28px', height:'28px', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, background: p.dealer ? 'rgba(201,168,76,0.2)' : 'rgba(167,139,250,0.15)', border:`1px solid ${p.dealer ? 'rgba(201,168,76,0.5)' : 'rgba(167,139,250,0.4)'}`, fontFamily:'Cinzel,serif', fontSize:'0.8rem', fontWeight:700, color: p.dealer ? 'var(--gold)' : '#a78bfa' }}>
+                        <div style={{ width:'28px', height:'28px', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, background: p.dealer ? 'rgba(var(--gold-rgb),0.2)' : 'rgba(167,139,250,0.15)', border:`1px solid ${p.dealer ? 'rgba(var(--gold-rgb),0.5)' : 'rgba(167,139,250,0.4)'}`, fontFamily:'Cinzel,serif', fontSize:'0.8rem', fontWeight:700, color: p.dealer ? 'var(--gold)' : '#a78bfa' }}>
                           {p.seat}
                         </div>
                         <Avatar name={p.name} avatars={avatars} size={30} />
@@ -1038,12 +1038,12 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
                         <div style={{ display:'flex', flexDirection:'column', gap:'3px', flexShrink:0 }}>
                           <button onClick={() => { if (idx > 0) assignSeat(seatResult.findIndex(s => s.name === p.name), arr[idx-1].seat) }}
                             disabled={idx === 0}
-                            style={{ width:'28px', height:'26px', borderRadius:'6px', border:'1px solid rgba(255,255,255,0.12)', background:'rgba(255,255,255,0.04)', color: idx === 0 ? 'rgba(255,255,255,0.15)' : 'var(--text-primary)', fontSize:'0.9rem', cursor: idx === 0 ? 'default' : 'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}>
+                            style={{ width:'28px', height:'26px', borderRadius:'6px', border:'1px solid rgba(var(--fg-rgb),0.12)', background:'rgba(var(--fg-rgb),0.04)', color: idx === 0 ? 'rgba(var(--fg-rgb),0.15)' : 'var(--text-primary)', fontSize:'0.9rem', cursor: idx === 0 ? 'default' : 'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}>
                             ▲
                           </button>
                           <button onClick={() => { if (idx < arr.length-1) assignSeat(seatResult.findIndex(s => s.name === p.name), arr[idx+1].seat) }}
                             disabled={idx === arr.length-1}
-                            style={{ width:'28px', height:'26px', borderRadius:'6px', border:'1px solid rgba(255,255,255,0.12)', background:'rgba(255,255,255,0.04)', color: idx === arr.length-1 ? 'rgba(255,255,255,0.15)' : 'var(--text-primary)', fontSize:'0.9rem', cursor: idx === arr.length-1 ? 'default' : 'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}>
+                            style={{ width:'28px', height:'26px', borderRadius:'6px', border:'1px solid rgba(var(--fg-rgb),0.12)', background:'rgba(var(--fg-rgb),0.04)', color: idx === arr.length-1 ? 'rgba(var(--fg-rgb),0.15)' : 'var(--text-primary)', fontSize:'0.9rem', cursor: idx === arr.length-1 ? 'default' : 'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}>
                             ▼
                           </button>
                         </div>
@@ -1075,7 +1075,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
             <div style={{ fontSize:'2rem', marginBottom:'8px' }}>♠</div>
             <div className="font-display" style={{ fontSize:'0.85rem', color:'var(--gold)', marginBottom:'8px' }}>SESSION BEENDEN?</div>
             {session.players.filter(p => p.cashout === null).length > 0 && (
-              <div style={{ fontSize:'0.8rem', color:'#f87171', marginBottom:'12px' }}>
+              <div style={{ fontSize:'0.8rem', color:'var(--neg)', marginBottom:'12px' }}>
                 ⚠ Cash-Out fehlt: {session.players.filter(p => p.cashout === null).map(p => p.name).join(', ')}
               </div>
             )}
@@ -1085,7 +1085,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
             <div style={{ display:'flex', gap:'10px' }}>
               <button className="btn-ghost" style={{ flex:1 }} onClick={() => setEndConfirm(false)}>Abbrechen</button>
               <button onClick={() => { setEndConfirm(false); endSession() }}
-                style={{ flex:1, padding:'13px', borderRadius:'10px', border:'1px solid rgba(201,168,76,0.4)', background:'rgba(201,168,76,0.12)', color:'var(--gold)', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer' }}>
+                style={{ flex:1, padding:'13px', borderRadius:'10px', border:'1px solid rgba(var(--gold-rgb),0.4)', background:'rgba(var(--gold-rgb),0.12)', color:'var(--gold)', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer' }}>
                 ✓ Speichern
               </button>
             </div>
@@ -1146,7 +1146,7 @@ function ManualEntry({ players, onSessionAdded }) {
         <div style={{ marginBottom:'14px' }}>
           <label className="section-label">Datum</label>
           <input className="input-field" type="date" value={date} onChange={e => setDate(e.target.value)}
-            style={{ width:'100%', colorScheme:'dark', boxSizing:'border-box' }} />
+            style={{ width:'100%', colorScheme:'inherit', boxSizing:'border-box' }} />
         </div>
         <div style={{ marginBottom:'14px' }}>
           <label className="section-label">Spieler</label>
@@ -1182,7 +1182,7 @@ function ManualEntry({ players, onSessionAdded }) {
             value={cashout} onChange={e => setCashout(e.target.value)} />
         </div>
         {showPreview && (
-          <div style={{ background:'rgba(0,0,0,0.2)', borderRadius:'10px', padding:'14px 16px', marginBottom:'16px', display:'flex', justifyContent:'space-between', alignItems:'center', border:'1px solid rgba(201,168,76,0.1)' }}>
+          <div style={{ background:'rgba(var(--fg-rgb),0.05)', borderRadius:'10px', padding:'14px 16px', marginBottom:'16px', display:'flex', justifyContent:'space-between', alignItems:'center', border:'1px solid rgba(var(--gold-rgb),0.1)' }}>
             <div>
               <div className="section-label" style={{ marginBottom:'2px' }}>Total Buy-In</div>
               <div style={{ color:'var(--text-primary)' }}>{totalBuyin.toFixed(2)} €</div>
@@ -1238,7 +1238,7 @@ export default function Eintrag({ players, avatars = {}, sessions = [], onSessio
   }, [])
 
   if (mode === 'live') return (
-    <div style={{ padding:'20px 16px 100px' }}>
+    <div style={{ padding: '8px 16px 20px', maxWidth: 600, margin: '0 auto' }}>
       <LiveSession
         players={players}
         avatars={avatars}
@@ -1250,7 +1250,7 @@ export default function Eintrag({ players, avatars = {}, sessions = [], onSessio
   )
 
   if (mode === 'manual') return (
-    <div style={{ padding:'20px 16px 100px' }}>
+    <div style={{ padding: '8px 16px 20px', maxWidth: 600, margin: '0 auto' }}>
       <div style={{ display:'flex', alignItems:'center', gap:'10px', marginBottom:'20px' }}>
         <button onClick={() => setMode('home')} className="btn-ghost" style={{ padding:'8px 14px', fontSize:'0.75rem' }}>← Zurück</button>
         <div className="font-display" style={{ fontSize:'0.9rem', color:'var(--gold)' }}>MANUELLER EINTRAG</div>
@@ -1261,20 +1261,20 @@ export default function Eintrag({ players, avatars = {}, sessions = [], onSessio
 
   // Home
   return (
-    <div style={{ padding:'20px 16px 100px' }}>
+    <div style={{ padding: '8px 16px 20px', maxWidth: 600, margin: '0 auto' }}>
       <div style={{ textAlign:'center', marginBottom:'32px', paddingTop:'12px' }}>
         <div className="font-display" style={{ fontSize:'1.3rem', color:'var(--gold)', letterSpacing:'0.15em' }}>♠ EINTRAG</div>
       </div>
 
       {/* Live session banner if exists */}
       {hasLive && (
-        <div style={{ marginBottom:'16px', padding:'14px 16px', borderRadius:'12px', background:'rgba(74,222,128,0.08)', border:'1px solid rgba(74,222,128,0.3)', display:'flex', alignItems:'center', gap:'12px' }}>
+        <div style={{ marginBottom:'16px', padding:'14px 16px', borderRadius:'12px', background:'rgba(var(--pos-rgb),0.08)', border:'1px solid rgba(var(--pos-rgb),0.3)', display:'flex', alignItems:'center', gap:'12px' }}>
           <div style={{ fontSize:'1.2rem' }}>🟢</div>
           <div style={{ flex:1 }}>
-            <div className="font-display" style={{ fontSize:'0.75rem', color:'#4ade80' }}>SESSION LÄUFT</div>
+            <div className="font-display" style={{ fontSize:'0.75rem', color:'var(--pos)' }}>SESSION LÄUFT</div>
             <div style={{ fontSize:'0.7rem', color:'var(--text-muted)', marginTop:'2px' }}>Tippe auf Fortsetzen um weiterzumachen</div>
           </div>
-          <button onClick={() => setMode('live')} style={{ padding:'9px 16px', borderRadius:'8px', border:'1px solid rgba(74,222,128,0.5)', background:'rgba(74,222,128,0.15)', color:'#4ade80', fontFamily:'Cinzel,serif', fontSize:'0.7rem', cursor:'pointer' }}>
+          <button onClick={() => setMode('live')} style={{ padding:'9px 16px', borderRadius:'8px', border:'1px solid rgba(var(--pos-rgb),0.5)', background:'rgba(var(--pos-rgb),0.15)', color:'var(--pos)', fontFamily:'Cinzel,serif', fontSize:'0.7rem', cursor:'pointer' }}>
             ▶ FORTSETZEN
           </button>
         </div>
@@ -1282,16 +1282,16 @@ export default function Eintrag({ players, avatars = {}, sessions = [], onSessio
 
       {/* Main button */}
       <button onClick={() => setMode('live')}
-        style={{ width:'100%', padding:'24px', borderRadius:'16px', border:'2px solid rgba(201,168,76,0.4)', background:'rgba(201,168,76,0.08)', color:'var(--gold)', fontFamily:'Cinzel,serif', fontSize:'1.1rem', letterSpacing:'0.12em', cursor:'pointer', marginBottom:'16px', display:'flex', alignItems:'center', justifyContent:'center', gap:'12px' }}>
+        style={{ width:'100%', padding:'24px', borderRadius:'16px', border:'2px solid rgba(var(--gold-rgb),0.4)', background:'rgba(var(--gold-rgb),0.08)', color:'var(--gold)', fontFamily:'Cinzel,serif', fontSize:'1.1rem', letterSpacing:'0.12em', cursor:'pointer', marginBottom:'16px', display:'flex', alignItems:'center', justifyContent:'center', gap:'12px' }}>
         ▶ LIVE SESSION STARTEN
       </button>
 
 
 
       <div style={{ display:'flex', alignItems:'center', gap:'10px', margin:'28px 0 20px' }}>
-        <div style={{ flex:1, height:'1px', background:'rgba(201,168,76,0.15)' }} />
-        <div style={{ fontSize:'0.5rem', color:'rgba(201,168,76,0.4)', fontFamily:'Cinzel,serif', letterSpacing:'0.2em' }}>HALL OF FAME</div>
-        <div style={{ flex:1, height:'1px', background:'rgba(201,168,76,0.15)' }} />
+        <div style={{ flex:1, height:'1px', background:'rgba(var(--gold-rgb),0.15)' }} />
+        <div style={{ fontSize:'0.5rem', color:'rgba(var(--gold-rgb),0.4)', fontFamily:'Cinzel,serif', letterSpacing:'0.2em' }}>HALL OF FAME</div>
+        <div style={{ flex:1, height:'1px', background:'rgba(var(--gold-rgb),0.15)' }} />
       </div>
 
       <PlayerOfMonth sessions={sessions} avatars={avatars} />

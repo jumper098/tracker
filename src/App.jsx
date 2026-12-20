@@ -3,6 +3,7 @@ import { db } from './lib/supabase'
 import { useAvatars } from './hooks/useAvatars'
 import { Toast, showToast } from './components/Toast'
 import TabBar from './components/TabBar'
+import ThemeToggle from './components/ThemeToggle'
 import LoginScreen from './components/LoginScreen'
 import ProfileMenu from './components/ProfileMenu'
 import { AuthProvider, useAuth } from './context/AuthContext'
@@ -12,6 +13,19 @@ import Rangliste from './pages/Rangliste'
 import Grafik from './pages/Grafik'
 import Awards from './pages/Awards'
 import Turnier from './pages/Turnier'
+
+// Alte Tab-Namen (gespeichert oder von Seiten aufgerufen) auf die 3 neuen Bereiche abbilden
+const OLD_TAB = { eintrag: 'tisch', turnier: 'tisch', sessions: 'abende', grafik: 'rangliste', awards: 'rangliste' }
+const SUB_OF = { eintrag: 1, turnier: 1, rangliste: 1, grafik: 1, awards: 1 }
+const SUBS = {
+  tisch: [['eintrag', 'Cash-Abend'], ['turnier', 'Turnier']],
+  rangliste: [['rangliste', 'Rangliste'], ['grafik', 'Statistik'], ['awards', 'Abzeichen']],
+}
+const HEAD = {
+  tisch: { eyebrow: 'All In · Poker Club', title: 'Tisch' },
+  abende: { eyebrow: 'Alle Abende', title: 'Abende' },
+  rangliste: { eyebrow: 'Saison & Allzeit', title: 'Rangliste' },
+}
 
 export default function App() {
   return (
@@ -41,7 +55,12 @@ function AuthGate() {
 
 function MainApp({ avatarApi }) {
   const { players: playerRows, me, guest, reloadPlayers } = useAuth()
-  const [tab, setTab] = useState(() => localStorage.getItem('poker_tab') || 'eintrag')
+  // 3 Bereiche statt 6. Alte gespeicherte Tabs werden umgeleitet.
+  const [tab, setTab] = useState(() => OLD_TAB[localStorage.getItem('poker_tab')] || localStorage.getItem('poker_tab') || 'tisch')
+  const [sub, setSub] = useState(() => ({
+    tisch: localStorage.getItem('poker_sub_tisch') || 'eintrag',
+    rangliste: localStorage.getItem('poker_sub_rangliste') || 'rangliste',
+  }))
   const [sessions, setSessions] = useState([])
   const [seatingHistory, setSeatingHistory] = useState([])
   const [tournaments, setTournaments] = useState([])
@@ -54,8 +73,15 @@ function MainApp({ avatarApi }) {
   const players = playerRows.map(p => p.name)
 
   function handleTabChange(newTab) {
-    localStorage.setItem('poker_tab', newTab)
-    setTab(newTab)
+    const t = OLD_TAB[newTab] || newTab
+    localStorage.setItem('poker_tab', t)
+    setTab(t)
+    if (SUB_OF[newTab]) pickSub(t, newTab)
+    window.scrollTo(0, 0)
+  }
+  function pickSub(t, page) {
+    localStorage.setItem('poker_sub_' + t, page)
+    setSub(prev => ({ ...prev, [t]: page }))
   }
 
   useEffect(() => {
@@ -117,39 +143,41 @@ function MainApp({ avatarApi }) {
   }
 
   const pages = { eintrag: Eintrag, sessions: Sessions, rangliste: Rangliste, grafik: Grafik, awards: Awards, turnier: Turnier }
-  const PageComponent = pages[tab]
+  const pageId = tab === 'abende' ? 'sessions' : (sub[tab] || 'eintrag')
+  const PageComponent = pages[pageId] || Eintrag
+  const head = HEAD[tab] || HEAD.tisch
 
   return (
     <div>
-      {/* Status */}
-      <div style={{
-        position: 'fixed', top: '10px', right: '10px', zIndex: 200,
-        display: 'flex', alignItems: 'center', gap: '6px',
-        background: 'rgba(20,20,22,0.95)', border: '1px solid rgba(201,168,76,0.2)',
-        borderRadius: '20px', padding: '7px 12px',
-        fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.1em',
-      }}>
-        <div style={{
-          width: '7px', height: '7px', borderRadius: '50%',
-          background: status === 'connected' ? '#4ade80' : status === 'error' ? '#f87171' : '#C9A84C',
-          animation: status === 'connecting' ? 'pulse 1s infinite' : 'none',
-        }} />
-        <span style={{ color: 'var(--text-muted)' }}>
-          {status === 'connected' ? 'LIVE' : status === 'error' ? 'OFFLINE' : '…'}
-        </span>
-      </div>
+      <header className="topbar">
+        <ProfileMenu
+          sessions={sessions}
+          avatars={avatars}
+          onUploadAvatar={uploadAvatar}
+          onDeleteAvatar={deleteAvatar}
+          onRename={renamePlayer}
+        />
+        <div className="title">
+          <div className="live-dot">
+            <i style={{ background: status === 'connected' ? 'var(--pos)' : status === 'error' ? 'var(--neg)' : 'var(--gold)', animation: status === 'connecting' ? 'pulse 1s infinite' : 'none' }} />
+            {status === 'connected' ? head.eyebrow : status === 'error' ? 'Offline' : 'Verbinde …'}
+          </div>
+          <h1>{head.title}</h1>
+        </div>
+        <ThemeToggle />
+      </header>
 
-      <ProfileMenu
-        sessions={sessions}
-        avatars={avatars}
-        onUploadAvatar={uploadAvatar}
-        onDeleteAvatar={deleteAvatar}
-        onRename={renamePlayer}
-      />
+      {SUBS[tab] && (
+        <div className="seg" role="tablist">
+          {SUBS[tab].map(([id, label]) => (
+            <button key={id} role="tab" aria-selected={pageId === id} className={pageId === id ? 'on' : ''} onClick={() => pickSub(tab, id)}>{label}</button>
+          ))}
+        </div>
+      )}
 
       {guest && !me && (
         <div style={{
-          position: 'fixed', bottom: 'calc(70px + env(safe-area-inset-bottom))', left: '50%', transform: 'translateX(-50%)',
+          position: 'fixed', bottom: 'calc(84px + env(safe-area-inset-bottom))', left: '50%', transform: 'translateX(-50%)',
           zIndex: 150, background: 'rgba(20,20,22,0.95)', border: '1px solid rgba(201,168,76,0.25)',
           borderRadius: 20, padding: '6px 14px', fontSize: '0.8rem', color: 'var(--text-muted)', whiteSpace: 'nowrap',
         }}>
@@ -157,7 +185,7 @@ function MainApp({ avatarApi }) {
         </div>
       )}
 
-      <div style={{ minHeight: '100vh' }}>
+      <div style={{ minHeight: '100vh', paddingBottom: 90 }}>
         {loading ? <Loading /> : (
           <PageComponent
             sessions={sessions}

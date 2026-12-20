@@ -13,16 +13,17 @@ export default function ProfileMenu({ sessions, avatars, onUploadAvatar, onDelet
 
   if (guest && !me) {
     return (
-      <button onClick={leaveGuest} style={chipStyle}>👁 GAST · EINLOGGEN</button>
+      <button onClick={leaveGuest} style={{ ...chipStyle, padding: '8px 14px', borderRadius: 14, fontSize: '0.8rem', fontWeight: 600 }}>Einloggen</button>
     )
   }
   if (!me) return null
 
   return (
     <>
-      <button onClick={() => { setOpen(true); setView('me') }} style={{ ...chipStyle, display: 'flex', alignItems: 'center', gap: 8, padding: '4px 12px 4px 4px' }}>
-        <Avatar name={me.name} avatars={avatars} size={26} />
-        <span>{me.name.toUpperCase()}</span>
+      <button aria-label="Mein Profil" onClick={() => { setOpen(true); setView('me') }} style={{ ...chipStyle, padding: 2, borderRadius: '50%', background: 'linear-gradient(135deg, #F2D68C, #8A6B28)', border: 'none' }}>
+        <span style={{ display: 'block', padding: 2, borderRadius: '50%', background: 'var(--bg)' }}>
+          <Avatar name={me.name} avatars={avatars} size={38} />
+        </span>
       </button>
 
       {open && (
@@ -80,7 +81,7 @@ function MyProfile({ me, isAdmin, sessions, avatars, onUploadAvatar, setPin, rem
       <div style={{ fontSize: '1.4rem', marginTop: 8 }}>{me.name}</div>
       {isAdmin && <div className="font-display" style={{ fontSize: '0.65rem', color: 'var(--gold)', letterSpacing: '0.15em', marginTop: 2 }}>ADMIN</div>}
       <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: 6 }}>
-        {mine.length} Abende · <span style={{ color: profit >= 0 ? '#4ade80' : '#f87171' }}>{profit >= 0 ? '+' : ''}{profit.toFixed(2)} €</span>
+        {mine.length} Abende · <span style={{ color: profit >= 0 ? 'var(--pos)' : 'var(--neg)' }}>{profit >= 0 ? '+' : ''}{profit.toFixed(2)} €</span>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 20 }}>
@@ -155,7 +156,7 @@ function PlayerAdmin({ players, me, isAdmin, sessions, avatars, onUploadAvatar, 
         const count = countById[p.id] || 0
         const isEditing = editing === p.id
         return (
-          <div key={p.id} style={{ padding: '10px 0', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+          <div key={p.id} style={{ padding: '10px 0', borderBottom: '1px solid rgba(var(--fg-rgb),0.05)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <Avatar name={p.name} avatars={avatars} size={38} />
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -228,19 +229,16 @@ function TabButton({ active, children, onClick }) {
     <button onClick={onClick} style={{
       flex: 1, padding: '9px 6px', borderRadius: 10, cursor: 'pointer',
       fontFamily: 'Cinzel, serif', fontSize: '0.72rem', letterSpacing: '0.06em',
-      background: active ? 'rgba(201,168,76,0.18)' : 'transparent',
-      border: '1px solid ' + (active ? 'rgba(201,168,76,0.5)' : 'rgba(201,168,76,0.15)'),
+      background: active ? 'rgba(var(--gold-rgb),0.18)' : 'transparent',
+      border: '1px solid ' + (active ? 'rgba(var(--gold-rgb),0.5)' : 'rgba(var(--gold-rgb),0.15)'),
       color: active ? 'var(--gold)' : 'var(--text-muted)',
     }}>{children}</button>
   )
 }
 
 const chipStyle = {
-  position: 'fixed', top: '10px', left: '10px', zIndex: 200,
-  background: 'rgba(20,20,22,0.95)', border: '1px solid rgba(201,168,76,0.3)',
-  borderRadius: '20px', padding: '7px 14px',
-  fontFamily: 'Cinzel, serif', fontSize: '0.7rem',
-  color: 'var(--gold)', letterSpacing: '0.1em', cursor: 'pointer',
+  flexShrink: 0, background: 'var(--surface)', border: '1px solid var(--border)',
+  color: 'var(--gold)', cursor: 'pointer', fontFamily: 'Inter, sans-serif',
 }
 
 const overlayStyle = {

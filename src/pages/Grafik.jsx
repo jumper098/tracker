@@ -67,8 +67,12 @@ export default function Grafik({ sessions }) {
 
     const sortedDates = [...new Set(filtered.map(s => s.date))].sort()
 
-    const gridColor = 'rgba(255,255,255,0.06)'
-    const tickColor = '#7A7060'
+    // Farben aus dem aktuellen Hell/Dunkel-Modus lesen (Canvas versteht keine CSS-Variablen)
+    const cs = getComputedStyle(document.documentElement)
+    const fg = cs.getPropertyValue('--fg-rgb').trim() || '255,255,255'
+    const gridColor = `rgba(${fg},0.07)`
+    const tickColor = cs.getPropertyValue('--text-muted').trim() || '#7A7060'
+    const inkColor = cs.getPropertyValue('--text-primary').trim() || '#F0E6CC'
     const baseOptions = {
       responsive: true,
       maintainAspectRatio: false,
@@ -76,8 +80,8 @@ export default function Grafik({ sessions }) {
         legend: {
           position: 'bottom',
           labels: {
-            color: '#F0E6CC',
-            font: { family: 'Cinzel', size: 11 },
+            color: inkColor,
+            font: { family: 'Inter', size: 11 },
             padding: 16,
             usePointStyle: true,
             pointStyleWidth: 10,
@@ -208,12 +212,7 @@ export default function Grafik({ sessions }) {
   }, [chartReady, chartType, yearFilter, selectedPlayers.join(','), filtered.length])
 
   return (
-    <div style={{ padding: '20px 16px 100px' }}>
-      <div style={{ textAlign: 'center', marginBottom: '20px', paddingTop: '12px' }}>
-        <div className="font-display" style={{ fontSize: '1.3rem', color: 'var(--gold)', letterSpacing: '0.15em' }}>
-          ♠ STATISTIK
-        </div>
-      </div>
+    <div style={{ padding: '8px 16px 20px', maxWidth: 600, margin: '0 auto' }}>
 
       {/* Chart type */}
       <div style={{ display: 'flex', gap: '6px', marginBottom: '12px' }}>
@@ -226,7 +225,7 @@ export default function Grafik({ sessions }) {
           <button key={m.id} onClick={() => setChartType(m.id)} className="btn-ghost"
             style={{
               flex: 1, textAlign: 'center',
-              background: chartType === m.id ? 'rgba(201,168,76,0.2)' : undefined,
+              background: chartType === m.id ? 'rgba(var(--gold-rgb),0.2)' : undefined,
               borderColor: chartType === m.id ? 'rgba(201,168,76,0.5)' : undefined,
               color: chartType === m.id ? 'var(--gold-light)' : undefined,
               fontSize: '0.7rem',
@@ -242,7 +241,7 @@ export default function Grafik({ sessions }) {
           <button key={y} onClick={() => setYearFilter(y)} className="btn-ghost"
             style={{
               flex: 1, textAlign: 'center',
-              background: yearFilter === y ? 'rgba(201,168,76,0.2)' : undefined,
+              background: yearFilter === y ? 'rgba(var(--gold-rgb),0.2)' : undefined,
               borderColor: yearFilter === y ? 'rgba(201,168,76,0.5)' : undefined,
               color: yearFilter === y ? 'var(--gold-light)' : undefined,
             }}>
@@ -300,7 +299,7 @@ function PlayerDropdown({ players, selected, onToggle, onSelectTop5, onClear, co
         style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           padding: '10px 14px', borderRadius: '10px', cursor: 'pointer',
-          background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(201,168,76,0.2)',
+          background: 'rgba(var(--fg-rgb),0.04)', border: '1px solid rgba(var(--gold-rgb),0.2)',
           transition: 'border-color 0.2s',
         }}
       >
@@ -334,18 +333,18 @@ function PlayerDropdown({ players, selected, onToggle, onSelectTop5, onClear, co
       {open && (
         <div style={{
           position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0,
-          background: '#1E1E22', border: '1px solid rgba(201,168,76,0.25)',
+          background: '#1E1E22', border: '1px solid rgba(var(--gold-rgb),0.25)',
           borderRadius: '10px', zIndex: 100,
           boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
           overflow: 'hidden',
         }}>
           {/* Top actions */}
-          <div style={{ display: 'flex', gap: '0', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+          <div style={{ display: 'flex', gap: '0', borderBottom: '1px solid rgba(var(--fg-rgb),0.06)' }}>
             <button onClick={() => { onSelectTop5(); setOpen(false) }}
               style={{ flex: 1, padding: '9px', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--gold)', fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.08em' }}>
               TOP 5
             </button>
-            <div style={{ width: '1px', background: 'rgba(255,255,255,0.06)' }} />
+            <div style={{ width: '1px', background: 'rgba(var(--fg-rgb),0.06)' }} />
             <button onClick={() => { onClear(); setOpen(false) }}
               style={{ flex: 1, padding: '9px', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontFamily: 'Cinzel, serif', fontSize: '0.65rem', letterSpacing: '0.08em' }}>
               ALLE LÖSCHEN
@@ -373,7 +372,7 @@ function PlayerDropdown({ players, selected, onToggle, onSelectTop5, onClear, co
                 {/* Checkbox */}
                 <div style={{
                   width: '18px', height: '18px', borderRadius: '5px', flexShrink: 0,
-                  border: `2px solid ${isSelected ? color : 'rgba(255,255,255,0.2)'}`,
+                  border: `2px solid ${isSelected ? color : 'rgba(var(--fg-rgb),0.2)'}`,
                   background: isSelected ? color : 'transparent',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}>

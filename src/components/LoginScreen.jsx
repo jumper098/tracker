@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import Avatar from './Avatar'
+import ThemeToggle from './ThemeToggle'
 import { db } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 
@@ -44,11 +45,12 @@ export default function LoginScreen({ avatars }) {
   }
 
   return (
-    <div style={{ minHeight: '100dvh', padding: '48px 18px 32px', maxWidth: 520, margin: '0 auto' }}>
-      <div style={{ textAlign: 'center', marginBottom: 28 }}>
-        <div style={{ fontSize: '2.6rem', lineHeight: 1 }}>♠</div>
-        <div className="font-display" style={{ fontSize: '1.15rem', letterSpacing: '0.25em', color: 'var(--gold)', marginTop: 6 }}>ALL IN</div>
-        <div className="font-display" style={{ fontSize: '0.8rem', letterSpacing: '0.18em', color: 'var(--text-muted)', marginTop: 18 }}>WER BIST DU?</div>
+    <div style={{ minHeight: '100dvh', padding: 'calc(18px + env(safe-area-inset-top)) 18px 32px', maxWidth: 520, margin: '0 auto' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end' }}><ThemeToggle /></div>
+      <div style={{ textAlign: 'center', marginBottom: 26 }}>
+        <div aria-hidden="true" className="hero" style={{ width: 64, height: 64, borderRadius: 22, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30, color: '#E8C97A' }}>♠</div>
+        <div className="section-label" style={{ marginTop: 16, marginBottom: 4 }}>All In · Poker Club</div>
+        <h1 className="font-display" style={{ fontSize: 30, fontWeight: 400, letterSpacing: '0.03em' }}>Wer spielt <b style={{ fontWeight: 700, color: 'var(--gold)' }}>heute?</b></h1>
       </div>
 
       {showAll && (
@@ -56,19 +58,20 @@ export default function LoginScreen({ avatars }) {
           onChange={e => setSearch(e.target.value)} style={{ marginBottom: 16 }} autoFocus />
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(86px, 1fr))', gap: '18px 10px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(98px, 1fr))', gap: 10 }}>
         {list.map(p => (
           <button key={p.id} onClick={() => pick(p)} disabled={!!busyId} style={{
             opacity: busyId && busyId !== p.id ? 0.4 : 1,
-            background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-primary)',
-            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: 0,
+            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 20, boxShadow: 'var(--shadow)',
+            cursor: 'pointer', color: 'var(--text-primary)', fontFamily: 'Inter, sans-serif',
+            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '14px 4px 12px',
           }}>
             <div style={{ position: 'relative' }}>
-              <Avatar name={p.name} avatars={avatars} size={68} />
+              <span style={{ display: 'block', padding: 2, borderRadius: '50%', background: 'linear-gradient(135deg, #F2D68C, #8A6B28)' }}><span style={{ display: 'block', padding: 2, borderRadius: '50%', background: 'var(--bg)' }}><Avatar name={p.name} avatars={avatars} size={60} /></span></span>
               {p.has_pin && (
                 <span style={{
                   position: 'absolute', bottom: -2, right: -2, background: 'var(--surface-raised)',
-                  border: '1px solid rgba(201,168,76,0.4)', borderRadius: '50%', fontSize: '0.65rem',
+                  border: '1px solid rgba(var(--gold-rgb),0.4)', borderRadius: '50%', fontSize: '0.65rem',
                   width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}>🔒</span>
               )}
@@ -84,7 +87,7 @@ export default function LoginScreen({ avatars }) {
         ))}
       </div>
 
-      {error && <div style={{ color: '#e74c3c', fontSize: '0.85rem', textAlign: 'center', marginTop: 20 }}>✕ {error}</div>}
+      {error && <div style={{ color: 'var(--neg)', fontSize: '0.85rem', textAlign: 'center', marginTop: 20 }}>✕ {error}</div>}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 32 }}>
         <button className="btn-ghost" onClick={() => { setShowAll(!showAll); setSearch('') }}>
@@ -128,7 +131,7 @@ function PinPanel({ player, avatars, onBack, signIn }) {
           onKeyDown={e => e.key === 'Enter' && submit()}
           style={{ textAlign: 'center', fontSize: '1.6rem', letterSpacing: '0.5em', marginBottom: 12 }} />
 
-        {error && <div style={{ color: '#e74c3c', fontSize: '0.85rem', marginBottom: 12 }}>✕ {error}</div>}
+        {error && <div style={{ color: 'var(--neg)', fontSize: '0.85rem', marginBottom: 12 }}>✕ {error}</div>}
 
         <button className="btn-gold" style={{ width: '100%' }} onClick={submit} disabled={busy}>
           {busy ? '…' : '♠ Einloggen'}

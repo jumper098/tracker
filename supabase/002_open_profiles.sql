@@ -32,3 +32,22 @@ end $$;
 revoke execute on function public.claim_player(uuid), public.set_has_pin(boolean) from anon, public;
 grant execute on function public.claim_player(uuid), public.set_has_pin(boolean) to authenticated;
 delete from public.app_secrets where key = 'invite_code';
+
+-- Nachtrag: Admin-Profile koennen nie ohne PIN uebernommen werden
+create or replace function public.claim_player(p_player uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Nicht eingeloggt'; end if;
+  if exists (select 1 from public.players where id = p_player and is_admin) then
+    raise exception 'Admin-Profile brauchen eine PIN';
+  end if;
+  if exists (select 1 from public.players where user_id = auth.uid()) then
+    raise exception 'Dieser Account hat schon ein Profil';
+  end if;
+  update public.players set user_id = auth.uid(), has_pin = false where id = p_player and user_id is null;
+  if not found then raise exception 'Profil ist schon vergeben'; end if;
+end $$;
+create or replace function public.set_has_pin(p_has boolean) returns void
+language sql security definer set search_path = public as $$
+  update public.players set has_pin = p_has or is_admin where user_id = auth.uid();
+$$;
