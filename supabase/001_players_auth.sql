@@ -49,7 +49,8 @@ $$;
 -- Einladungscode (nicht lesbar fuer die App, nur ueber claim_player geprueft)
 create table if not exists public.app_secrets (key text primary key, value text not null);
 alter table public.app_secrets enable row level security;
-insert into public.app_secrets(key, value) values ('invite_code', 'ALLIN') on conflict (key) do nothing;
+
+
 
 -- Profil uebernehmen: der eingeloggte Auth-User wird mit einem freien Spieler verknuepft
 create or replace function public.claim_player(p_player uuid, p_code text) returns void
@@ -77,7 +78,22 @@ begin
   if v_user is not null then delete from auth.users where id = v_user; end if;
 end $$;
 
--- Umbenennen: eigenes Profil oder Admin. Aendert Spieler und alle Sessions.
+-- Namen in alten Turnieren und Sitzordnungen mitziehen (JSON)
+create or replace function public._rename_in_json(p_old text, p_new text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update public.poker_tournaments set
+    players = (select jsonb_agg(case when e->>'name' = p_old then jsonb_set(e, '{name}', to_jsonb(p_new)) else e end) from jsonb_array_elements(players) e),
+    results = (select jsonb_agg(case when e->>'name' = p_old then jsonb_set(e, '{name}', to_jsonb(p_new)) else e end) from jsonb_array_elements(results) e)
+  where jsonb_typeof(players) = 'array' and jsonb_typeof(results) = 'array'
+    and (players @> jsonb_build_array(jsonb_build_object('name', p_old)) or results @> jsonb_build_array(jsonb_build_object('name', p_old)));
+  update public.seating_history set
+    seats = (select jsonb_agg(case when e->>'name' = p_old then jsonb_set(e, '{name}', to_jsonb(p_new)) else e end) from jsonb_array_elements(seats) e)
+  where jsonb_typeof(seats) = 'array' and seats @> jsonb_build_array(jsonb_build_object('name', p_old));
+end $$;
+revoke execute on function public._rename_in_json(text, text) from anon, authenticated, public;
+
+-- Umbenennen (Version mit JSON)
 create or replace function public.rename_player(p_player uuid, p_name text) returns void
 language plpgsql security definer set search_path = public as $$
 declare v_old text; v_new text := btrim(p_name);
@@ -91,20 +107,23 @@ begin
   if exists (select 1 from public.players where name = v_new and id <> p_player) then raise exception 'Name ist schon vergeben'; end if;
   update public.players set name = v_new where id = p_player;
   update public.poker_sessions set player_name = v_new where player_id = p_player;
+  perform public._rename_in_json(v_old, v_new);
 end $$;
 
 -- Admin: zwei Spieler zusammenfuehren (Doppelte wie "Daniel" / "Daniel (Benji)")
 create or replace function public.merge_players(p_from uuid, p_into uuid) returns void
 language plpgsql security definer set search_path = public as $$
-declare v_name text;
+declare v_name text; v_from_name text; v_from_user uuid;
 begin
   if not public.is_admin() then raise exception 'Nur fuer Admins'; end if;
   if p_from = p_into then raise exception 'Gleicher Spieler'; end if;
   select name into v_name from public.players where id = p_into;
-  if v_name is null then raise exception 'Ziel nicht gefunden'; end if;
+  select name, user_id into v_from_name, v_from_user from public.players where id = p_from;
+  if v_name is null or v_from_name is null then raise exception 'Spieler nicht gefunden'; end if;
   update public.poker_sessions set player_name = v_name, player_id = p_into where player_id = p_from;
-  update public.players set user_id = coalesce(public.players.user_id, f.user_id)
-    from (select user_id from public.players where id = p_from) f where public.players.id = p_into;
+  perform public._rename_in_json(v_from_name, v_name);
+  update public.players set user_id = null where id = p_from;
+  update public.players set user_id = coalesce(user_id, v_from_user) where id = p_into;
   delete from public.players where id = p_from;
 end $$;
 

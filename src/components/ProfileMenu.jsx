@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext'
 // Oben links: eigenes Profil (Avatar, PIN, Abmelden) und die Spielerverwaltung.
 // Jeder eingeloggte Spieler darf neue Spieler anlegen. Alles andere an fremden Profilen nur der Admin.
 export default function ProfileMenu({ sessions, avatars, onUploadAvatar, onDeleteAvatar, onRename }) {
-  const { me, isAdmin, guest, players, signOut, leaveGuest, changePin, reloadPlayers } = useAuth()
+  const { me, isAdmin, guest, players, signOut, leaveGuest, setPin, removePin, reloadPlayers } = useAuth()
   const [open, setOpen] = useState(false)
   const [view, setView] = useState('me') // 'me' | 'players'
 
@@ -36,7 +36,7 @@ export default function ProfileMenu({ sessions, avatars, onUploadAvatar, onDelet
 
             {view === 'me' ? (
               <MyProfile me={me} isAdmin={isAdmin} sessions={sessions} avatars={avatars}
-                onUploadAvatar={onUploadAvatar} changePin={changePin}
+                onUploadAvatar={onUploadAvatar} setPin={setPin} removePin={removePin}
                 onSignOut={async () => { setOpen(false); await signOut() }} />
             ) : (
               <PlayerAdmin players={players} me={me} isAdmin={isAdmin} sessions={sessions} avatars={avatars}
@@ -52,15 +52,20 @@ export default function ProfileMenu({ sessions, avatars, onUploadAvatar, onDelet
   )
 }
 
-function MyProfile({ me, isAdmin, sessions, avatars, onUploadAvatar, changePin, onSignOut }) {
+function MyProfile({ me, isAdmin, sessions, avatars, onUploadAvatar, setPin, removePin, onSignOut }) {
   const [pinOpen, setPinOpen] = useState(false)
-  const [pin, setPin] = useState('')
+  const [pin, setPinValue] = useState('')
   const mine = sessions.filter(s => s.player_id === me.id || s.player_name === me.name)
   const profit = mine.reduce((sum, s) => sum + (s.cash_out - s.buy_in), 0)
 
   async function savePin() {
     if (!/^\d{6}$/.test(pin)) { showToast('⚠ Die PIN hat 6 Ziffern'); return }
-    try { await changePin(pin); showToast('✓ PIN geändert'); setPinOpen(false); setPin('') }
+    try { await setPin(pin); showToast('✓ PIN gespeichert'); setPinOpen(false); setPinValue('') }
+    catch (e) { showToast('⚠ ' + e.message) }
+  }
+
+  async function dropPin() {
+    try { await removePin(); showToast('✓ PIN entfernt, Profil ist wieder offen') }
     catch (e) { showToast('⚠ ' + e.message) }
   }
 
@@ -82,13 +87,20 @@ function MyProfile({ me, isAdmin, sessions, avatars, onUploadAvatar, changePin, 
         {pinOpen ? (
           <div style={{ display: 'flex', gap: 8 }}>
             <input className="input-field" type="password" inputMode="numeric" maxLength={6} placeholder="Neue PIN"
-              value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))} autoFocus
+              value={pin} onChange={e => setPinValue(e.target.value.replace(/\D/g, '').slice(0, 6))} autoFocus
               style={{ textAlign: 'center', letterSpacing: '0.4em' }} />
             <button className="btn-gold" style={{ padding: '10px 16px' }} onClick={savePin}>✓</button>
           </div>
         ) : (
-          <button className="btn-ghost" onClick={() => setPinOpen(true)}>🔑 PIN ändern</button>
+          <button className="btn-ghost" onClick={() => setPinOpen(true)}>🔒 {me.has_pin ? 'PIN ändern' : 'PIN festlegen (optional)'}</button>
         )}
+        {me.has_pin && !isAdmin && !pinOpen && (
+          <button className="btn-ghost" onClick={dropPin}>🔓 PIN entfernen</button>
+        )}
+        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+          {me.has_pin ? 'Dein Profil ist mit PIN geschützt.' : 'Ohne PIN kann jeder dein Profil auswählen.'}
+          {isAdmin && ' Als Admin brauchst du immer eine PIN.'}
+        </div>
         <button className="btn-danger" style={{ padding: 10 }} onClick={onSignOut}>Abmelden</button>
       </div>
     </div>
@@ -149,7 +161,7 @@ function PlayerAdmin({ players, me, isAdmin, sessions, avatars, onUploadAvatar, 
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: '1rem' }}>{p.name} {p.is_admin && <span style={{ color: 'var(--gold)', fontSize: '0.7rem' }}>★</span>}</div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                  {count}× gespielt · {p.user_id ? 'hat Login' : 'noch kein Login'}
+                  {count}× gespielt{p.has_pin ? ' · 🔒 PIN' : ''}
                 </div>
               </div>
               {canEdit(p) && (
@@ -176,10 +188,10 @@ function PlayerAdmin({ players, me, isAdmin, sessions, avatars, onUploadAvatar, 
                   {avatars[safeName(p.name)] && (
                     <button className="btn-ghost" style={{ padding: '6px 10px', fontSize: '0.75rem' }} onClick={() => onDeleteAvatar(p.name)}>🗑 Foto</button>
                   )}
-                  {isAdmin && p.user_id && p.id !== me.id && (
+                  {isAdmin && p.has_pin && p.id !== me.id && (
                     <button className="btn-danger" style={{ padding: '6px 10px', fontSize: '0.75rem' }} disabled={busy}
-                      onClick={() => run(() => db.rpc('reset_player_account', { p_player: p.id }), '✓ Login von ' + p.name + ' zurückgesetzt')}>
-                      🔑 Login zurücksetzen
+                      onClick={() => run(() => db.rpc('reset_player_account', { p_player: p.id }), '✓ ' + p.name + ' ist wieder ohne PIN')}>
+                      🔑 PIN zurücksetzen
                     </button>
                   )}
                   {isAdmin && count === 0 && p.id !== me.id && (

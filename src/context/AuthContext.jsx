@@ -2,12 +2,18 @@ import { createContext, useContext, useEffect, useState, useCallback } from 'rea
 import { db } from '../lib/supabase'
 
 // Login pro Spieler: jeder Spieler ist ein Supabase-Auth-User.
-// Die E-Mail ist intern und wird nie angezeigt, die 6-stellige PIN ist das Passwort.
+// Die E-Mail ist intern und wird nie angezeigt. Standard: Profil antippen und drin sein
+// (internes Passwort). Wer will, legt eine 6-stellige PIN fest, die dann das Passwort ist.
 const AuthContext = createContext(null)
 const GUEST_KEY = 'poker_guest'
 
 export function playerEmail(playerId) {
   return `p-${playerId}@allin-poker.app`
+}
+
+// Passwort für Profile ohne PIN. Bewusst kein Geheimnis: ohne PIN darf jeder das Profil wählen.
+function openPassword(playerId) {
+  return `nopin-${playerId}-allin`
 }
 
 export function AuthProvider({ children }) {
@@ -17,7 +23,7 @@ export function AuthProvider({ children }) {
   const [guest, setGuest] = useState(() => localStorage.getItem(GUEST_KEY) === '1')
 
   const loadPlayers = useCallback(async () => {
-    const { data } = await db.from('players').select('id, name, user_id, is_admin').order('name')
+    const { data } = await db.from('players').select('id, name, user_id, is_admin, has_pin').order('name')
     if (data) setPlayers(data)
     return data || []
   }, [])
@@ -41,35 +47,42 @@ export function AuthProvider({ children }) {
   function leaveGuest() { localStorage.removeItem(GUEST_KEY); setGuest(false) }
   function enterGuest() { localStorage.setItem(GUEST_KEY, '1'); setGuest(true) }
 
+  // Profil wählen. Mit PIN nur mit der richtigen PIN, sonst direkt.
   async function signIn(player, pin) {
-    const { error } = await db.auth.signInWithPassword({ email: playerEmail(player.id), password: pin })
-    if (error) throw new Error(/invalid/i.test(error.message) ? 'PIN falsch' : error.message)
-    leaveGuest()
-  }
-
-  // Erstes Mal: Auth-User anlegen und mit dem Spielerprofil verknüpfen
-  async function claim(player, code, pin) {
     const email = playerEmail(player.id)
-    let { error } = await db.auth.signUp({ email, password: pin })
-    if (error && /already/i.test(error.message)) {
-      // Account existiert schon (z.B. Abbruch nach dem Anlegen): mit der PIN einloggen
-      ;({ error } = await db.auth.signInWithPassword({ email, password: pin }))
-      if (error) throw new Error('Für dieses Profil gibt es schon eine PIN')
-    } else if (error) {
-      throw new Error(error.message)
+    if (player.has_pin) {
+      const { error } = await db.auth.signInWithPassword({ email, password: pin })
+      if (error) throw new Error(/invalid/i.test(error.message) ? 'PIN falsch' : error.message)
+    } else if (player.user_id) {
+      const { error } = await db.auth.signInWithPassword({ email, password: openPassword(player.id) })
+      if (error) throw new Error('Login fehlgeschlagen: ' + error.message)
+    } else {
+      // Erstes Mal: Account anlegen und mit dem Spielerprofil verknüpfen
+      let { error } = await db.auth.signUp({ email, password: openPassword(player.id) })
+      if (error && /already/i.test(error.message)) {
+        ;({ error } = await db.auth.signInWithPassword({ email, password: openPassword(player.id) }))
+      }
+      if (error) throw new Error(error.message)
+      const { error: rpcError } = await db.rpc('claim_player', { p_player: player.id })
+      if (rpcError) { await db.auth.signOut(); throw new Error(rpcError.message) }
+      await loadPlayers()
     }
-    const { error: rpcError } = await db.rpc('claim_player', { p_player: player.id, p_code: code })
-    if (rpcError) {
-      await db.auth.signOut()
-      throw new Error(rpcError.message)
-    }
-    await loadPlayers()
     leaveGuest()
   }
 
-  async function changePin(newPin) {
+  // Optionale PIN für das eigene Profil
+  async function setPin(newPin) {
     const { error } = await db.auth.updateUser({ password: newPin })
     if (error) throw new Error(error.message)
+    await db.rpc('set_has_pin', { p_has: true })
+    await loadPlayers()
+  }
+
+  async function removePin() {
+    const { error } = await db.auth.updateUser({ password: openPassword(me.id) })
+    if (error) throw new Error(error.message)
+    await db.rpc('set_has_pin', { p_has: false })
+    await loadPlayers()
   }
 
   async function signOut() {
@@ -82,7 +95,7 @@ export function AuthProvider({ children }) {
     isAdmin: !!me?.is_admin,
     loggedIn: !!me,
     reloadPlayers: loadPlayers,
-    signIn, claim, changePin, signOut, enterGuest, leaveGuest,
+    signIn, setPin, removePin, signOut, enterGuest, leaveGuest,
   }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
