@@ -84,7 +84,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
   filtered.forEach(s => {
     if (!statsMap[s.player_name]) statsMap[s.player_name] = {
       name: s.player_name, sessions: 0, profit: 0, wins: 0, losses: 0,
-      buyin: 0, rebuys: 0,
+      buyin: 0, rebuys: 0, addons: 0,
       bestWin: -Infinity, bestWinDate: null,
       worstLoss: Infinity, worstLossDate: null,
     }
@@ -94,6 +94,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
     p.profit += profit
     p.buyin += s.buy_in
     p.rebuys += (s.rebuy_count || 0)
+    p.addons += (s.addon_count || 0)
     if (profit > 0) p.wins++
     if (profit < 0) p.losses++
     if (profit > p.bestWin) { p.bestWin = profit; p.bestWinDate = s.date }
@@ -142,7 +143,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
     // Build stats for each player filtered by year
     function buildStats(name) {
       const playerSessions = filteredH2H.filter(s => s.player_name === name)
-      const s = { profit: 0, wins: 0, losses: 0, buyin: 0, rebuys: 0,
+      const s = { profit: 0, wins: 0, losses: 0, buyin: 0, rebuys: 0, addons: 0,
         sessions: playerSessions.length,
         bestWin: -Infinity, bestWinDate: null, worstLoss: Infinity, worstLossDate: null }
       playerSessions.forEach(sess => {
@@ -150,6 +151,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
         s.profit += profit
         s.buyin += sess.buy_in
         s.rebuys += (sess.rebuy_count || 0)
+        s.addons += (sess.addon_count || 0)
         if (profit > 0) s.wins++
         if (profit < 0) s.losses++
         if (profit > s.bestWin) { s.bestWin = profit; s.bestWinDate = sess.date }
@@ -393,6 +395,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
                     { label: 'Niederlagen', value: p.losses },
                     { label: 'Winrate', value: p.winRate.toFixed(0) + '%' },
                     { label: 'Rebuys', value: p.rebuys },
+                    { label: 'Add-ons', value: p.addons },
                     { label: 'Gesamt Buy-In', value: formatEuro(p.buyin) },
                     { label: 'Win Streak 🔥', value: p.longestWinStreak + '×' },
                     { label: 'Loss Streak 💀', value: p.longestLossStreak + '×' },
@@ -459,6 +462,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
                             <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
                               {formatEuro(s.buy_in)} → {formatEuro(s.cash_out)}
                               {s.rebuy_count > 0 && ` · ${s.rebuy_count}× R`}
+                              {s.addon_count > 0 && ` · ${s.addon_count}× A`}
                             </span>
                             <span className={`font-display ${profitClass(profit)}`} style={{ fontSize: '0.82rem' }}>
                               {formatEuroSign(profit)}
@@ -555,6 +559,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
                   { label: 'Siege', a: h2h.statsA.wins, b: h2h.statsB.wins, aVal: h2h.statsA.wins, bVal: h2h.statsB.wins },
                   { label: 'Niederlagen', a: h2h.statsA.losses, b: h2h.statsB.losses, aVal: h2h.statsA.losses, bVal: h2h.statsB.losses, lowerBetter: true },
                   { label: 'Rebuys', a: h2h.statsA.rebuys, b: h2h.statsB.rebuys, aVal: h2h.statsA.rebuys, bVal: h2h.statsB.rebuys, lowerBetter: true },
+                  { label: 'Add-ons', a: h2h.statsA.addons, b: h2h.statsB.addons, aVal: null, bVal: null },
                   { label: 'Buy-In Total', a: formatEuro(h2h.statsA.buyin), b: formatEuro(h2h.statsB.buyin), aVal: null, bVal: null },
                   { label: 'Win Streak 🔥', a: h2h.statsA.longestWinStreak+'×', b: h2h.statsB.longestWinStreak+'×', aVal: h2h.statsA.longestWinStreak, bVal: h2h.statsB.longestWinStreak },
                   { label: 'Loss Streak 💀', a: h2h.statsA.longestLossStreak+'×', b: h2h.statsB.longestLossStreak+'×', aVal: h2h.statsA.longestLossStreak, bVal: h2h.statsB.longestLossStreak, lowerBetter: true },

@@ -229,6 +229,7 @@ function applyEvents(meta, events) {
     name,
     buyin: meta.buyin,
     rebuys: [],
+    addons: [],
     cashout: null,
     lateJoin: false,
   }))
@@ -240,6 +241,13 @@ function applyEvents(meta, events) {
       case 'rebuy':
         if (playerMap[ev.player]) playerMap[ev.player].rebuys.push(ev.amount)
         break
+      case 'addon':
+        if (playerMap[ev.player]) playerMap[ev.player].addons.push(ev.amount)
+        break
+      case 'undo_addon':
+        if (playerMap[ev.player] && playerMap[ev.player].addons.length > 0)
+          playerMap[ev.player].addons = playerMap[ev.player].addons.slice(0, -1)
+        break
       case 'cashout':
         if (playerMap[ev.player]) playerMap[ev.player].cashout = ev.amount
         break
@@ -248,7 +256,7 @@ function applyEvents(meta, events) {
         break
       case 'add_player':
         if (!playerMap[ev.player]) {
-          const p = { name: ev.player, buyin: ev.buyin ?? meta.buyin, rebuys: [], cashout: null, lateJoin: true }
+          const p = { name: ev.player, buyin: ev.buyin ?? meta.buyin, rebuys: [], addons: [], cashout: null, lateJoin: true }
           playerMap[ev.player] = p
         }
         break
@@ -281,6 +289,8 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
 
   const [rebuyModal, setRebuyModal] = useState(null)
   const [rebuyAmount, setRebuyAmount] = useState('')
+  const [addonModal, setAddonModal] = useState(null)
+  const [addonAmount, setAddonAmount] = useState('')
   const [cashoutModal, setCashoutModal] = useState(null)
   const [cashoutValue, setCashoutValue] = useState('')
   const [addPlayerModal, setAddPlayerModal] = useState(false)
@@ -392,6 +402,23 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
     showToast(`↺ Rebuy für ${playerName}: ${amt}€`)
   }
 
+  function addAddon(playerName, amount) {
+    const amt = parseFloat(amount)
+    if (isNaN(amt) || amt <= 0) { showToast('⚠ Ungültiger Betrag'); return }
+    pushEvent({ type: 'addon', player: playerName, amount: amt, ts: Date.now() })
+    setAddonModal(null); setAddonAmount('')
+    showToast(`➕ Add-on für ${playerName}: ${amt}€`)
+  }
+
+  function undoAddon(playerName) {
+    const s = sessionRef.current
+    if (!s) return
+    const player = s.players.find(p => p.name === playerName)
+    if (!player || player.addons.length === 0) { showToast('⚠ Kein Add-on zum Rückgängig machen'); return }
+    pushEvent({ type: 'undo_addon', player: playerName, ts: Date.now() })
+    showToast(`↩ Add-on für ${playerName} rückgängig`)
+  }
+
   function setCashout(playerName, value) {
     const amount = parseFloat(value)
     if (isNaN(amount) || amount < 0) { showToast('⚠ Ungültiger Betrag'); return }
@@ -490,14 +517,23 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
     if (missing.length > 0) { showToast(`⚠ Cash-Out fehlt: ${missing.join(', ')}`); return }
     const durationSeconds = Math.floor((Date.now() - s.startedAt) / 1000)
     const inserts = s.players.map(p => {
-      const totalBuyin = p.buyin + p.rebuys.reduce((a, r) => a + r, 0)
+      const addons = p.addons || []
+      const rebuySum = p.rebuys.reduce((a, r) => a + r, 0)
+      const addonSum = addons.reduce((a, r) => a + r, 0)
       return {
-        date: s.date, player_name: p.name, buy_in: totalBuyin,
-        cash_out: p.cashout, rebuys: p.rebuys.reduce((a, r) => a + r, 0),
-        rebuy_count: p.rebuys.length, session_name: s.name, session_duration: durationSeconds,
+        date: s.date, player_name: p.name, buy_in: p.buyin + rebuySum + addonSum,
+        cash_out: p.cashout, rebuys: rebuySum,
+        rebuy_count: p.rebuys.length, addons: addonSum, addon_count: addons.length,
+        session_name: s.name, session_duration: durationSeconds,
       }
     })
-    const { error } = await db.from('poker_sessions').insert(inserts)
+    let { error } = await db.from('poker_sessions').insert(inserts)
+    if (error && /addon/i.test(error.message || '')) {
+      // Spalten addons/addon_count fehlen noch in der DB: ohne sie speichern (Add-ons stecken trotzdem im Buy-In)
+      const fallback = inserts.map(({ addons, addon_count, ...rest }) => rest)
+      ;({ error } = await db.from('poker_sessions').insert(fallback))
+      if (!error) showToast('⚠ Add-on-Spalten fehlen in der Datenbank, Add-ons nur im Buy-In gespeichert')
+    }
     if (error) { showToast('Fehler: ' + error.message); return }
     await db.from('live_session_events').delete().neq('id', 0)
     await db.from('live_session').delete().eq('id', 'current')
@@ -578,7 +614,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
   }
 
   if (!session) return null
-  const totalPot = session.players.reduce((s, p) => s + p.buyin + p.rebuys.reduce((a,r) => a+r, 0), 0)
+  const totalPot = session.players.reduce((s, p) => s + p.buyin + p.rebuys.reduce((a,r) => a+r, 0) + (p.addons || []).reduce((a,r) => a+r, 0), 0)
   const allCashedOut = session.players.every(p => p.cashout !== null)
   const cashoutSum = session.players.reduce((s, p) => s + (p.cashout || 0), 0)
   const diff = cashoutSum - totalPot
@@ -625,7 +661,8 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
 
       {/* Player cards */}
       {session.players.map(p => {
-        const totalBuyin = p.buyin + p.rebuys.reduce((a,r) => a+r, 0)
+        const addons = p.addons || []
+        const totalBuyin = p.buyin + p.rebuys.reduce((a,r) => a+r, 0) + addons.reduce((a,r) => a+r, 0)
         const profit = p.cashout !== null ? p.cashout - totalBuyin : null
         const hasCashout = p.cashout !== null
         const seatInfo = seatResult?.find(s => s.name === p.name)
@@ -654,6 +691,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
                 <div style={{ display:'flex', alignItems:'center', gap:'12px' }}>
                   <span style={{ fontSize:'0.85rem', color:'var(--text-muted)' }}>Buy-In: <span style={{ color:'var(--text-primary)', fontWeight:600 }}>{totalBuyin}€</span></span>
                   {p.rebuys.length > 0 && <span style={{ fontSize:'0.8rem', color:'#f472b6', fontWeight:600 }}>{p.rebuys.length}× Rebuy</span>}
+                  {addons.length > 0 && <span style={{ fontSize:'0.8rem', color:'#fb923c', fontWeight:600 }}>{addons.length}× Add-on</span>}
                   {hasCashout && (
                     <span style={{ fontSize:'0.85rem', fontFamily:'Cinzel,serif', color: profit > 0 ? '#4ade80' : profit < 0 ? '#f87171' : 'var(--text-muted)', fontWeight:700, marginLeft:'auto' }}>
                       {profit > 0 ? '+' : ''}{profit}€
@@ -687,6 +725,15 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
                 <button onClick={() => undoRebuy(p.name)}
                   style={{ padding:'9px 11px', borderRadius:'8px', border:'1px solid rgba(244,114,182,0.2)', background:'rgba(244,114,182,0.04)', color:'rgba(244,114,182,0.5)', fontSize:'0.85rem', cursor:'pointer' }}
                   title="Letzten Rebuy rückgängig">↩</button>
+              )}
+              <button onClick={() => setAddonModal(p.name)}
+                style={{ flex:1, padding:'9px', borderRadius:'8px', border:'1px solid rgba(251,146,60,0.35)', background:'rgba(251,146,60,0.08)', color:'#fb923c', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer' }}>
+                + Add-on
+              </button>
+              {addons.length > 0 && (
+                <button onClick={() => undoAddon(p.name)}
+                  style={{ padding:'9px 11px', borderRadius:'8px', border:'1px solid rgba(251,146,60,0.2)', background:'rgba(251,146,60,0.04)', color:'rgba(251,146,60,0.5)', fontSize:'0.85rem', cursor:'pointer' }}
+                  title="Letztes Add-on rückgängig">↩</button>
               )}
               {!hasCashout && (
                 <button onClick={() => setRemoveConfirm(p.name)}
@@ -737,6 +784,32 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
               <button className="btn-ghost" style={{ flex:1 }} onClick={() => { setRebuyModal(null); setRebuyAmount('') }}>Abbrechen</button>
               <button onClick={() => addRebuy(rebuyModal, rebuyAmount || session?.buyin)}
                 style={{ flex:1, padding:'13px', borderRadius:'10px', border:'1px solid rgba(244,114,182,0.4)', background:'rgba(244,114,182,0.12)', color:'#f472b6', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer' }}>
+                ✓ Bestätigen
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add-on Modal */}
+      {addonModal && (
+        <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.85)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:500, padding:'20px' }}
+          onClick={() => { setAddonModal(null); setAddonAmount('') }}>
+          <div className="card" style={{ maxWidth:'320px', width:'100%', padding:'24px', textAlign:'center' }} onClick={e => e.stopPropagation()}>
+            <div style={{ fontSize:'2rem', marginBottom:'8px' }}>➕</div>
+            <div className="font-display" style={{ fontSize:'0.85rem', color:'#fb923c', marginBottom:'4px' }}>ADD-ON</div>
+            <div style={{ fontSize:'1rem', marginBottom:'6px' }}>{addonModal}</div>
+            <div style={{ fontSize:'0.7rem', color:'var(--text-muted)', marginBottom:'16px' }}>Chips nachkaufen, obwohl noch Chips da sind</div>
+            <label className="section-label">Betrag (€)</label>
+            <input className="input-field" type="number" value={addonAmount}
+              onChange={e => setAddonAmount(e.target.value)}
+              onFocus={e => e.target.select()}
+              placeholder="10" min="0" step="0.5" autoFocus
+              style={{ fontSize:'1.4rem', textAlign:'center', marginBottom:'16px' }} />
+            <div style={{ display:'flex', gap:'10px' }}>
+              <button className="btn-ghost" style={{ flex:1 }} onClick={() => { setAddonModal(null); setAddonAmount('') }}>Abbrechen</button>
+              <button onClick={() => addAddon(addonModal, addonAmount)}
+                style={{ flex:1, padding:'13px', borderRadius:'10px', border:'1px solid rgba(251,146,60,0.4)', background:'rgba(251,146,60,0.12)', color:'#fb923c', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer' }}>
                 ✓ Bestätigen
               </button>
             </div>

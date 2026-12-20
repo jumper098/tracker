@@ -174,16 +174,17 @@ export default function Grafik({ sessions }) {
       })
     }
 
-    else if (chartType === 'rebuy') {
+    else if (chartType === 'rebuy' || chartType === 'addon') {
+      const field = chartType === 'addon' ? 'addon_count' : 'rebuy_count'
       const data = active.map(name =>
-        filtered.filter(s => s.player_name === name).reduce((sum, s) => sum + (s.rebuy_count || 0), 0)
+        filtered.filter(s => s.player_name === name).reduce((sum, s) => sum + (s[field] || 0), 0)
       )
       chartRef.current = new Chart(ctx, {
         type: 'bar',
         data: {
           labels: active,
           datasets: [{
-            label: 'Rebuys gesamt',
+            label: chartType === 'addon' ? 'Add-ons gesamt' : 'Rebuys gesamt',
             data,
             backgroundColor: active.map((_, i) => COLORS[i % COLORS.length] + 'BB'),
             borderColor: active.map((_, i) => COLORS[i % COLORS.length]),
@@ -220,6 +221,7 @@ export default function Grafik({ sessions }) {
           { id: 'cumulative', label: '📈 Profit' },
           { id: 'winrate',    label: '🏆 Winrate' },
           { id: 'rebuy',      label: '🔄 Rebuys' },
+          { id: 'addon',      label: '➕ Add-ons' },
         ].map(m => (
           <button key={m.id} onClick={() => setChartType(m.id)} className="btn-ghost"
             style={{

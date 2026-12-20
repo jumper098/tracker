@@ -167,9 +167,11 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
     setEditSession(s)
     setEditValues({
       date: s.date,
-      buyin: ((s.buy_in || 0) - (s.rebuys || 0)).toFixed(2),
+      buyin: ((s.buy_in || 0) - (s.rebuys || 0) - (s.addons || 0)).toFixed(2),
       rebuys: (s.rebuys || 0).toFixed(2),
       rebuy_count: s.rebuy_count || 0,
+      addons: (s.addons || 0).toFixed(2),
+      addon_count: s.addon_count || 0,
       cashout: (s.cash_out || 0).toFixed(2),
     })
   }
@@ -178,16 +180,21 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
     const buyin = parseFloat(editValues.buyin) || 0
     const rebuys = parseFloat(editValues.rebuys) || 0
     const rebuy_count = parseInt(editValues.rebuy_count) || 0
+    const addons = parseFloat(editValues.addons) || 0
+    const addon_count = parseInt(editValues.addon_count) || 0
     const cashout = parseFloat(editValues.cashout) || 0
-    const totalBuyin = buyin + rebuys
+    const totalBuyin = buyin + rebuys + addons
 
-    const { error } = await db.from('poker_sessions').update({
+    const update = {
       date: editValues.date,
       buy_in: totalBuyin,
       cash_out: cashout,
       rebuys: rebuys,
       rebuy_count: rebuy_count,
-    }).eq('id', editSession.id)
+    }
+    // Add-on-Spalten nur mitschicken, wenn es sie in der Datenbank schon gibt
+    if ('addons' in editSession) { update.addons = addons; update.addon_count = addon_count }
+    const { error } = await db.from('poker_sessions').update(update).eq('id', editSession.id)
 
     if (error) { showToast('Fehler: ' + error.message); return }
     showToast('✓ Eintrag aktualisiert!')
@@ -199,7 +206,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
   const settlement = settlementResult?.transfers || []
 
   const editProfit = editSession
-    ? (parseFloat(editValues.cashout) || 0) - (parseFloat(editValues.buyin) || 0) - (parseFloat(editValues.rebuys) || 0)
+    ? (parseFloat(editValues.cashout) || 0) - (parseFloat(editValues.buyin) || 0) - (parseFloat(editValues.rebuys) || 0) - (parseFloat(editValues.addons) || 0)
     : 0
 
   return (
@@ -619,6 +626,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                         <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                           Buy-In: {formatEuro(s.buy_in)}
                           {s.rebuy_count > 0 && ` · ${s.rebuy_count}× Rebuy`}
+                          {s.addon_count > 0 && ` · ${s.addon_count}× Add-on`}
                           {' · '}Cash-Out: {formatEuro(s.cash_out)}
                         </div>
                       </div>
@@ -679,7 +687,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                 style={{ colorScheme: 'dark' }} />
             </div>
             <div style={{ marginBottom: '12px' }}>
-              <label className="section-label">Buy-In (€) ohne Rebuys</label>
+              <label className="section-label">Buy-In (€) ohne Rebuys/Add-ons</label>
               <input className="input-field" type="number" step="0.01" value={editValues.buyin}
                 onChange={e => setEditValues(v => ({ ...v, buyin: e.target.value }))} />
             </div>
@@ -693,6 +701,20 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
               <input className="input-field" type="number" step="1" min="0" value={editValues.rebuy_count}
                 onChange={e => setEditValues(v => ({ ...v, rebuy_count: e.target.value }))} />
             </div>
+            {'addons' in editSession && (
+              <div style={{ display: 'flex', gap: '10px', marginBottom: '12px' }}>
+                <div style={{ flex: 1 }}>
+                  <label className="section-label">Add-ons Gesamt (€)</label>
+                  <input className="input-field" type="number" step="0.01" value={editValues.addons}
+                    onChange={e => setEditValues(v => ({ ...v, addons: e.target.value }))} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <label className="section-label">Anzahl Add-ons</label>
+                  <input className="input-field" type="number" step="1" min="0" value={editValues.addon_count}
+                    onChange={e => setEditValues(v => ({ ...v, addon_count: e.target.value }))} />
+                </div>
+              </div>
+            )}
             <div style={{ marginBottom: '16px' }}>
               <label className="section-label">Cash-Out (€)</label>
               <input className="input-field" type="number" step="0.01" value={editValues.cashout}
