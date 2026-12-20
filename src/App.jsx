@@ -13,6 +13,7 @@ import Rangliste from './pages/Rangliste'
 import Grafik from './pages/Grafik'
 import Awards from './pages/Awards'
 import Turnier from './pages/Turnier'
+import Ich from './pages/Ich'
 
 // Alte Tab-Namen (gespeichert oder von Seiten aufgerufen) auf die 3 neuen Bereiche abbilden
 const OLD_TAB = { eintrag: 'tisch', turnier: 'tisch', sessions: 'abende', grafik: 'rangliste', awards: 'rangliste' }
@@ -25,6 +26,7 @@ const HEAD = {
   tisch: { eyebrow: 'All In · Poker Club', title: 'Tisch' },
   abende: { eyebrow: 'Alle Abende', title: 'Abende' },
   rangliste: { eyebrow: 'Saison & Allzeit', title: 'Rangliste' },
+  ich: { eyebrow: 'Dein Profil', title: 'Ich' },
 }
 
 export default function App() {
@@ -65,6 +67,7 @@ function MainApp({ avatarApi }) {
   const [seatingHistory, setSeatingHistory] = useState([])
   const [tournaments, setTournaments] = useState([])
   const [loading, setLoading] = useState(true)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [status, setStatus] = useState('connecting')
   const { avatars, uploadAvatar, deleteAvatar } = avatarApi
 
@@ -142,8 +145,8 @@ function MainApp({ avatarApi }) {
     return true
   }
 
-  const pages = { eintrag: Eintrag, sessions: Sessions, rangliste: Rangliste, grafik: Grafik, awards: Awards, turnier: Turnier }
-  const pageId = tab === 'abende' ? 'sessions' : (sub[tab] || 'eintrag')
+  const pages = { ich: Ich, eintrag: Eintrag, sessions: Sessions, rangliste: Rangliste, grafik: Grafik, awards: Awards, turnier: Turnier }
+  const pageId = tab === 'abende' ? 'sessions' : tab === 'ich' ? 'ich' : (sub[tab] || 'eintrag')
   const PageComponent = pages[pageId] || Eintrag
   const head = HEAD[tab] || HEAD.tisch
 
@@ -156,6 +159,9 @@ function MainApp({ avatarApi }) {
           onUploadAvatar={uploadAvatar}
           onDeleteAvatar={deleteAvatar}
           onRename={renamePlayer}
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+          onAvatarClick={() => handleTabChange('ich')}
         />
         <div className="title">
           <div className="live-dot">
@@ -195,6 +201,7 @@ function MainApp({ avatarApi }) {
             avatars={avatars}
             onSessionAdded={loadSessions}
             onRefresh={loadAll}
+            onOpenSettings={() => setSettingsOpen(true)}
           />
         )}
       </div>

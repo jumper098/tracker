@@ -1,8 +1,8 @@
 import { safeName } from '../lib/safeName'
 export { safeName }
 const COLORS = [
-  'var(--gold)', 'var(--pos)', '#60a5fa', '#f472b6',
-  '#a78bfa', '#fb923c', '#34d399', 'var(--neg)',
+  '#C9A84C', '#4ade80', '#60a5fa', '#f472b6',
+  '#a78bfa', '#fb923c', '#34d399', '#f87171',
   '#38bdf8', '#e879f9',
 ]
 

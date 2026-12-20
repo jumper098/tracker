@@ -6,9 +6,11 @@ import { useAuth } from '../context/AuthContext'
 
 // Oben links: eigenes Profil (Avatar, PIN, Abmelden) und die Spielerverwaltung.
 // Jeder eingeloggte Spieler darf neue Spieler anlegen. Alles andere an fremden Profilen nur der Admin.
-export default function ProfileMenu({ sessions, avatars, onUploadAvatar, onDeleteAvatar, onRename }) {
+export default function ProfileMenu({ sessions, avatars, onUploadAvatar, onDeleteAvatar, onRename, open: openProp, onOpenChange, onAvatarClick }) {
   const { me, isAdmin, guest, players, signOut, leaveGuest, setPin, removePin, reloadPlayers } = useAuth()
-  const [open, setOpen] = useState(false)
+  const [openState, setOpenState] = useState(false)
+  const open = openProp ?? openState
+  const setOpen = onOpenChange ?? setOpenState
   const [view, setView] = useState('me') // 'me' | 'players'
 
   if (guest && !me) {
@@ -20,7 +22,7 @@ export default function ProfileMenu({ sessions, avatars, onUploadAvatar, onDelet
 
   return (
     <>
-      <button aria-label="Mein Profil" onClick={() => { setOpen(true); setView('me') }} style={{ ...chipStyle, padding: 2, borderRadius: '50%', background: 'linear-gradient(135deg, #F2D68C, #8A6B28)', border: 'none' }}>
+      <button aria-label="Mein Profil" onClick={() => { if (onAvatarClick) onAvatarClick(); else { setOpen(true); setView('me') } }} style={{ ...chipStyle, padding: 2, borderRadius: '50%', background: 'linear-gradient(135deg, #F2D68C, #8A6B28)', border: 'none' }}>
         <span style={{ display: 'block', padding: 2, borderRadius: '50%', background: 'var(--bg)' }}>
           <Avatar name={me.name} avatars={avatars} size={38} />
         </span>
