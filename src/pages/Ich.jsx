@@ -234,7 +234,7 @@ function Curve({ values }) {
       </defs>
       {mn < 0 && mx > 0 && <line x1="0" x2={w} y1={zeroY} y2={zeroY} stroke="rgba(243,235,214,.25)" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />}
       <path className="pp-area" d={area} fill="url(#ichArea)" />
-      <path className="pp-line" d={line} fill="none" stroke="#E8C97A" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" pathLength="1000" />
+      <path className="pp-line" d={line} fill="none" stroke="#E8C97A" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       <circle className="pp-dot" cx={last[0]} cy={last[1]} r="4" fill="#E8C97A" />
     </svg>
   )
