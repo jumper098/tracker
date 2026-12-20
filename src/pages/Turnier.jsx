@@ -72,6 +72,9 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
   const [rebuyConfirm, setRebuyConfirm] = useState(null)
   const [expandedPlayer, setExpandedPlayer] = useState(null)
   const [tvMode, setTvMode] = useState(false)
+  const [managePlayers, setManagePlayers] = useState(false)
+  const [newPlayerName, setNewPlayerName] = useState('')
+  const [removeAsk, setRemoveAsk] = useState(null)
   const [tourneyPhotos, setTourneyPhotos] = useState({})
   const [lightbox, setLightbox] = useState(null)
 
@@ -374,6 +377,52 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
     }))
   }
 
+  // Late join: add a player to the running tournament.
+  // Already-eliminated players move down one place, since the new player outlasts them.
+  function addLatePlayer(rawName) {
+    const name = (rawName || '').trim()
+    const prev = tRef.current
+    if (!prev || !name) return
+    if (prev.players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+      showToast(`⚠ ${name} ist schon im Turnier`); return
+    }
+    const updated = {
+      ...prev,
+      players: [
+        ...prev.players.map(p => p.eliminated && p.place ? { ...p, place: p.place + 1 } : p),
+        { name, eliminated: false, place: null, rebuys: 0, lateJoin: true },
+      ],
+      results: (prev.results||[]).map(r => ({ ...r, place: r.place + 1 })),
+    }
+    tRef.current = updated
+    setT(updated)
+    setTimeout(() => writeDb(updated), 0)
+    showToast(`✓ ${name} nachgemeldet (+${prev.buyin}€)`)
+  }
+
+  // Remove a player completely (e.g. added by mistake). Buy-in and rebuys leave the pot,
+  // and the places of the remaining eliminated players close the gap.
+  function removePlayer(name) {
+    const prev = tRef.current
+    if (!prev) return
+    const target = prev.players.find(p => p.name === name)
+    if (!target) return
+    const shift = place => {
+      if (!place) return place
+      if (!target.eliminated) return place - 1
+      return place > target.place ? place - 1 : place
+    }
+    const updated = {
+      ...prev,
+      players: prev.players.filter(p => p.name !== name).map(p => p.eliminated ? { ...p, place: shift(p.place) } : p),
+      results: (prev.results||[]).filter(r => r.name !== name).map(r => ({ ...r, place: shift(r.place) })),
+    }
+    tRef.current = updated
+    setT(updated)
+    setTimeout(() => writeDb(updated), 0)
+    showToast(`${name} entfernt`)
+  }
+
   async function endTournament() {
     if (!t) return
     const snapshot = { ...t }
@@ -626,6 +675,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                   {t.timerPaused ? '▶ WEITER' : '⏸ PAUSE'}
                 </button>
                 <button onClick={syncFromServer} style={{ padding:'10px 18px',borderRadius:'8px',border:'1px solid rgba(74,222,128,0.3)',background:'rgba(74,222,128,0.08)',color:'#4ade80',fontFamily:'Cinzel,serif',fontSize:'1rem',cursor:'pointer' }} title="Synchronisieren">↻</button>
+                <button onClick={()=>{ setManagePlayers(true); setRemoveAsk(null) }} style={{ padding:'10px 18px',borderRadius:'8px',border:'1px solid rgba(74,222,128,0.3)',background:'rgba(74,222,128,0.08)',color:'#4ade80',fontFamily:'Cinzel,serif',fontSize:'1rem',cursor:'pointer' }}>👥</button>
                 <button onClick={()=>setTvMode(false)} style={{ padding:'10px 18px',borderRadius:'8px',border:'1px solid rgba(255,255,255,0.15)',background:'rgba(255,255,255,0.06)',color:'var(--text-muted)',fontFamily:'Cinzel,serif',fontSize:'0.8rem',cursor:'pointer' }}>✕ EXIT</button>
               </div>
             </div>
@@ -769,6 +819,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
             <span className="font-display" style={{ fontSize:'0.7rem', color:'var(--gold-light)' }}>{t.name}</span>
             <div style={{ display:'flex',alignItems:'center',gap:'8px' }}>
               <span style={{ fontSize:'0.7rem', color:'var(--text-muted)' }}>{activePlayers} im Spiel</span>
+              <button onClick={()=>{ setManagePlayers(true); setRemoveAsk(null) }} style={{ padding:'5px 12px',borderRadius:'7px',border:'1px solid rgba(74,222,128,0.35)',background:'rgba(74,222,128,0.08)',color:'#4ade80',fontFamily:'Cinzel,serif',fontSize:'0.6rem',letterSpacing:'0.06em',cursor:'pointer' }}>👥 Spieler</button>
               <button onClick={()=>setTvMode(true)} style={{ padding:'5px 12px',borderRadius:'7px',border:'1px solid rgba(201,168,76,0.35)',background:'rgba(201,168,76,0.08)',color:'var(--gold)',fontFamily:'Cinzel,serif',fontSize:'0.6rem',letterSpacing:'0.06em',cursor:'pointer' }}>📺 TV</button>
             </div>
           </div>
@@ -1245,6 +1296,64 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
           </div>
         </div>
       )}
+
+      {/* ── Manage players during a running tournament ── */}
+      {managePlayers && t && (() => {
+        const inT = t.players.map(p => p.name)
+        const available = players.filter(n => !inT.includes(n))
+        return (
+          <div style={{ position:'fixed',inset:0,background:'rgba(0,0,0,0.85)',display:'flex',alignItems:"center",justifyContent:"center",zIndex:1200,padding:'20px' }}
+            onClick={()=>setManagePlayers(false)}>
+            <div className="card" style={{ maxWidth:'420px',width:'100%',maxHeight:'85vh',overflowY:'auto',padding:'22px' }} onClick={e=>e.stopPropagation()}>
+              <div className="font-display" style={{ fontSize:'0.9rem',color:'var(--gold)',letterSpacing:'0.1em',marginBottom:'4px',textAlign:'center' }}>👥 SPIELER VERWALTEN</div>
+              <div style={{ fontSize:'0.72rem',color:'var(--text-muted)',textAlign:'center',marginBottom:'18px' }}>Nachmelden kostet {t.buyin}€ Buy-In · {t.chips?.toLocaleString()} Chips</div>
+
+              <div className="font-display" style={{ fontSize:'0.7rem',color:'#4ade80',letterSpacing:'0.12em',marginBottom:'8px' }}>NACHMELDEN</div>
+              {available.length > 0 ? (
+                <div style={{ display:'flex',flexWrap:'wrap',gap:'8px',marginBottom:'10px' }}>
+                  {available.map(name => (
+                    <button key={name} onClick={()=>addLatePlayer(name)}
+                      style={{ padding:'6px 14px',borderRadius:'20px',cursor:'pointer',fontSize:'0.85rem',border:'1px solid rgba(74,222,128,0.35)',background:'rgba(74,222,128,0.06)',color:'#4ade80' }}>
+                      + {name}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ fontSize:'0.75rem',color:'var(--text-muted)',marginBottom:'10px' }}>Alle bekannten Spieler sind schon dabei.</div>
+              )}
+              <div style={{ display:'flex',gap:'8px',marginBottom:'20px' }}>
+                <input className="input-field" value={newPlayerName} placeholder="Neuer Name…"
+                  onChange={e=>setNewPlayerName(e.target.value)}
+                  onKeyDown={e=>{ if (e.key==='Enter' && newPlayerName.trim()) { addLatePlayer(newPlayerName); setNewPlayerName('') } }}
+                  style={{ flex:1,minWidth:0 }} />
+                <button className="btn-ghost" style={{ flexShrink:0 }} disabled={!newPlayerName.trim()}
+                  onClick={()=>{ addLatePlayer(newPlayerName); setNewPlayerName('') }}>+ Hinzufügen</button>
+              </div>
+
+              <div className="font-display" style={{ fontSize:'0.7rem',color:'#f87171',letterSpacing:'0.12em',marginBottom:'4px' }}>ENTFERNEN</div>
+              <div style={{ fontSize:'0.68rem',color:'var(--text-muted)',marginBottom:'8px' }}>Nur für Fehleintragungen: Spieler fliegt komplett raus, sein Buy-In und Rebuys gehen aus dem Pot. Wer ausscheidet, bitte weiter mit ✕ markieren.</div>
+              {t.players.map(p => (
+                <div key={p.name} style={{ display:'flex',alignItems:'center',gap:'8px',padding:'6px 8px',borderRadius:'8px',background:'rgba(0,0,0,0.2)',border:'1px solid rgba(255,255,255,0.06)',marginBottom:'4px' }}>
+                  <Avatar name={p.name} avatars={avatars} size={22} />
+                  <span style={{ flex:1,fontSize:'0.8rem',color:p.eliminated?'#f87171':'var(--text-primary)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>
+                    {p.name}{p.eliminated && p.place ? ` · ${p.place}.` : ''}{(p.rebuys||0)>0 ? ` · ${p.rebuys}×R` : ''}
+                  </span>
+                  {removeAsk === p.name ? (
+                    <>
+                      <button onClick={()=>setRemoveAsk(null)} style={{ padding:'3px 8px',borderRadius:'6px',border:'1px solid rgba(255,255,255,0.15)',background:'transparent',color:'var(--text-muted)',fontSize:'0.68rem',cursor:'pointer' }}>Nein</button>
+                      <button onClick={()=>{ removePlayer(p.name); setRemoveAsk(null) }} style={{ padding:'3px 8px',borderRadius:'6px',border:'1px solid rgba(248,113,113,0.5)',background:'rgba(248,113,113,0.15)',color:'#f87171',fontSize:'0.68rem',cursor:'pointer' }}>Wirklich entfernen</button>
+                    </>
+                  ) : (
+                    <button onClick={()=>setRemoveAsk(p.name)} disabled={t.players.length <= 2} style={{ padding:'3px 8px',borderRadius:'6px',border:'1px solid rgba(248,113,113,0.3)',background:'rgba(248,113,113,0.06)',color:'#f87171',fontSize:'0.68rem',cursor:t.players.length<=2?'not-allowed':'pointer',opacity:t.players.length<=2?0.4:1 }}>🗑 Entfernen</button>
+                  )}
+                </div>
+              ))}
+
+              <button className="btn-ghost" style={{ width:'100%',marginTop:'16px' }} onClick={()=>setManagePlayers(false)}>Fertig</button>
+            </div>
+          </div>
+        )
+      })()}
 
       {confirm && <ConfirmDialog {...confirm} onCancel={()=>setConfirm(null)} />}
     </div>
