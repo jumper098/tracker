@@ -447,7 +447,9 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
       title: '✕ Turnier löschen?', text: 'Dieses Turnier wirklich löschen?',
       onOk: async () => {
         setConfirm(null)
-        await db.from('poker_tournaments').delete().eq('id', id)
+        const { data, error } = await db.from('poker_tournaments').delete().eq('id', id).select('id')
+        if (error) { showToast('Fehler: ' + error.message); return }
+        if (!data?.length) { showToast('⚠ Nur der Admin kann löschen'); return }
         showToast('Turnier gelöscht')
         onRefresh()
       }

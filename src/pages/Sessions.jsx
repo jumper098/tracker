@@ -140,8 +140,9 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
       text: `Eintrag von ${s?.player_name} wirklich löschen?`,
       onOk: async () => {
         setConfirm(null)
-        const { error } = await db.from('poker_sessions').delete().eq('id', id)
+        const { data, error } = await db.from('poker_sessions').delete().eq('id', id).select('id')
         if (error) { showToast('Fehler: ' + error.message); return }
+        if (!data?.length) { showToast('⚠ Nur der Admin kann löschen'); return }
         showToast('Eintrag gelöscht')
         onRefresh()
       }
@@ -155,8 +156,9 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
       text: `Alle ${count} Einträge vom ${formatDate(date)} löschen?`,
       onOk: async () => {
         setConfirm(null)
-        const { error } = await db.from('poker_sessions').delete().eq('date', date)
+        const { data, error } = await db.from('poker_sessions').delete().eq('date', date).select('id')
         if (error) { showToast('Fehler: ' + error.message); return }
+        if (!data?.length) { showToast('⚠ Nur der Admin kann löschen'); return }
         showToast('Spielabend gelöscht')
         onRefresh()
       }

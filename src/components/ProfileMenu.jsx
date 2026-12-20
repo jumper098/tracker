@@ -1,0 +1,238 @@
+import { useState } from 'react'
+import Avatar, { safeName } from './Avatar'
+import { showToast } from './Toast'
+import { db } from '../lib/supabase'
+import { useAuth } from '../context/AuthContext'
+
+// Oben links: eigenes Profil (Avatar, PIN, Abmelden) und die Spielerverwaltung.
+// Jeder eingeloggte Spieler darf neue Spieler anlegen. Alles andere an fremden Profilen nur der Admin.
+export default function ProfileMenu({ sessions, avatars, onUploadAvatar, onDeleteAvatar, onRename }) {
+  const { me, isAdmin, guest, players, signOut, leaveGuest, changePin, reloadPlayers } = useAuth()
+  const [open, setOpen] = useState(false)
+  const [view, setView] = useState('me') // 'me' | 'players'
+
+  if (guest && !me) {
+    return (
+      <button onClick={leaveGuest} style={chipStyle}>👁 GAST · EINLOGGEN</button>
+    )
+  }
+  if (!me) return null
+
+  return (
+    <>
+      <button onClick={() => { setOpen(true); setView('me') }} style={{ ...chipStyle, display: 'flex', alignItems: 'center', gap: 8, padding: '4px 12px 4px 4px' }}>
+        <Avatar name={me.name} avatars={avatars} size={26} />
+        <span>{me.name.toUpperCase()}</span>
+      </button>
+
+      {open && (
+        <div style={overlayStyle} onClick={() => setOpen(false)}>
+          <div className="card" style={{ maxWidth: 400, width: '100%', padding: 22, maxHeight: '88dvh', overflowY: 'auto' }}
+            onClick={e => e.stopPropagation()}>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 18 }}>
+              <TabButton active={view === 'me'} onClick={() => setView('me')}>👤 Mein Profil</TabButton>
+              <TabButton active={view === 'players'} onClick={() => setView('players')}>👥 Spieler</TabButton>
+            </div>
+
+            {view === 'me' ? (
+              <MyProfile me={me} isAdmin={isAdmin} sessions={sessions} avatars={avatars}
+                onUploadAvatar={onUploadAvatar} changePin={changePin}
+                onSignOut={async () => { setOpen(false); await signOut() }} />
+            ) : (
+              <PlayerAdmin players={players} me={me} isAdmin={isAdmin} sessions={sessions} avatars={avatars}
+                onUploadAvatar={onUploadAvatar} onDeleteAvatar={onDeleteAvatar} onRename={onRename}
+                reloadPlayers={reloadPlayers} />
+            )}
+
+            <button className="btn-ghost" style={{ width: '100%', marginTop: 16 }} onClick={() => setOpen(false)}>Schließen</button>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
+function MyProfile({ me, isAdmin, sessions, avatars, onUploadAvatar, changePin, onSignOut }) {
+  const [pinOpen, setPinOpen] = useState(false)
+  const [pin, setPin] = useState('')
+  const mine = sessions.filter(s => s.player_id === me.id || s.player_name === me.name)
+  const profit = mine.reduce((sum, s) => sum + (s.cash_out - s.buy_in), 0)
+
+  async function savePin() {
+    if (!/^\d{6}$/.test(pin)) { showToast('⚠ Die PIN hat 6 Ziffern'); return }
+    try { await changePin(pin); showToast('✓ PIN geändert'); setPinOpen(false); setPin('') }
+    catch (e) { showToast('⚠ ' + e.message) }
+  }
+
+  return (
+    <div style={{ textAlign: 'center' }}>
+      <label style={{ cursor: 'pointer', display: 'inline-block', position: 'relative' }}>
+        <Avatar name={me.name} avatars={avatars} size={88} />
+        <input type="file" accept="image/*" style={{ display: 'none' }}
+          onChange={e => { if (e.target.files[0]) { onUploadAvatar(me.name, e.target.files[0]); e.target.value = '' } }} />
+        <span style={{ position: 'absolute', bottom: 0, right: 0, background: 'var(--gold)', borderRadius: '50%', width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem' }}>📷</span>
+      </label>
+      <div style={{ fontSize: '1.4rem', marginTop: 8 }}>{me.name}</div>
+      {isAdmin && <div className="font-display" style={{ fontSize: '0.65rem', color: 'var(--gold)', letterSpacing: '0.15em', marginTop: 2 }}>ADMIN</div>}
+      <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: 6 }}>
+        {mine.length} Abende · <span style={{ color: profit >= 0 ? '#4ade80' : '#f87171' }}>{profit >= 0 ? '+' : ''}{profit.toFixed(2)} €</span>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 20 }}>
+        {pinOpen ? (
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input className="input-field" type="password" inputMode="numeric" maxLength={6} placeholder="Neue PIN"
+              value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))} autoFocus
+              style={{ textAlign: 'center', letterSpacing: '0.4em' }} />
+            <button className="btn-gold" style={{ padding: '10px 16px' }} onClick={savePin}>✓</button>
+          </div>
+        ) : (
+          <button className="btn-ghost" onClick={() => setPinOpen(true)}>🔑 PIN ändern</button>
+        )}
+        <button className="btn-danger" style={{ padding: 10 }} onClick={onSignOut}>Abmelden</button>
+      </div>
+    </div>
+  )
+}
+
+function PlayerAdmin({ players, me, isAdmin, sessions, avatars, onUploadAvatar, onDeleteAvatar, onRename, reloadPlayers }) {
+  const [newName, setNewName] = useState('')
+  const [editing, setEditing] = useState(null)   // player id
+  const [renameValue, setRenameValue] = useState('')
+  const [mergeInto, setMergeInto] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [search, setSearch] = useState('')
+
+  const countById = {}
+  sessions.forEach(s => { countById[s.player_id] = (countById[s.player_id] || 0) + 1 })
+
+  async function addPlayer() {
+    const name = newName.trim()
+    if (!name) return
+    if (players.some(p => p.name.toLowerCase() === name.toLowerCase())) { showToast('⚠ ' + name + ' gibt es schon'); return }
+    const { error } = await db.from('players').insert({ name })
+    if (error) { showToast('⚠ ' + error.message); return }
+    setNewName('')
+    await reloadPlayers()
+    showToast('✓ ' + name + ' hinzugefügt')
+  }
+
+  async function run(fn, okText) {
+    setBusy(true)
+    const { error } = await fn()
+    setBusy(false)
+    if (error) { showToast('⚠ ' + error.message); return false }
+    await reloadPlayers()
+    if (okText) showToast(okText)
+    return true
+  }
+
+  const canEdit = p => isAdmin || p.id === me.id
+  const shown = players.filter(p => p.name.toLowerCase().includes(search.trim().toLowerCase()))
+
+  return (
+    <div>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+        <input className="input-field" placeholder="Neuer Spieler…" value={newName}
+          onChange={e => setNewName(e.target.value)} onKeyDown={e => e.key === 'Enter' && addPlayer()} />
+        <button className="btn-gold" style={{ padding: '10px 18px', flexShrink: 0 }} onClick={addPlayer}>+</button>
+      </div>
+      <input className="input-field" placeholder="Suchen…" value={search} onChange={e => setSearch(e.target.value)} style={{ marginBottom: 8 }} />
+
+      {shown.map(p => {
+        const count = countById[p.id] || 0
+        const isEditing = editing === p.id
+        return (
+          <div key={p.id} style={{ padding: '10px 0', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <Avatar name={p.name} avatars={avatars} size={38} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: '1rem' }}>{p.name} {p.is_admin && <span style={{ color: 'var(--gold)', fontSize: '0.7rem' }}>★</span>}</div>
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                  {count}× gespielt · {p.user_id ? 'hat Login' : 'noch kein Login'}
+                </div>
+              </div>
+              {canEdit(p) && (
+                <button className="btn-ghost" style={{ padding: '5px 10px', fontSize: '0.75rem' }}
+                  onClick={() => { setEditing(isEditing ? null : p.id); setRenameValue(p.name); setMergeInto('') }}>
+                  {isEditing ? '✕' : '✏️'}
+                </button>
+              )}
+            </div>
+
+            {isEditing && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10, paddingLeft: 48 }}>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <input className="input-field" value={renameValue} onChange={e => setRenameValue(e.target.value)} />
+                  <button className="btn-gold" style={{ padding: '8px 12px', flexShrink: 0 }} disabled={busy}
+                    onClick={async () => { if (await onRename(p, renameValue.trim())) setEditing(null) }}>✓</button>
+                </div>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  <label className="btn-ghost" style={{ padding: '6px 10px', fontSize: '0.75rem', cursor: 'pointer' }}>
+                    📷 Foto
+                    <input type="file" accept="image/*" style={{ display: 'none' }}
+                      onChange={e => { if (e.target.files[0]) { onUploadAvatar(p.name, e.target.files[0]); e.target.value = '' } }} />
+                  </label>
+                  {avatars[safeName(p.name)] && (
+                    <button className="btn-ghost" style={{ padding: '6px 10px', fontSize: '0.75rem' }} onClick={() => onDeleteAvatar(p.name)}>🗑 Foto</button>
+                  )}
+                  {isAdmin && p.user_id && p.id !== me.id && (
+                    <button className="btn-danger" style={{ padding: '6px 10px', fontSize: '0.75rem' }} disabled={busy}
+                      onClick={() => run(() => db.rpc('reset_player_account', { p_player: p.id }), '✓ Login von ' + p.name + ' zurückgesetzt')}>
+                      🔑 Login zurücksetzen
+                    </button>
+                  )}
+                  {isAdmin && count === 0 && p.id !== me.id && (
+                    <button className="btn-danger" style={{ padding: '6px 10px', fontSize: '0.75rem' }} disabled={busy}
+                      onClick={() => run(() => db.from('players').delete().eq('id', p.id), '✓ ' + p.name + ' gelöscht')}>
+                      ✕ Löschen
+                    </button>
+                  )}
+                </div>
+                {isAdmin && p.id !== me.id && (
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <select className="input-field" value={mergeInto} onChange={e => setMergeInto(e.target.value)}>
+                      <option value="">Zusammenführen mit…</option>
+                      {players.filter(o => o.id !== p.id).map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
+                    </select>
+                    <button className="btn-danger" style={{ padding: '6px 12px', flexShrink: 0 }} disabled={!mergeInto || busy}
+                      onClick={async () => {
+                        const target = players.find(o => o.id === mergeInto)
+                        if (await run(() => db.rpc('merge_players', { p_from: p.id, p_into: mergeInto }), `✓ ${p.name} → ${target?.name}`)) setEditing(null)
+                      }}>⇢</button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function TabButton({ active, children, onClick }) {
+  return (
+    <button onClick={onClick} style={{
+      flex: 1, padding: '9px 6px', borderRadius: 10, cursor: 'pointer',
+      fontFamily: 'Cinzel, serif', fontSize: '0.72rem', letterSpacing: '0.06em',
+      background: active ? 'rgba(201,168,76,0.18)' : 'transparent',
+      border: '1px solid ' + (active ? 'rgba(201,168,76,0.5)' : 'rgba(201,168,76,0.15)'),
+      color: active ? 'var(--gold)' : 'var(--text-muted)',
+    }}>{children}</button>
+  )
+}
+
+const chipStyle = {
+  position: 'fixed', top: '10px', left: '10px', zIndex: 200,
+  background: 'rgba(20,20,22,0.95)', border: '1px solid rgba(201,168,76,0.3)',
+  borderRadius: '20px', padding: '7px 14px',
+  fontFamily: 'Cinzel, serif', fontSize: '0.7rem',
+  color: 'var(--gold)', letterSpacing: '0.1em', cursor: 'pointer',
+}
+
+const overlayStyle = {
+  position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)',
+  display: 'flex', alignItems: 'center', justifyContent: 'center',
+  zIndex: 500, padding: '20px',
+}
