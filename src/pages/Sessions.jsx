@@ -412,20 +412,17 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
 
       {/* Quick stats */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginBottom: '16px' }}>
-        <div className="card" style={{ padding: '14px', textAlign: 'center' }}>
-          <div className="font-display" style={{ fontSize: '1.4rem', color: 'var(--gold)' }}>{totalNights}</div>
-          <div className="section-label" style={{ marginBottom: 0 }}>Spielabende</div>
-        </div>
-        <div className="card" onClick={() => { if(Object.keys(photos).length > 0){ setShowGallery(true); setGalleryIndex(0) } }}
-          style={{ padding: '14px', textAlign: 'center', cursor: Object.keys(photos).length > 0 ? 'pointer' : 'default',
-            opacity: Object.keys(photos).length > 0 ? 1 : 0.4 }}>
-          <div className="font-display" style={{ fontSize: '1.4rem', color: 'var(--gold)' }}>📷</div>
-          <div className="section-label" style={{ marginBottom: 0 }}>Galerie</div>
-        </div>
-        <div className="card" style={{ padding: '14px', textAlign: 'center' }}>
-          <div className="font-display" style={{ fontSize: '1.1rem', color: 'var(--gold)' }}>{formatEuro(totalPot)}</div>
-          <div className="section-label" style={{ marginBottom: 0 }}>Pot Total</div>
-        </div>
+        {[
+          { val: totalNights, label: 'Abende' },
+          { val: '📷', label: 'Galerie', click: Object.keys(photos).length > 0 },
+          { val: Math.round(totalPot).toLocaleString('de-DE') + ' €', label: 'Pot gesamt' },
+        ].map(t => (
+          <div key={t.label} className="card" onClick={t.click ? () => { setShowGallery(true); setGalleryIndex(0) } : undefined}
+            style={{ padding: '14px 8px', textAlign: 'center', cursor: t.click ? 'pointer' : 'default', opacity: t.label === 'Galerie' && !t.click ? 0.45 : 1 }}>
+            <div className="num" style={{ fontSize: '1.3rem', color: 'var(--gold)', whiteSpace: 'nowrap' }}>{t.val}</div>
+            <div style={{ fontSize: '0.68rem', fontWeight: 600, color: 'var(--text-muted)', marginTop: 4, letterSpacing: '.04em' }}>{t.label}</div>
+          </div>
+        ))}
       </div>
 
       {/* Year filter */}

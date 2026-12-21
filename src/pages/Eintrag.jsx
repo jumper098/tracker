@@ -6,10 +6,6 @@ import Avatar from '../components/Avatar'
 import { calcYearBadges } from '../lib/badges'
 
 // ─── Spieler des Monats ───────────────────────────────────────────────────────
-const RANK_COLORS = ['#C9A84C', '#94a3b8', '#cd7f32']
-const RANK_BG = ['rgba(var(--gold-rgb),0.12)', 'rgba(148,163,184,0.08)', 'rgba(205,127,50,0.08)']
-const RANK_BORDER = ['rgba(var(--gold-rgb),0.4)', 'rgba(148,163,184,0.2)', 'rgba(205,127,50,0.2)']
-const RANK_MEDAL = ['🥇', '🥈', '🥉']
 
 function calcMonthRanking(sessions, yearMonth) {
   const [year, month] = yearMonth.split('-').map(Number)
@@ -51,77 +47,73 @@ function RankingModal({ sessions, yearMonth, avatars, onClose }) {
   const ranking = calcMonthRanking(sessions, yearMonth)
   const qualified = ranking.filter(p => p.qualified)
   const unqualified = ranking.filter(p => !p.qualified)
+  const pct = p => Math.round(p.wins / p.sessions * 100)
+  const eur = v => (v >= 0 ? '+' : '') + v.toFixed(0) + ' €'
   return (
-    <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.88)', display:'flex', alignItems:'flex-end', justifyContent:'center', zIndex:600 }}
+    <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.6)', display:'flex', alignItems:'flex-end', justifyContent:'center', zIndex:600 }}
       onClick={onClose}>
-      <div style={{ width:'100%', maxWidth:'480px', maxHeight:'88vh', overflowY:'auto', borderRadius:'20px 20px 0 0', background:'var(--bg)', border:'1px solid rgba(var(--gold-rgb),0.2)', padding:'24px 20px 40px' }}
+      <div style={{ width:'100%', maxWidth:'480px', maxHeight:'88vh', overflowY:'auto', borderRadius:'26px 26px 0 0', background:'var(--sheet)', border:'1px solid var(--border)', padding:'10px 18px calc(28px + env(safe-area-inset-bottom))' }}
         onClick={e => e.stopPropagation()}>
-        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'20px' }}>
+        <div style={{ width:40, height:5, borderRadius:3, background:'rgba(var(--fg-rgb),0.18)', margin:'0 auto 16px' }} />
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:16 }}>
           <div>
-            <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.9rem', color:'var(--gold)', fontWeight:700 }}>📊 MONATSRANGLISTE</div>
-            <div style={{ fontSize:'0.7rem', color:'var(--text-muted)', marginTop:'2px' }}>{getMonthLabel(yearMonth)}</div>
+            <div className="section-label" style={{ margin:0 }}>Monatswertung</div>
+            <div className="font-display" style={{ fontSize:'1.2rem', color:'var(--text-primary)', marginTop:2 }}>{getMonthLabel(yearMonth)}</div>
           </div>
-          <button onClick={onClose} style={{ background:'rgba(var(--fg-rgb),0.06)', border:'1px solid rgba(var(--fg-rgb),0.1)', borderRadius:'8px', color:'var(--text-muted)', padding:'6px 12px', cursor:'pointer', fontSize:'0.8rem' }}>✕</button>
+          <button onClick={onClose} aria-label="Schließen" style={{ width:34, height:34, borderRadius:'50%', background:'rgba(var(--fg-rgb),0.07)', border:'none', color:'var(--text-muted)', cursor:'pointer', fontSize:'0.9rem' }}>✕</button>
         </div>
-        <div style={{ marginBottom:'20px', padding:'14px', borderRadius:'12px', background:'rgba(var(--fg-rgb),0.03)', border:'1px solid rgba(var(--fg-rgb),0.07)' }}>
-          <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.55rem', color:'rgba(var(--gold-rgb),0.5)', letterSpacing:'0.15em', marginBottom:'10px' }}>BEWERTUNGSKRITERIEN</div>
-          {[
-            { label:'Gesamtprofit im Monat', pts:'40 Pkt', color:'var(--pos)' },
-            { label:'Winrate (Gewinn-Sessions)', pts:'30 Pkt', color:'#a78bfa' },
-            { label:'Anzahl Sessions', pts:'20 Pkt', color:'#60a5fa' },
-            { label:'Bestes Einzelergebnis', pts:'5 Pkt', color:'#fbbf24' },
-            { label:'Wenig Rebuys (Bonus)', pts:'5 Pkt', color:'#f472b6' },
-          ].map(c => (
-            <div key={c.label} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'6px' }}>
-              <span style={{ fontSize:'0.72rem', color:'var(--text-muted)' }}>{c.label}</span>
-              <span style={{ fontFamily:'Cinzel,serif', fontSize:'0.7rem', color:c.color, flexShrink:0, marginLeft:'8px' }}>{c.pts}</span>
-            </div>
-          ))}
-          <div style={{ borderTop:'1px solid rgba(var(--fg-rgb),0.06)', marginTop:'8px', paddingTop:'8px', display:'flex', justifyContent:'space-between' }}>
-            <span style={{ fontSize:'0.7rem', color:'var(--text-muted)' }}>Mind. 2 Sessions für Wertung</span>
-            <span style={{ fontFamily:'Cinzel,serif', fontSize:'0.72rem', color:'var(--gold)' }}>= 100 Pkt</span>
-          </div>
-        </div>
-        <div style={{ display:'flex', flexDirection:'column', gap:'8px' }}>
+
+        <div className="list-card" style={{ marginBottom:16 }}>
           {qualified.map((p, i) => (
-            <div key={p.name} style={{ padding:'12px 14px', borderRadius:'12px', background:RANK_BG[i]||'rgba(var(--fg-rgb),0.02)', border:`1px solid ${RANK_BORDER[i]||'rgba(var(--fg-rgb),0.06)'}` }}>
-              <div style={{ display:'flex', alignItems:'center', gap:'10px', marginBottom:'8px' }}>
-                <span style={{ fontSize:'1.1rem', flexShrink:0 }}>{RANK_MEDAL[i]||`${i+1}.`}</span>
-                <Avatar name={p.name} avatars={avatars} size={32} />
+            <div key={p.name} style={{ padding:'12px 14px', borderTop: i ? '1px solid var(--border)' : 'none', background: i === 0 ? 'rgba(var(--gold-rgb),0.08)' : 'transparent' }}>
+              <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+                {i < 3 ? <span className={'rank-dot r' + (i + 1)}>{i + 1}</span>
+                  : <span style={{ width:22, textAlign:'center', fontSize:'0.8rem', fontWeight:600, color:'var(--text-muted)' }}>{i + 1}</span>}
+                <Avatar name={p.name} avatars={avatars} size={34} />
                 <div style={{ flex:1, minWidth:0 }}>
-                  <div style={{ fontSize:'0.9rem', color:RANK_COLORS[i]||'var(--text-primary)', fontWeight:600, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{p.name}</div>
-                  <div style={{ fontSize:'0.6rem', color:'var(--text-muted)' }}>{p.sessions} Sessions · {Math.round(p.wins/p.sessions*100)}% Winrate</div>
-                </div>
-                <div style={{ fontFamily:'Cinzel,serif', fontSize:'1rem', color:RANK_COLORS[i]||'var(--text-primary)', fontWeight:700, flexShrink:0 }}>{p.score.toFixed(1)}</div>
-              </div>
-              <div style={{ display:'grid', gridTemplateColumns:'repeat(5,1fr)', gap:'4px' }}>
-                {[
-                  { label:'Profit', val:(p.profit>=0?'+':'')+p.profit.toFixed(0)+'€', color:'var(--pos)' },
-                  { label:'Win%', val:Math.round(p.wins/p.sessions*100)+'%', color:'#a78bfa' },
-                  { label:'Sessions', val:p.sessions+'×', color:'#60a5fa' },
-                  { label:'Best', val:(p.bestSession>=0?'+':'')+p.bestSession.toFixed(0)+'€', color:'#fbbf24' },
-                  { label:'Rebuys', val:p.totalRebuys+'×', color:'#f472b6' },
-                ].map(s => (
-                  <div key={s.label} style={{ textAlign:'center', padding:'4px 2px', borderRadius:'6px', background:'rgba(var(--fg-rgb),0.05)' }}>
-                    <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.65rem', color:s.color }}>{s.val}</div>
-                    <div style={{ fontSize:'0.45rem', color:'rgba(var(--fg-rgb),0.3)', marginTop:'1px' }}>{s.label}</div>
+                  <div style={{ fontWeight:600, color:'var(--text-primary)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{p.name}</div>
+                  <div style={{ fontSize:'0.75rem', color:'var(--text-muted)', marginTop:1 }}>
+                    <span style={{ color: p.profit >= 0 ? 'var(--pos)' : 'var(--neg)' }}>{eur(p.profit)}</span> · {p.sessions} Abende · {pct(p)} % im Plus
                   </div>
-                ))}
+                </div>
+                <div className="num" style={{ fontSize:'1.25rem', color: i === 0 ? 'var(--gold)' : 'var(--text-primary)' }}>{p.score.toFixed(1)}</div>
+              </div>
+              <div style={{ display:'flex', gap:6, flexWrap:'wrap', marginTop:8, paddingLeft:32 }}>
+                <span className="chip">Bester Abend {eur(p.bestSession)}</span>
+                <span className="chip">{p.totalRebuys} Rebuys</span>
               </div>
             </div>
           ))}
-          {unqualified.length > 0 && (
-            <>
-              <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.5rem', color:'rgba(var(--fg-rgb),0.15)', letterSpacing:'0.15em', margin:'4px 0 2px 2px' }}>NICHT QUALIFIZIERT (&lt;2 Sessions)</div>
-              {unqualified.map(p => (
-                <div key={p.name} style={{ display:'flex', alignItems:'center', gap:'10px', padding:'9px 12px', borderRadius:'10px', background:'rgba(var(--fg-rgb),0.02)', border:'1px solid rgba(var(--fg-rgb),0.05)', opacity:0.5 }}>
-                  <Avatar name={p.name} avatars={avatars} size={26} />
-                  <div style={{ flex:1, fontSize:'0.8rem', color:'var(--text-muted)' }}>{p.name}</div>
-                  <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.75rem', color:'var(--text-muted)' }}>{p.score.toFixed(1)} Pkt</div>
+          {qualified.length === 0 && <div style={{ padding:14, fontSize:'0.85rem', color:'var(--text-muted)' }}>Noch niemand mit 2 Abenden in diesem Monat.</div>}
+        </div>
+
+        {unqualified.length > 0 && (
+          <>
+            <div className="section-label" style={{ paddingLeft:4 }}>Noch nicht in der Wertung (unter 2 Abenden)</div>
+            <div className="list-card" style={{ marginBottom:16 }}>
+              {unqualified.map((p, i) => (
+                <div key={p.name} style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 14px', borderTop: i ? '1px solid var(--border)' : 'none' }}>
+                  <Avatar name={p.name} avatars={avatars} size={28} />
+                  <div style={{ flex:1, fontSize:'0.88rem', color:'var(--text-muted)' }}>{p.name}</div>
+                  <div className="num" style={{ fontSize:'0.95rem', color:'var(--text-muted)' }}>{p.score.toFixed(1)}</div>
                 </div>
               ))}
-            </>
-          )}
+            </div>
+          </>
+        )}
+
+        <div className="section-label" style={{ paddingLeft:4 }}>So wird gewertet</div>
+        <div className="list-card">
+          {[
+            ['Gewinn im Monat', 40], ['Abende im Plus', 30], ['Anzahl Abende', 20], ['Bester Abend', 5], ['Wenig Rebuys', 5],
+          ].map(([label, pts], i) => (
+            <div key={label} style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 14px', borderTop: i ? '1px solid var(--border)' : 'none' }}>
+              <span style={{ flex:1, fontSize:'0.85rem', color:'var(--text-primary)' }}>{label}</span>
+              <span style={{ width:70, height:6, borderRadius:3, background:'rgba(var(--fg-rgb),0.08)', overflow:'hidden' }}><span style={{ display:'block', width: (pts / 40 * 100) + '%', height:'100%', background:'var(--gold)' }} /></span>
+              <span className="num" style={{ width:52, textAlign:'right', fontSize:'0.85rem', color:'var(--text-muted)' }}>{pts} Pkt</span>
+            </div>
+          ))}
+          <div style={{ padding:'10px 14px', borderTop:'1px solid var(--border)', fontSize:'0.78rem', color:'var(--text-muted)' }}>Wertung ab 2 Abenden im Monat, maximal 100 Punkte.</div>
         </div>
       </div>
     </div>
