@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { db } from './lib/supabase'
+import { db, fetchAll } from './lib/supabase'
 import { useAvatars } from './hooks/useAvatars'
 import { Toast, showToast } from './components/Toast'
 import TabBar from './components/TabBar'
@@ -107,7 +107,7 @@ function MainApp({ avatarApi }) {
   }
 
   async function loadSessions() {
-    const { data, error } = await db.from('poker_sessions').select('*').order('date', { ascending: false })
+    const { data, error } = await fetchAll('poker_sessions', '*', q => q.order('date', { ascending: false }))
     const { data: seatingData } = await db.from('seating_history').select('*').order('created_at', { ascending: false })
     if (seatingData) setSeatingHistory(seatingData)
     if (error) { setStatus('error'); return }

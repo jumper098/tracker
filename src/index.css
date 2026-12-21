@@ -313,3 +313,4 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .pp-area { animation: ppFade 1.2s .6s ease-out both; }
 .pp-dot { transform-box: fill-box; transform-origin: center; animation: ppPop .35s 1.7s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .pp-line, .pp-area, .pp-dot { animation: none; } }
+@keyframes skPulse { 0%,100% { opacity: 0.35 } 50% { opacity: 0.7 } }

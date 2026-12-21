@@ -2,15 +2,23 @@ import { useEffect, useMemo, useState } from 'react'
 import Avatar from './Avatar'
 import ThemeToggle from './ThemeToggle'
 import InstallHint from './InstallHint'
-import { db } from '../lib/supabase'
+import { fetchAll } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 
 // Profil-Login wie bei Netflix: Avatar antippen und drin sein.
 // Nur Profile mit eigener PIN (z.B. der Admin) fragen nach der PIN.
+const CACHE_KEY = 'poker_login_order'
+function readCache() {
+  try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null') } catch { return null }
+}
+
 export default function LoginScreen({ avatars }) {
   const { players, signIn, enterGuest } = useAuth()
-  const [counts, setCounts] = useState({})
-  const [recent, setRecent] = useState({})
+  // Letzte Zaehlung aus dem Speicher: Liste steht sofort in der richtigen Reihenfolge
+  const cached = readCache()
+  const [counts, setCounts] = useState(cached?.c || {})
+  const [recent, setRecent] = useState(cached?.r || {})
+  const [ready, setReady] = useState(!!cached)
   const [showAll, setShowAll] = useState(false)
   const [search, setSearch] = useState('')
   const [picked, setPicked] = useState(null)
@@ -26,7 +34,8 @@ export default function LoginScreen({ avatars }) {
 
   // Sortierung nach Aktivitaet: Abende der letzten 3 Monate, danach Abende insgesamt
   useEffect(() => {
-    db.from('poker_sessions').select('player_id, date').then(({ data }) => {
+    fetchAll('poker_sessions', 'id, player_id, date').then(({ data, error }) => {
+      if (error) { setReady(true); return }
       const since = new Date(); since.setMonth(since.getMonth() - 3)
       const sinceStr = since.getFullYear() + '-' + String(since.getMonth() + 1).padStart(2, '0') + '-' + String(since.getDate()).padStart(2, '0')
       const c = {}, r = {}
@@ -34,7 +43,8 @@ export default function LoginScreen({ avatars }) {
         c[row.player_id] = (c[row.player_id] || 0) + 1
         if (row.date >= sinceStr) r[row.player_id] = (r[row.player_id] || 0) + 1
       })
-      setCounts(c); setRecent(r)
+      setCounts(c); setRecent(r); setReady(true)
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ c, r })) } catch {}
     })
   }, [])
 
@@ -67,7 +77,13 @@ export default function LoginScreen({ avatars }) {
       )}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(98px, 1fr))', gap: 10 }}>
-        {list.map(p => (
+        {(!ready || !players.length) && Array.from({ length: 9 }, (_, i) => (
+          <div key={'sk' + i} aria-hidden="true" style={{
+            height: 112, borderRadius: 20, background: 'var(--surface)', border: '1px solid var(--border)',
+            animation: 'skPulse 1.4s ease-in-out infinite',
+          }} />
+        ))}
+        {ready && players.length > 0 && list.map(p => (
           <button key={p.id} onClick={() => pick(p)} disabled={!!busyId} style={{
             opacity: busyId && busyId !== p.id ? 0.4 : 1,
             background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 20, boxShadow: 'var(--shadow)',
