@@ -16,7 +16,7 @@
         var t = localStorage.getItem('test__poker_theme') || localStorage.getItem('poker_theme')
         if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
         document.documentElement.dataset.theme = t
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'light' ? '#E6EEE4' : '#10291C')
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#10291C')
       } catch (e) { document.documentElement.dataset.theme = 'dark' }
     </script>
     <title>♠ All In Poker Tracker</title>

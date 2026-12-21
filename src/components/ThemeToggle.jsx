@@ -11,7 +11,7 @@ export function setTheme(t) {
   document.documentElement.dataset.theme = t
   localStorage.setItem('poker_theme', t)
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', t === 'light' ? '#E6EEE4' : '#10291C')
+  if (meta) meta.setAttribute('content', '#10291C')
 }
 
 // Sonne / Mond: wechselt sofort zwischen Elfenbein (hell) und Filz & Gold (dunkel)

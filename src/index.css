@@ -317,5 +317,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 @media (prefers-reduced-motion: reduce) { .pp-line, .pp-area, .pp-dot { animation: none; } }
 @keyframes skPulse { 0%,100% { opacity: 0.35 } 50% { opacity: 0.7 } }
 
-/* Statusleiste (Home-Bildschirm-App): feste, ruhige Flaeche statt durchscheinendem Inhalt */
-body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--top); z-index: 650; pointer-events: none; }
+/* Statusleiste (Home-Bildschirm-App): feste, ruhige Flaeche statt durchscheinendem Inhalt.
+   Immer Filzgruen, weil iOS Uhrzeit/Akku dort immer weiss zeichnet (auch im hellen Design). */
+body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: #10291C; z-index: 650; pointer-events: none; }
