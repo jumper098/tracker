@@ -348,3 +348,7 @@ body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 
 .live-ping { width: 10px; height: 10px; border-radius: 50%; background: var(--pos); animation: livePulse 1.6s ease-out infinite; flex-shrink: 0; }
 .podium-step { width: 100%; border-radius: 14px 14px 4px 4px; display: flex; align-items: flex-start; justify-content: center; padding-top: 10px;
   font-family: 'Cinzel', serif; font-weight: 700; }
+
+.icon-btn { width: 42px; height: 42px; border-radius: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border); color: var(--gold); box-shadow: var(--shadow); }
+.icon-btn:active { transform: scale(.95); }

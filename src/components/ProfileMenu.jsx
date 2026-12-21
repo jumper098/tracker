@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import ThemeToggle from './ThemeToggle'
 import Avatar, { safeName } from './Avatar'
 import { showToast } from './Toast'
@@ -13,6 +13,7 @@ export default function ProfileMenu({ sessions, avatars, onUploadAvatar, onDelet
   const open = openProp ?? openState
   const setOpen = onOpenChange ?? setOpenState
   const [view, setView] = useState('me') // 'me' | 'players'
+  useEffect(() => { if (open) setView('me') }, [open])
 
   if (guest && !me) {
     return (
@@ -40,7 +41,7 @@ export default function ProfileMenu({ sessions, avatars, onUploadAvatar, onDelet
 
             {view === 'me' ? (
               <MyProfile me={me} isAdmin={isAdmin} sessions={sessions} avatars={avatars}
-                onUploadAvatar={onUploadAvatar} setPin={setPin} removePin={removePin}
+                onUploadAvatar={onUploadAvatar} onRename={onRename} setPin={setPin} removePin={removePin}
                 onSignOut={async () => { setOpen(false); await signOut() }} />
             ) : (
               <PlayerAdmin players={players} me={me} isAdmin={isAdmin} sessions={sessions} avatars={avatars}
@@ -56,8 +57,9 @@ export default function ProfileMenu({ sessions, avatars, onUploadAvatar, onDelet
   )
 }
 
-function MyProfile({ me, isAdmin, sessions, avatars, onUploadAvatar, setPin, removePin, onSignOut }) {
+function MyProfile({ me, isAdmin, sessions, avatars, onUploadAvatar, onRename, setPin, removePin, onSignOut }) {
   const [pinOpen, setPinOpen] = useState(false)
+  const [nameEdit, setNameEdit] = useState(null)
   const [pin, setPinValue] = useState('')
   const mine = sessions.filter(s => s.player_id === me.id || s.player_name === me.name)
   const profit = mine.reduce((sum, s) => sum + (s.cash_out - s.buy_in), 0)
@@ -81,7 +83,19 @@ function MyProfile({ me, isAdmin, sessions, avatars, onUploadAvatar, setPin, rem
           onChange={e => { if (e.target.files[0]) { onUploadAvatar(me.name, e.target.files[0]); e.target.value = '' } }} />
         <span style={{ position: 'absolute', bottom: 0, right: 0, background: 'var(--gold)', borderRadius: '50%', width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem' }}>📷</span>
       </label>
-      <div style={{ fontSize: '1.4rem', marginTop: 8 }}>{me.name}</div>
+      {nameEdit === null ? (
+        <button onClick={() => setNameEdit(me.name)} aria-label="Namen ändern" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '8px auto 0', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-primary)', fontSize: '1.4rem', fontFamily: 'Inter, sans-serif' }}>
+          {me.name}
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+        </button>
+      ) : (
+        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+          <input className="input-field" value={nameEdit} onChange={e => setNameEdit(e.target.value)} autoFocus maxLength={30} aria-label="Neuer Name" />
+          <button className="btn-gold" style={{ padding: '10px 16px' }} onClick={async () => { if (await onRename(me, nameEdit.trim())) setNameEdit(null) }}>✓</button>
+          <button className="btn-ghost" style={{ padding: '10px 14px' }} onClick={() => setNameEdit(null)}>✕</button>
+        </div>
+      )}
+      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>Tippe aufs Bild oder den Namen zum Ändern</div>
       {isAdmin && <div className="font-display" style={{ fontSize: '0.65rem', color: 'var(--gold)', letterSpacing: '0.15em', marginTop: 2 }}>ADMIN</div>}
       <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: 6 }}>
         {mine.length} Abende · <span style={{ color: profit >= 0 ? 'var(--pos)' : 'var(--neg)' }}>{profit >= 0 ? '+' : ''}{profit.toFixed(2)} €</span>

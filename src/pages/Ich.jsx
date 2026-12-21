@@ -195,10 +195,6 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: 10 }}>
-        <button className="btn-ghost" style={{ flex: 1, minHeight: 46 }} onClick={onOpenSettings}>Profil & Spieler</button>
-        <button className="btn-ghost" style={{ flex: 1, minHeight: 46 }} onClick={signOut}>Profil wechseln</button>
-      </div>
     </div>
   )
 }
