@@ -62,7 +62,7 @@ function MyProfile({ me, isAdmin, sessions, avatars, onUploadAvatar, setPin, rem
   const profit = mine.reduce((sum, s) => sum + (s.cash_out - s.buy_in), 0)
 
   async function savePin() {
-    if (!/^\d{6}$/.test(pin)) { showToast('⚠ Die PIN hat 6 Ziffern'); return }
+    if (!/^\d{4,6}$/.test(pin)) { showToast('⚠ Die PIN hat 4 bis 6 Ziffern'); return }
     try { await setPin(pin); showToast('✓ PIN gespeichert'); setPinOpen(false); setPinValue('') }
     catch (e) { showToast('⚠ ' + e.message) }
   }
@@ -89,7 +89,7 @@ function MyProfile({ me, isAdmin, sessions, avatars, onUploadAvatar, setPin, rem
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 20 }}>
         {pinOpen ? (
           <div style={{ display: 'flex', gap: 8 }}>
-            <input className="input-field" type="password" inputMode="numeric" maxLength={6} placeholder="Neue PIN"
+            <input className="input-field" type="password" inputMode="numeric" maxLength={6} placeholder="Neue PIN (4–6 Ziffern)"
               value={pin} onChange={e => setPinValue(e.target.value.replace(/\D/g, '').slice(0, 6))} autoFocus
               style={{ textAlign: 'center', letterSpacing: '0.4em' }} />
             <button className="btn-gold" style={{ padding: '10px 16px' }} onClick={savePin}>✓</button>

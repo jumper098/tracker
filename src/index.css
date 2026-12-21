@@ -7,6 +7,7 @@
   --green: #1F5A3C;
   --green-felt: #0D2B1A;
   --bg: #0B0F0C;
+  --top: #10291C;
   --bg-glow: radial-gradient(circle at 0% 0%, #123524 0, rgba(18,53,36,0) 55%), radial-gradient(circle at 100% 45%, #2A2211 0, rgba(42,34,17,0) 42%), radial-gradient(circle at 15% 100%, #0D2B1A 0, rgba(13,43,26,0) 45%);
   --anthracite: #141416;
   --anthracite-light: #1E1E22;
@@ -31,6 +32,7 @@
   --gold-dark: #6E5420;
   --gold-rgb: 138,107,40;
   --bg: #F6F1E6;
+  --top: #E6EEE4;
   --bg-glow: radial-gradient(circle at 0% 0%, #E4EEE5 0, rgba(228,238,229,0) 50%), radial-gradient(circle at 100% 55%, #F5E6C4 0, rgba(245,230,196,0) 42%), radial-gradient(circle at 10% 100%, #E9F0E6 0, rgba(233,240,230,0) 40%);
   --anthracite: #EFE9DC;
   --anthracite-light: #F7F2E8;
@@ -51,7 +53,7 @@
 
 body {
   background-color: var(--bg);
-  background-image: var(--bg-glow);
+  background-image: linear-gradient(180deg, var(--top) 0, var(--top) env(safe-area-inset-top), transparent 220px), var(--bg-glow);
   background-attachment: fixed;
   color: var(--text-primary);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -314,3 +316,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .pp-dot { transform-box: fill-box; transform-origin: center; animation: ppPop .35s 1.7s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .pp-line, .pp-area, .pp-dot { animation: none; } }
 @keyframes skPulse { 0%,100% { opacity: 0.35 } 50% { opacity: 0.7 } }
+
+/* Statusleiste (Home-Bildschirm-App): feste, ruhige Flaeche statt durchscheinendem Inhalt */
+body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--top); z-index: 650; pointer-events: none; }

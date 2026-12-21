@@ -3,7 +3,7 @@ import { db } from '../lib/supabase'
 
 // Login pro Spieler: jeder Spieler ist ein Supabase-Auth-User.
 // Die E-Mail ist intern und wird nie angezeigt. Standard: Profil antippen und drin sein
-// (internes Passwort). Wer will, legt eine 6-stellige PIN fest, die dann das Passwort ist.
+// (internes Passwort). Wer will, legt eine 4- bis 6-stellige PIN fest, die dann das Passwort ist.
 const AuthContext = createContext(null)
 const GUEST_KEY = 'poker_guest'
 
@@ -14,6 +14,11 @@ export function playerEmail(playerId) {
 // Passwort für Profile ohne PIN. Bewusst kein Geheimnis: ohne PIN darf jeder das Profil wählen.
 function openPassword(playerId) {
   return `nopin-${playerId}-allin`
+}
+
+// PIN (4-6 Ziffern) als Passwort. Supabase verlangt mind. 6 Zeichen, daher mit Profil-ID verlaengert.
+function pinPassword(playerId, pin) {
+  return `pin-${pin}-${playerId}`
 }
 
 export function AuthProvider({ children }) {
@@ -51,7 +56,11 @@ export function AuthProvider({ children }) {
   async function signIn(player, pin) {
     const email = playerEmail(player.id)
     if (player.has_pin) {
-      const { error } = await db.auth.signInWithPassword({ email, password: pin })
+      let { error } = await db.auth.signInWithPassword({ email, password: pinPassword(player.id, pin) })
+      // Aeltere 6-stellige PINs waren direkt das Passwort
+      if (error && /invalid/i.test(error.message) && pin.length >= 6) {
+        ;({ error } = await db.auth.signInWithPassword({ email, password: pin }))
+      }
       if (error) throw new Error(/invalid/i.test(error.message) ? 'PIN falsch' : error.message)
     } else if (player.user_id) {
       const { error } = await db.auth.signInWithPassword({ email, password: openPassword(player.id) })
@@ -72,7 +81,7 @@ export function AuthProvider({ children }) {
 
   // Optionale PIN für das eigene Profil
   async function setPin(newPin) {
-    const { error } = await db.auth.updateUser({ password: newPin })
+    const { error } = await db.auth.updateUser({ password: pinPassword(me.id, newPin) })
     if (error) throw new Error(error.message)
     await db.rpc('set_has_pin', { p_has: true })
     await loadPlayers()

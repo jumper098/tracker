@@ -135,7 +135,7 @@ function PinPanel({ player, avatars, onBack, signIn }) {
 
   async function submit() {
     setError('')
-    if (!/^\d{6}$/.test(pin)) { setError('Die PIN hat 6 Ziffern'); return }
+    if (!/^\d{4,6}$/.test(pin)) { setError('Die PIN hat 4 bis 6 Ziffern'); return }
     setBusy(true)
     try { await signIn(player, pin) } catch (e) { setError(e.message); setBusy(false) }
   }
@@ -150,7 +150,7 @@ function PinPanel({ player, avatars, onBack, signIn }) {
         <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: 22 }}>🔒 PIN eingeben</div>
 
         <input className="input-field" type="password" inputMode="numeric" autoComplete="off" autoFocus
-          maxLength={6} placeholder="••••••" value={pin}
+          maxLength={6} placeholder="PIN" value={pin}
           onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
           onKeyDown={e => e.key === 'Enter' && submit()}
           style={{ textAlign: 'center', fontSize: '1.6rem', letterSpacing: '0.5em', marginBottom: 12 }} />
