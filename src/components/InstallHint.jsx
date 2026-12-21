@@ -35,7 +35,8 @@ export default function InstallHint() {
 
   useEffect(() => {
     if (standalone) return
-    if (!localStorage.getItem(SEEN_KEY)) setOpen(true)
+    // Im Browser bei jedem Oeffnen zeigen (pro Besuch einmal), in der Home-Bildschirm-App nie
+    if (!sessionStorage.getItem(SEEN_KEY)) setOpen(true)
     const onPrompt = e => { e.preventDefault(); setDeferred(e) }
     window.addEventListener('beforeinstallprompt', onPrompt)
     return () => window.removeEventListener('beforeinstallprompt', onPrompt)
@@ -43,7 +44,7 @@ export default function InstallHint() {
 
   if (standalone) return <span />
 
-  function close() { localStorage.setItem(SEEN_KEY, '1'); setOpen(false) }
+  function close() { sessionStorage.setItem(SEEN_KEY, '1'); setOpen(false) }
   async function install() {
     deferred.prompt()
     await deferred.userChoice.catch(() => null)
