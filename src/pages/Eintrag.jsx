@@ -3,6 +3,7 @@ import { db } from '../lib/supabase'
 import { formatEuroSign } from '../lib/helpers'
 import { showToast } from '../components/Toast'
 import Avatar from '../components/Avatar'
+import PlayerPicker from '../components/PlayerPicker'
 import { calcYearBadges } from '../lib/badges'
 
 // ─── Spieler des Monats ───────────────────────────────────────────────────────
@@ -73,7 +74,7 @@ function RankingModal({ sessions, yearMonth, avatars, onClose }) {
                 <div style={{ flex:1, minWidth:0 }}>
                   <div style={{ fontWeight:600, color:'var(--text-primary)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{p.name}</div>
                   <div style={{ fontSize:'0.75rem', color:'var(--text-muted)', marginTop:1 }}>
-                    <span style={{ color: p.profit >= 0 ? 'var(--pos)' : 'var(--neg)' }}>{eur(p.profit)}</span> · {p.sessions} Abende · {pct(p)} % im Plus
+                    <span style={{ color: p.profit >= 0 ? 'var(--pos)' : 'var(--neg)' }}>{eur(p.profit)}</span> · {p.sessions} Abende · {pct(p)} %
                   </div>
                 </div>
                 <div className="num" style={{ fontSize:'1.25rem', color: i === 0 ? 'var(--gold)' : 'var(--text-primary)' }}>{p.score.toFixed(1)}</div>
@@ -577,27 +578,8 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
         <div className="font-display" style={{ fontSize:'0.72rem', color:'var(--gold)', marginBottom:'12px' }}>
           SPIELER AUSWÄHLEN ({sPlayers.length})
         </div>
-        <div style={{ display:'flex', flexWrap:'wrap', gap:'8px' }}>
-          {[...players].sort((a, b) => {
-            const countA = sessions.filter(s => s.player_name === a).length
-            const countB = sessions.filter(s => s.player_name === b).length
-            return countB - countA
-          }).map(name => {
-            const sel = sPlayers.includes(name)
-            const count = sessions.filter(s => s.player_name === name).length
-            return (
-              <button key={name} onClick={() => setSPlayers(prev => sel ? prev.filter(p => p !== name) : [...prev, name])}
-                style={{ display:'flex', alignItems:'center', gap:'7px', padding:'7px 14px', borderRadius:'20px', cursor:'pointer', fontSize:'0.85rem',
-                  border:`1px solid ${sel ? 'rgba(var(--gold-rgb),0.6)' : 'rgba(var(--fg-rgb),0.1)'}`,
-                  background: sel ? 'rgba(var(--gold-rgb),0.15)' : 'transparent',
-                  color: sel ? 'var(--gold)' : 'var(--text-muted)' }}>
-                <Avatar name={name} avatars={avatars} size={22} />
-                {sel ? '✓ ' : ''}{name}
-                <span style={{ fontSize:'0.6rem', color: sel ? 'rgba(var(--gold-rgb),0.6)' : 'rgba(var(--fg-rgb),0.2)' }}>{count}×</span>
-              </button>
-            )
-          })}
-        </div>
+        <PlayerPicker players={players} sessions={sessions} avatars={avatars} selected={sPlayers}
+          onToggle={name => setSPlayers(prev => prev.includes(name) ? prev.filter(p => p !== name) : [...prev, name])} />
       </div>
 
       <button className="btn-gold" style={{ width:'100%', fontSize:'1rem', padding:'16px' }} onClick={startSession}>

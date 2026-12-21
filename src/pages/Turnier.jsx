@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import Avatar from '../components/Avatar'
+import PlayerPicker from '../components/PlayerPicker'
 import { db } from '../lib/supabase'
 import { formatDate, formatEuro } from '../lib/helpers'
 import { showToast } from '../components/Toast'
@@ -623,17 +624,8 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
           {/* Players */}
           <div className="card" style={{ marginBottom:'20px' }}>
             <div className="font-display" style={{ fontSize:'0.75rem', color:'var(--gold)', letterSpacing:'0.1em', marginBottom:'12px' }}>SPIELER ({tPlayers.length})</div>
-            <div style={{ display:'flex', flexWrap:'wrap', gap:'8px' }}>
-              {players.map(name => (
-                <button key={name} onClick={()=>setTPlayers(prev=>prev.includes(name)?prev.filter(p=>p!==name):[...prev,name])}
-                  style={{ padding:'6px 14px', borderRadius:'20px', cursor:'pointer', fontSize:'0.85rem',
-                    border:`1px solid ${tPlayers.includes(name)?'rgba(var(--gold-rgb),0.6)':'rgba(var(--fg-rgb),0.1)'}`,
-                    background:tPlayers.includes(name)?'rgba(var(--gold-rgb),0.15)':'transparent',
-                    color:tPlayers.includes(name)?'var(--gold)':'var(--text-muted)' }}>
-                  {tPlayers.includes(name)?'✓ ':''}{name}
-                </button>
-              ))}
-            </div>
+            <PlayerPicker players={players} sessions={sessions} tournaments={tournaments} avatars={avatars} selected={tPlayers}
+              onToggle={name => setTPlayers(prev => prev.includes(name) ? prev.filter(p => p !== name) : [...prev, name])} />
           </div>
 
           <button className="btn-gold" style={{ width:'100%' }} onClick={startTournament}>🎰 Turnier starten</button>
