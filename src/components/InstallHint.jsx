@@ -27,7 +27,8 @@ const Plus = () => (
 )
 const Dots = () => <b style={{ fontSize: 18, lineHeight: 1 }}>⋮</b>
 
-export default function InstallHint() {
+// button=false: nur das Popup (in der App), ohne den Knopf "Als App speichern"
+export default function InstallHint({ button = true }) {
   const [open, setOpen] = useState(false)
   const [deferred, setDeferred] = useState(null)
   const standalone = isStandalone()
@@ -42,7 +43,7 @@ export default function InstallHint() {
     return () => window.removeEventListener('beforeinstallprompt', onPrompt)
   }, [standalone])
 
-  if (standalone) return <span />
+  if (standalone) return button ? <span /> : null
 
   function close() { sessionStorage.setItem(SEEN_KEY, '1'); setOpen(false) }
   async function install() {
@@ -76,13 +77,13 @@ export default function InstallHint() {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} style={{
+      {button && <button onClick={() => setOpen(true)} style={{
         display: 'flex', alignItems: 'center', gap: 6, minHeight: 38, padding: '0 12px', borderRadius: 14,
         background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--gold)',
         font: "600 13px 'Inter', sans-serif", cursor: 'pointer',
       }}>
         <Plus /> Als App speichern
-      </button>
+      </button>}
 
       {open && (
         <div role="dialog" aria-modal="true" aria-labelledby="install-title" onClick={close} style={{

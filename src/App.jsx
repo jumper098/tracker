@@ -5,6 +5,7 @@ import { Toast, showToast } from './components/Toast'
 import TabBar from './components/TabBar'
 import ThemeToggle from './components/ThemeToggle'
 import LoginScreen from './components/LoginScreen'
+import InstallHint from './components/InstallHint'
 import ProfileMenu from './components/ProfileMenu'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import Eintrag from './pages/Eintrag'
@@ -172,6 +173,7 @@ function MainApp({ avatarApi }) {
         </div>
         <ThemeToggle />
       </header>
+      <InstallHint button={false} />
 
       {SUBS[tab] && (
         <div className="seg" role="tablist">
