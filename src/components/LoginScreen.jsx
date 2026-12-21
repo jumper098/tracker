@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Avatar from './Avatar'
 import ThemeToggle from './ThemeToggle'
+import InstallHint from './InstallHint'
 import { db } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 
@@ -9,6 +10,7 @@ import { useAuth } from '../context/AuthContext'
 export default function LoginScreen({ avatars }) {
   const { players, signIn, enterGuest } = useAuth()
   const [counts, setCounts] = useState({})
+  const [recent, setRecent] = useState({})
   const [showAll, setShowAll] = useState(false)
   const [search, setSearch] = useState('')
   const [picked, setPicked] = useState(null)
@@ -22,20 +24,26 @@ export default function LoginScreen({ avatars }) {
     try { await signIn(p) } catch (e) { setError(p.name + ': ' + e.message); setBusyId(null) }
   }
 
+  // Sortierung nach Aktivitaet: Abende der letzten 3 Monate, danach Abende insgesamt
   useEffect(() => {
-    db.from('poker_sessions').select('player_id').then(({ data }) => {
-      const c = {}
-      ;(data || []).forEach(r => { c[r.player_id] = (c[r.player_id] || 0) + 1 })
-      setCounts(c)
+    db.from('poker_sessions').select('player_id, date').then(({ data }) => {
+      const since = new Date(); since.setMonth(since.getMonth() - 3)
+      const sinceStr = since.getFullYear() + '-' + String(since.getMonth() + 1).padStart(2, '0') + '-' + String(since.getDate()).padStart(2, '0')
+      const c = {}, r = {}
+      ;(data || []).forEach(row => {
+        c[row.player_id] = (c[row.player_id] || 0) + 1
+        if (row.date >= sinceStr) r[row.player_id] = (r[row.player_id] || 0) + 1
+      })
+      setCounts(c); setRecent(r)
     })
   }, [])
 
   const sorted = useMemo(() => [...players].sort((a, b) =>
-    (!!b.user_id - !!a.user_id) || ((counts[b.id] || 0) - (counts[a.id] || 0)) || a.name.localeCompare(b.name)
-  ), [players, counts])
+    ((recent[b.id] || 0) - (recent[a.id] || 0)) || ((counts[b.id] || 0) - (counts[a.id] || 0)) || a.name.localeCompare(b.name)
+  ), [players, counts, recent])
 
   // Stammspieler zuerst, Einmal-Gäste erst nach "Alle Spieler"
-  const regulars = sorted.filter(p => p.user_id || (counts[p.id] || 0) >= 5)
+  const regulars = sorted.filter(p => p.user_id || (recent[p.id] || 0) > 0 || (counts[p.id] || 0) >= 5)
   const list = showAll
     ? sorted.filter(p => p.name.toLowerCase().includes(search.trim().toLowerCase()))
     : regulars
@@ -46,7 +54,7 @@ export default function LoginScreen({ avatars }) {
 
   return (
     <div style={{ minHeight: '100dvh', padding: 'calc(18px + env(safe-area-inset-top)) 18px 32px', maxWidth: 520, margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'flex-end' }}><ThemeToggle /></div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}><InstallHint /><ThemeToggle /></div>
       <div style={{ textAlign: 'center', marginBottom: 26 }}>
         <div aria-hidden="true" className="hero" style={{ width: 64, height: 64, borderRadius: 22, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30, color: '#E8C97A' }}>♠</div>
         <div className="section-label" style={{ marginTop: 16, marginBottom: 4 }}>All In · Poker Club</div>
