@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { db } from '../lib/supabase'
+import { setTheme } from '../components/ThemeToggle'
 
 // Login pro Spieler: jeder Spieler ist ein Supabase-Auth-User.
 // Die E-Mail ist intern und wird nie angezeigt. Standard: Profil antippen und drin sein
@@ -46,6 +47,12 @@ export function AuthProvider({ children }) {
       .subscribe()
     return () => { alive = false; sub.subscription.unsubscribe(); db.removeChannel(channel) }
   }, [loadPlayers])
+
+  // Hell/Dunkel aus dem Profil uebernehmen (gespeichert im Konto)
+  useEffect(() => {
+    const t = session?.user?.user_metadata?.theme
+    if ((t === 'light' || t === 'dark') && t !== document.documentElement.dataset.theme) setTheme(t, false)
+  }, [session])
 
   const me = session ? players.find(p => p.user_id === session.user.id) || null : null
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ThemeToggle from './ThemeToggle'
 import Avatar, { safeName } from './Avatar'
 import { showToast } from './Toast'
 import { db } from '../lib/supabase'
@@ -103,6 +104,13 @@ function MyProfile({ me, isAdmin, sessions, avatars, onUploadAvatar, setPin, rem
         <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
           {me.has_pin ? 'Dein Profil ist mit PIN geschützt.' : 'Ohne PIN kann jeder dein Profil auswählen.'}
           {isAdmin && ' Als Admin brauchst du immer eine PIN.'}
+        </div>
+        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', marginTop: 4 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>Design</div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>Hell oder Dunkel, gespeichert in deinem Profil</div>
+          </div>
+          <ThemeToggle />
         </div>
         <button className="btn-danger" style={{ padding: 10 }} onClick={onSignOut}>Abmelden</button>
       </div>

@@ -14,7 +14,7 @@
       // Hell/Dunkel vor dem ersten Zeichnen setzen (kein Aufblitzen)
       try {
         var t = localStorage.getItem('test__poker_theme') || localStorage.getItem('poker_theme')
-        if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        if (t !== 'light') t = 'dark' // Standard: Filz & Gold (dunkel)
         document.documentElement.dataset.theme = t
         document.querySelector('meta[name="theme-color"]').setAttribute('content', '#10291C')
       } catch (e) { document.documentElement.dataset.theme = 'dark' }

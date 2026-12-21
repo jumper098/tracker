@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react'
 import Avatar from './Avatar'
 
 // Spielerauswahl fuer Cash-Abend und Turnier: oben nur, wer im letzten halben Jahr
-// dabei war (sortiert nach Haeufigkeit), der Rest erst nach "Weitere Spieler".
-export default function PlayerPicker({ players, sessions = [], tournaments = [], selected, onToggle, avatars = {}, months = 6 }) {
+// mindestens 2-mal dabei war (sortiert nach Haeufigkeit), der Rest erst nach "Weitere Spieler".
+export default function PlayerPicker({ players, sessions = [], tournaments = [], selected, onToggle, avatars = {}, months = 6, minCount = 2 }) {
   const [showMore, setShowMore] = useState(false)
 
   const { active, others, recent } = useMemo(() => {
@@ -13,10 +13,10 @@ export default function PlayerPicker({ players, sessions = [], tournaments = [],
     const add = n => { if (n) recent[n] = (recent[n] || 0) + 1 }
     sessions.forEach(s => { if (s.date >= sinceStr) add(s.player_name) })
     tournaments.forEach(t => { if ((t.date || '') >= sinceStr) (t.players || []).forEach(p => add(typeof p === 'string' ? p : p?.name)) })
-    const active = players.filter(n => recent[n]).sort((a, b) => recent[b] - recent[a] || a.localeCompare(b))
-    const others = players.filter(n => !recent[n]).sort((a, b) => a.localeCompare(b))
+    const active = players.filter(n => (recent[n] || 0) >= minCount).sort((a, b) => recent[b] - recent[a] || a.localeCompare(b))
+    const others = players.filter(n => (recent[n] || 0) < minCount).sort((a, b) => a.localeCompare(b))
     return { active, others, recent }
-  }, [players, sessions, tournaments, months])
+  }, [players, sessions, tournaments, months, minCount])
 
   // Ausgewaehlte "weitere" Spieler bleiben sichtbar, auch wenn zugeklappt
   const extraSelected = others.filter(n => selected.includes(n))
