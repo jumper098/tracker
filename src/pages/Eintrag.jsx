@@ -130,6 +130,7 @@ function RankingModal({ sessions, yearMonth, avatars, onClose }) {
 
 function PlayerOfMonth({ sessions, avatars }) {
   const [modalYM, setModalYM] = useState(null)
+  const [showAllPast, setShowAllPast] = useState(false)
   const now = new Date()
   const currentYM = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`
   const ranking = calcMonthRanking(sessions, currentYM)
@@ -138,73 +139,86 @@ function PlayerOfMonth({ sessions, avatars }) {
 
   if (top3.length === 0 && pastMonths.length === 0) return null
 
+  const [winner, ...rest] = top3
+  const pastShown = showAllPast ? pastMonths : pastMonths.slice(0, 4)
+  const Crown = ({ size = 16 }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7.5l4.5 4 4.5-6.5 4.5 6.5 4.5-4-2 11H5l-2-11z"/></svg>
+  )
+
   return (
     <div style={{ marginBottom:'24px' }}>
-      <div style={{ borderRadius:'20px', background:'linear-gradient(135deg,rgba(var(--gold-rgb),0.1) 0%,var(--sheet) 60%)', border:'1px solid rgba(var(--gold-rgb),0.3)', padding:'18px', marginBottom:'12px' }}>
-        <div style={{ display:'flex', alignItems:'center', gap:'8px', marginBottom:'16px' }}>
-          <div style={{ fontSize:'1.1rem', filter:'drop-shadow(0 0 6px rgba(var(--gold-rgb),0.8))', animation:'crownFloat 3s ease-in-out infinite' }}>👑</div>
-          <div>
-            <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.8rem', fontWeight:700, color:'rgba(var(--gold-rgb),0.9)', letterSpacing:'0.15em' }}>SPIELER DES MONATS</div>
-            <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.7rem', fontWeight:600, color:'rgba(var(--gold-rgb),0.6)', letterSpacing:'0.12em' }}>{getMonthLabel(currentYM).toUpperCase()}</div>
+      <div className="card" style={{ padding:0, marginBottom:'20px' }}>
+        <div style={{ display:'flex', alignItems:'center', gap:12, padding:'18px 18px 0' }}>
+          <span style={{ width:36, height:36, borderRadius:12, display:'flex', alignItems:'center', justifyContent:'center', background:'rgba(var(--gold-rgb),0.14)', color:'var(--gold)' }}><Crown size={18} /></span>
+          <div style={{ flex:1 }}>
+            <div className="section-label" style={{ margin:0 }}>Spieler des Monats</div>
+            <div className="font-display" style={{ fontSize:'1.05rem', color:'var(--text-primary)', marginTop:2 }}>{getMonthLabel(currentYM)}</div>
           </div>
         </div>
         {top3.length === 0 ? (
-          <div style={{ textAlign:'center', padding:'12px 0', opacity:0.5 }}>
-            <div style={{ fontSize:'0.7rem', color:'var(--text-muted)' }}>Noch keine qualifizierten Spieler (mind. 2 Sessions)</div>
-          </div>
+          <div style={{ padding:'18px', fontSize:'0.85rem', color:'var(--text-muted)' }}>Noch niemand qualifiziert. Ab 2 Abenden im Monat geht's in die Wertung.</div>
         ) : (
           <>
-            <div style={{ display:'flex', flexDirection:'column', gap:'8px' }}>
-              {top3.map((p, i) => (
-                <div key={p.name} style={{ display:'flex', alignItems:'center', gap:'10px', padding:'10px 12px', borderRadius:'12px', background:RANK_BG[i], border:`1px solid ${RANK_BORDER[i]}`, cursor:'pointer' }}
-                  onClick={() => setModalYM(currentYM)}>
-                  <span style={{ fontSize:'1.1rem', flexShrink:0 }}>{RANK_MEDAL[i]}</span>
-                  {i === 0 ? (
-                    <div style={{ position:'relative', flexShrink:0 }}>
-                      <div style={{ position:'absolute', inset:'-3px', borderRadius:'50%', background:'conic-gradient(from 0deg,#C9A84C,#f5d885,#C9A84C,#8a6a1a,#C9A84C)', animation:'ringRotate 4s linear infinite' }} />
-                      <div style={{ position:'relative', zIndex:1, background:'var(--bg)', borderRadius:'50%', padding:'2px' }}>
-                        <Avatar name={p.name} avatars={avatars} size={38} />
-                      </div>
-                    </div>
-                  ) : (
-                    <Avatar name={p.name} avatars={avatars} size={38} />
-                  )}
-                  <div style={{ flex:1, minWidth:0 }}>
-                    <div style={{ fontSize:'0.9rem', color:RANK_COLORS[i], fontWeight:i===0?700:500, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{p.name}</div>
-                    <div style={{ fontSize:'0.6rem', color:'var(--text-muted)', marginTop:'1px' }}>{(p.profit>=0?'+':'')+p.profit.toFixed(0)}€ · {p.sessions}× · {Math.round(p.wins/p.sessions*100)}%</div>
-                  </div>
-                  <div style={{ textAlign:'right', flexShrink:0 }}>
-                    <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.95rem', color:RANK_COLORS[i], fontWeight:700 }}>{p.score.toFixed(1)}</div>
-                    <div style={{ fontSize:'0.5rem', color:'var(--text-muted)', letterSpacing:'0.1em' }}>PKT</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <button onClick={() => setModalYM(currentYM)} style={{ width:'100%', marginTop:'10px', padding:'8px', borderRadius:'10px', border:'1px solid rgba(var(--gold-rgb),0.2)', background:'rgba(var(--gold-rgb),0.05)', color:'rgba(var(--gold-rgb),0.5)', fontFamily:'Cinzel,serif', fontSize:'0.6rem', letterSpacing:'0.1em', cursor:'pointer' }}>
-              VOLLSTÄNDIGE RANGLISTE →
+            {/* Sieger im Rampenlicht */}
+            <button onClick={() => setModalYM(currentYM)} style={{ display:'flex', alignItems:'center', gap:14, width:'calc(100% - 24px)', margin:'14px 12px 6px', padding:'14px', borderRadius:18, cursor:'pointer', textAlign:'left', fontFamily:'Inter, sans-serif', color:'var(--text-primary)', background:'linear-gradient(135deg, rgba(var(--gold-rgb),0.16), rgba(var(--gold-rgb),0.04))', border:'1px solid rgba(var(--gold-rgb),0.32)' }}>
+              <span className="ring r1"><span><Avatar name={winner.name} avatars={avatars} size={56} /></span></span>
+              <span style={{ flex:1, minWidth:0 }}>
+                <span style={{ display:'flex', alignItems:'center', gap:6, color:'var(--gold)', fontSize:'0.72rem', fontWeight:600, letterSpacing:'.12em', textTransform:'uppercase' }}><Crown size={12} /> Führt</span>
+                <span style={{ display:'block', fontSize:'1.15rem', fontWeight:600, marginTop:2, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{winner.name}</span>
+                <span style={{ display:'flex', gap:6, flexWrap:'wrap', marginTop:8 }}>
+                  <span className="chip" style={{ color: winner.profit >= 0 ? 'var(--pos)' : 'var(--neg)' }}>{(winner.profit>=0?'+':'')+winner.profit.toFixed(0)} €</span>
+                  <span className="chip">{winner.sessions} Abende</span>
+                  <span className="chip">{Math.round(winner.wins/winner.sessions*100)} % im Plus</span>
+                </span>
+              </span>
+              <span style={{ textAlign:'right', flexShrink:0 }}>
+                <span className="num" style={{ display:'block', fontSize:'1.7rem', color:'var(--gold)', lineHeight:1 }}>{winner.score.toFixed(1)}</span>
+                <span style={{ display:'block', fontSize:'0.62rem', color:'var(--text-muted)', letterSpacing:'.14em', marginTop:4 }}>PUNKTE</span>
+              </span>
             </button>
+            {rest.map((p, i) => (
+              <button key={p.name} className="list-row" onClick={() => setModalYM(currentYM)} style={{ padding:'10px 18px' }}>
+                <span className={'rank-dot r' + (i + 2)}>{i + 2}</span>
+                <Avatar name={p.name} avatars={avatars} size={36} />
+                <span style={{ flex:1, minWidth:0 }}>
+                  <span style={{ display:'block', fontWeight:500, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{p.name}</span>
+                  <span style={{ display:'block', fontSize:'0.75rem', color:'var(--text-muted)', marginTop:1 }}>
+                    <span style={{ color: p.profit >= 0 ? 'var(--pos)' : 'var(--neg)' }}>{(p.profit>=0?'+':'')+p.profit.toFixed(0)} €</span> · {p.sessions} Abende · {Math.round(p.wins/p.sessions*100)} %
+                  </span>
+                </span>
+                <span className="num" style={{ fontSize:'1.15rem', color:'var(--text-primary)' }}>{p.score.toFixed(1)}</span>
+              </button>
+            ))}
+            <div style={{ borderTop:'1px solid var(--border)', marginTop:6 }}>
+              <button className="link-btn" onClick={() => setModalYM(currentYM)}>Ganze Monatswertung <span aria-hidden="true">›</span></button>
+            </div>
           </>
         )}
       </div>
       {pastMonths.length > 0 && (
         <div>
-          <div style={{ fontFamily:'Cinzel,serif', fontSize:'0.5rem', color:'rgba(var(--fg-rgb),0.2)', letterSpacing:'0.18em', marginBottom:'8px', paddingLeft:'2px' }}>VERGANGENE SIEGER</div>
-          <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
-            {pastMonths.map(ym => {
-              const winner = calcPlayerOfMonth(sessions, ym)
-              if (!winner) return null
+          <div className="section-label" style={{ paddingLeft:4 }}>Vergangene Sieger</div>
+          <div className="list-card">
+            {pastShown.map(ym => {
+              const w = calcPlayerOfMonth(sessions, ym)
+              if (!w) return null
               return (
-                <div key={ym} style={{ display:'flex', alignItems:'center', gap:'10px', padding:'9px 12px', borderRadius:'12px', background:'rgba(var(--fg-rgb),0.03)', border:'1px solid rgba(var(--fg-rgb),0.06)', cursor:'pointer' }}
-                  onClick={() => setModalYM(ym)}>
-                  <Avatar name={winner.name} avatars={avatars} size={28} />
-                  <div style={{ flex:1, minWidth:0 }}>
-                    <div style={{ fontSize:'0.82rem', color:'var(--text-primary)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{winner.name}</div>
-                    <div style={{ fontSize:'0.58rem', color:'var(--text-muted)', marginTop:'1px' }}>{getMonthLabel(ym)}</div>
-                  </div>
-                  <span style={{ fontSize:'0.7rem', color:'rgba(var(--gold-rgb),0.5)' }}>👑</span>
-                </div>
+                <button key={ym} className="list-row" onClick={() => setModalYM(ym)}>
+                  <Avatar name={w.name} avatars={avatars} size={34} />
+                  <span style={{ flex:1, minWidth:0 }}>
+                    <span style={{ display:'block', fontWeight:500, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{w.name}</span>
+                    <span style={{ display:'block', fontSize:'0.75rem', color:'var(--text-muted)', marginTop:1 }}>{getMonthLabel(ym)}</span>
+                  </span>
+                  <span style={{ color:'var(--gold)', opacity:0.8 }}><Crown size={15} /></span>
+                  <span aria-hidden="true" style={{ color:'var(--text-muted)', fontSize:'1.1rem' }}>›</span>
+                </button>
               )
             })}
+            {pastMonths.length > 4 && (
+              <div style={{ borderTop:'1px solid var(--border)' }}>
+                <button className="link-btn" onClick={() => setShowAllPast(!showAllPast)}>{showAllPast ? 'Weniger anzeigen' : `Alle ${pastMonths.length} Monate`}</button>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -1262,38 +1276,31 @@ export default function Eintrag({ players, avatars = {}, sessions = [], onSessio
   // Home
   return (
     <div style={{ padding: '8px 16px 20px', maxWidth: 600, margin: '0 auto' }}>
-      <div style={{ textAlign:'center', marginBottom:'32px', paddingTop:'12px' }}>
-        <div className="font-display" style={{ fontSize:'1.3rem', color:'var(--gold)', letterSpacing:'0.15em' }}>♠ EINTRAG</div>
-      </div>
-
-      {/* Live session banner if exists */}
+      {/* Laufender Abend */}
       {hasLive && (
-        <div style={{ marginBottom:'16px', padding:'14px 16px', borderRadius:'12px', background:'rgba(var(--pos-rgb),0.08)', border:'1px solid rgba(var(--pos-rgb),0.3)', display:'flex', alignItems:'center', gap:'12px' }}>
-          <div style={{ fontSize:'1.2rem' }}>🟢</div>
-          <div style={{ flex:1 }}>
-            <div className="font-display" style={{ fontSize:'0.75rem', color:'var(--pos)' }}>SESSION LÄUFT</div>
-            <div style={{ fontSize:'0.7rem', color:'var(--text-muted)', marginTop:'2px' }}>Tippe auf Fortsetzen um weiterzumachen</div>
-          </div>
-          <button onClick={() => setMode('live')} style={{ padding:'9px 16px', borderRadius:'8px', border:'1px solid rgba(var(--pos-rgb),0.5)', background:'rgba(var(--pos-rgb),0.15)', color:'var(--pos)', fontFamily:'Cinzel,serif', fontSize:'0.7rem', cursor:'pointer' }}>
-            ▶ FORTSETZEN
-          </button>
-        </div>
+        <button onClick={() => setMode('live')} className="card" style={{ width:'100%', display:'flex', alignItems:'center', gap:12, padding:'14px 16px', marginBottom:12, cursor:'pointer', textAlign:'left', border:'1px solid rgba(var(--pos-rgb),0.35)', fontFamily:'Inter, sans-serif', color:'var(--text-primary)' }}>
+          <span className="live-ping" />
+          <span style={{ flex:1, minWidth:0 }}>
+            <span style={{ display:'block', fontWeight:600, fontSize:'0.95rem' }}>Abend läuft</span>
+            <span style={{ display:'block', fontSize:'0.78rem', color:'var(--text-muted)', marginTop:2 }}>Tippe, um weiterzumachen</span>
+          </span>
+          <span style={{ padding:'8px 14px', borderRadius:12, background:'rgba(var(--pos-rgb),0.15)', color:'var(--pos)', fontWeight:600, fontSize:'0.8rem' }}>Fortsetzen</span>
+        </button>
       )}
 
-      {/* Main button */}
-      <button onClick={() => setMode('live')}
-        style={{ width:'100%', padding:'24px', borderRadius:'16px', border:'2px solid rgba(var(--gold-rgb),0.4)', background:'rgba(var(--gold-rgb),0.08)', color:'var(--gold)', fontFamily:'Cinzel,serif', fontSize:'1.1rem', letterSpacing:'0.12em', cursor:'pointer', marginBottom:'16px', display:'flex', alignItems:'center', justifyContent:'center', gap:'12px' }}>
-        ▶ LIVE SESSION STARTEN
+      {/* Hauptknopf: Live-Abend starten */}
+      <button onClick={() => setMode('live')} className="hero start-btn" style={{ marginBottom: 28 }}>
+        <span style={{ flex:1, minWidth:0 }}>
+          <span className="section-label" style={{ display:'block', margin:0 }}>Cash-Abend</span>
+          <span className="font-display" style={{ display:'block', fontSize:'1.45rem', fontWeight:500, color:'#F3EBD6', marginTop:6, lineHeight:1.15 }}>{hasLive ? 'Live-Abend öffnen' : 'Live-Abend starten'}</span>
+          <span style={{ display:'block', fontSize:'0.82rem', color:'rgba(243,235,214,.72)', marginTop:6 }}>Spieler wählen, Buy-ins und Rebuys live mitschreiben</span>
+        </span>
+        <span className="play-orb" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+        </span>
       </button>
 
-
-
-      <div style={{ display:'flex', alignItems:'center', gap:'10px', margin:'28px 0 20px' }}>
-        <div style={{ flex:1, height:'1px', background:'rgba(var(--gold-rgb),0.15)' }} />
-        <div style={{ fontSize:'0.5rem', color:'rgba(var(--gold-rgb),0.4)', fontFamily:'Cinzel,serif', letterSpacing:'0.2em' }}>HALL OF FAME</div>
-        <div style={{ flex:1, height:'1px', background:'rgba(var(--gold-rgb),0.15)' }} />
-      </div>
-
+      <div className="section-label" style={{ paddingLeft: 4 }}>Hall of Fame</div>
       <PlayerOfMonth sessions={sessions} avatars={avatars} />
     </div>
   )

@@ -365,74 +365,48 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
           .slice(0, 3)
 
         // Podium order: 2nd (left), 1st (center/tallest), 3rd (right)
-        const podiumOrder = [top3[1], top3[0], top3[2]].filter(Boolean)
-        const podiumHeights = [70, 90, 55] // px — 2nd, 1st, 3rd
-        const podiumColors = [
-          'rgba(160,160,180,0.12)', // silver - 2nd
-          'rgba(var(--gold-rgb),0.12)',  // gold - 1st
-          'rgba(180,120,60,0.08)',  // bronze - 3rd
+        const podiumOrder = [top3[1], top3[0], top3[2]]
+        const potNight = lastNight.reduce((t, x) => t + (Number(x.buy_in) || 0), 0)
+        const rankOf = [2, 1, 3]
+        const stepH = [62, 84, 46]
+        const stepBg = [
+          'linear-gradient(180deg, rgba(233,237,242,.22), rgba(233,237,242,.06))',
+          'linear-gradient(180deg, rgba(242,214,140,.34), rgba(242,214,140,.08))',
+          'linear-gradient(180deg, rgba(232,176,124,.24), rgba(232,176,124,.05))',
         ]
-        const podiumBorders = [
-          'rgba(160,160,180,0.25)',
-          'rgba(var(--gold-rgb),0.35)',
-          'rgba(180,120,60,0.2)',
-        ]
-        const medals = ['🥈', '🥇', '🥉']
-        const profitColors = [
-          top3[1] ? profitClass(top3[1].cash_out - top3[1].buy_in) : '',
-          top3[0] ? profitClass(top3[0].cash_out - top3[0].buy_in) : '',
-          top3[2] ? profitClass(top3[2].cash_out - top3[2].buy_in) : '',
-        ]
+        const stepColor = ['#E9EDF2', '#F2D68C', '#E8B07C']
 
         return (
-          <div className="card" style={{ marginBottom: '16px', padding: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <div className="font-display" style={{ fontSize: '0.72rem', color: 'var(--gold)', letterSpacing: '0.12em' }}>
-                🃏 LETZTER ABEND
+          <section className="hero" style={{ marginBottom: '16px', padding: '18px 16px 0', '--ring-gap': '#123524' }} aria-label="Letzter Abend">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18, padding: '0 2px' }}>
+              <div>
+                <div className="section-label" style={{ margin: 0 }}>Letzter Abend</div>
+                <div className="font-display" style={{ fontSize: '1.15rem', color: '#F3EBD6', marginTop: 4 }}>{formatDate(lastNightDate)}</div>
               </div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                {formatDate(lastNightDate)}
+              <div style={{ textAlign: 'right' }}>
+                <div className="num" style={{ fontSize: '1.15rem', color: 'var(--gold)' }}>{formatEuro(potNight)}</div>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: 2 }}>{lastNight.length} Spieler · Pot</div>
               </div>
             </div>
 
-            {/* Podium */}
-            <div style={{ display: 'flex', alignItems: 'flex-end', gap: '6px', height: '160px' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
               {podiumOrder.map((s, idx) => {
                 if (!s) return <div key={idx} style={{ flex: 1 }} />
                 const profit = s.cash_out - s.buy_in
+                const r = rankOf[idx]
                 return (
-                  <div key={s.id} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                    {/* Player info above podium */}
-                    <div style={{ textAlign: 'center', marginBottom: '6px' }}>
-                      <Avatar name={s.player_name} avatars={avatars} size={idx === 1 ? 44 : 36}
-                        style={{ margin: '0 auto 4px' }} />
-                      <div style={{ fontSize: '0.62rem', fontWeight: 600,
-                        overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                        color: idx === 1 ? 'var(--gold)' : 'var(--text-primary)',
-                        maxWidth: '70px',
-                      }}>{s.player_name}</div>
-                      <div className={`font-display ${profitColors[idx]}`} style={{ fontSize: '0.72rem' }}>
-                        {profit >= 0 ? '+' : ''}{profit.toFixed(0)}€
-                      </div>
+                  <div key={s.id} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <span className={'ring r' + r}><span><Avatar name={s.player_name} avatars={avatars} size={r === 1 ? 58 : 46} /></span></span>
+                    <div style={{ fontSize: '0.85rem', fontWeight: 600, marginTop: 8, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#F3EBD6' }}>{s.player_name}</div>
+                    <div className="num" style={{ fontSize: '0.95rem', marginTop: 2, marginBottom: 10, color: profit >= 0 ? 'var(--pos)' : 'var(--neg)' }}>
+                      {profit >= 0 ? '+' : ''}{profit.toFixed(0)} €
                     </div>
-                    {/* Podium block */}
-                    <div style={{
-                      width: '100%', height: podiumHeights[idx] + 'px',
-                      borderRadius: '8px 8px 0 0',
-                      background: podiumColors[idx],
-                      border: `1px solid ${podiumBorders[idx]}`,
-                      borderBottom: 'none',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    }}>
-                      <span style={{ fontSize: idx === 1 ? '1.6rem' : '1.2rem' }}>{medals[idx]}</span>
-                    </div>
+                    <div className="podium-step" style={{ height: stepH[idx], background: stepBg[idx], color: stepColor[idx], fontSize: r === 1 ? '1.5rem' : '1.15rem', borderTop: `1px solid ${stepColor[idx]}55` }}>{r}</div>
                   </div>
                 )
               })}
             </div>
-            {/* Podium base line */}
-            <div style={{ height: '3px', background: 'rgba(var(--gold-rgb),0.2)', borderRadius: '2px', marginTop: '-1px' }} />
-          </div>
+          </section>
         )
       })()}
 

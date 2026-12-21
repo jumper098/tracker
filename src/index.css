@@ -320,3 +320,31 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 /* Statusleiste (Home-Bildschirm-App): feste, ruhige Flaeche statt durchscheinendem Inhalt.
    Immer Filzgruen, weil iOS Uhrzeit/Akku dort immer weiss zeichnet (auch im hellen Design). */
 body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: #10291C; z-index: 650; pointer-events: none; }
+
+/* ── Tisch & Abende: moderne Karten ─────────────────────────────── */
+.ring { display: inline-block; padding: 2px; border-radius: 50%; flex-shrink: 0; }
+.ring > span { display: block; padding: 2px; border-radius: 50%; background: var(--ring-gap, var(--bg)); }
+.ring.r1 { background: linear-gradient(135deg, #F2D68C, #8A6B28); }
+.ring.r2 { background: linear-gradient(135deg, #E9EDF2, #7E8794); }
+.ring.r3 { background: linear-gradient(135deg, #E8B07C, #7E4A22); }
+.rank-dot { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  font: 700 11px 'Inter', sans-serif; color: #1A1400; }
+.rank-dot.r1 { background: linear-gradient(135deg, #F2D68C, #C9A84C); }
+.rank-dot.r2 { background: linear-gradient(135deg, #E9EDF2, #A4ACB8); }
+.rank-dot.r3 { background: linear-gradient(135deg, #E8B07C, #B07338); }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; font: 600 11.5px 'Inter', sans-serif;
+  background: rgba(var(--fg-rgb), .07); color: var(--text-muted); white-space: nowrap; }
+.list-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
+.list-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; width: 100%; background: none; border: none; color: var(--text-primary);
+  font-family: 'Inter', sans-serif; text-align: left; cursor: pointer; }
+.list-row + .list-row { border-top: 1px solid var(--border); }
+.link-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 12px; border: none; background: none;
+  color: var(--gold); font: 600 13px 'Inter', sans-serif; letter-spacing: .02em; cursor: pointer; }
+.start-btn { width: 100%; text-align: left; cursor: pointer; padding: 22px 20px; display: flex; align-items: center; gap: 16px; font-family: 'Inter', sans-serif; }
+.start-btn:active { transform: scale(.985); }
+.play-orb { width: 58px; height: 58px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #F2D68C, #C9A84C); color: #1A1400; box-shadow: 0 8px 22px -6px rgba(232,201,122,.65), inset 0 1px 0 rgba(255,255,255,.5); }
+@keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(123,216,160,.55) } 100% { box-shadow: 0 0 0 10px rgba(123,216,160,0) } }
+.live-ping { width: 10px; height: 10px; border-radius: 50%; background: var(--pos); animation: livePulse 1.6s ease-out infinite; flex-shrink: 0; }
+.podium-step { width: 100%; border-radius: 14px 14px 4px 4px; display: flex; align-items: flex-start; justify-content: center; padding-top: 10px;
+  font-family: 'Cinzel', serif; font-weight: 700; }
