@@ -3,7 +3,7 @@ import PlayerAvatar from './PlayerAvatar'
 import { useAuth } from '../context/AuthContext'
 import { db } from '../lib/supabase'
 import { showToast } from './Toast'
-import { FRAMES, BACKS, backCss, badgesFor, badgeName, plusNights, isUnlocked, lockHint } from '../lib/looks'
+import { FRAMES, BACKS, backCss, badgesFor, badgeName, plusNights, isUnlocked, lockHint, unlockReason } from '../lib/looks'
 import { ACHIEVEMENTS } from '../lib/achievements'
 
 const LOCK = <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -33,13 +33,14 @@ export default function LookEditor({ sessions = [], tournaments = [], avatars, o
     onClose()
   }
 
-  const Tile = ({ open, active, onClick, children, label, hint }) => (
+  const Tile = ({ open, active, onClick, children, label, hint, why }) => (
     <button onClick={open ? onClick : () => showToast('🔒 ' + hint)} aria-pressed={active}
       style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '12px 6px 10px', borderRadius: 16, cursor: 'pointer',
         background: active ? 'rgba(var(--gold-rgb),0.14)' : 'rgba(var(--fg-rgb),0.03)', border: `1px solid ${active ? 'rgba(var(--gold-rgb),0.6)' : 'var(--border)'}`,
         color: 'var(--text-primary)', fontFamily: 'Inter, sans-serif', opacity: open ? 1 : 0.5 }}>
       {children}
       <span style={{ fontSize: '0.78rem', fontWeight: 600 }}>{label}</span>
+      {open && why && <span style={{ fontSize: '0.64rem', color: 'rgba(var(--gold-rgb),0.85)', textAlign: 'center', lineHeight: 1.2 }}>{why}</span>}
       {!open && <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.64rem', color: 'var(--text-muted)', textAlign: 'center', lineHeight: 1.2 }}>{LOCK} {hint}</span>}
     </button>
   )
@@ -75,12 +76,12 @@ export default function LookEditor({ sessions = [], tournaments = [], avatars, o
 
         <div style={{ display: 'grid', gridTemplateColumns: tab === 'title' ? '1fr 1fr' : 'repeat(3, 1fr)', gap: 10 }}>
           {tab === 'frame' && FRAMES.map(f => (
-            <Tile key={f.id} open={isOpen(f)} active={look.frame === f.id} onClick={() => setLook({ ...look, frame: f.id })} label={f.name} hint={lockHint(f, ctx)}>
+            <Tile key={f.id} open={isOpen(f)} active={look.frame === f.id} onClick={() => setLook({ ...look, frame: f.id })} label={f.name} hint={lockHint(f, ctx)} why={unlockReason(f)}>
               <PlayerAvatar name={me.name} avatars={avatars} size={44} frame={f.id} gap="var(--sheet)" />
             </Tile>
           ))}
           {tab === 'back' && BACKS.map(b => (
-            <Tile key={b.id} open={isOpen(b)} active={look.back === b.id} onClick={() => setLook({ ...look, back: b.id })} label={b.name} hint={lockHint(b, ctx)}>
+            <Tile key={b.id} open={isOpen(b)} active={look.back === b.id} onClick={() => setLook({ ...look, back: b.id })} label={b.name} hint={lockHint(b, ctx)} why={unlockReason(b)}>
               <span style={{ width: '100%', height: 50, borderRadius: 10, background: b.css, border: '1px solid rgba(232,201,122,.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(232,201,122,.5)', fontSize: 20 }}>♠</span>
             </Tile>
           ))}
@@ -88,7 +89,7 @@ export default function LookEditor({ sessions = [], tournaments = [], avatars, o
             <>
               <Tile open active={!look.title} onClick={() => setLook({ ...look, title: '' })} label="Kein Titel"><span style={{ fontSize: 18 }}>—</span></Tile>
               {titles.map(a => (
-                <Tile key={a.id} open={owned.has(a.id)} active={look.title === a.id} onClick={() => setLook({ ...look, title: a.id })} label={badgeName(a.id)} hint={badgeName(a.id)}>
+                <Tile key={a.id} open={owned.has(a.id)} active={look.title === a.id} onClick={() => setLook({ ...look, title: a.id })} label={badgeName(a.id)} hint={a.desc} why={a.desc}>
                   <span style={{ fontSize: 20 }}>{a.icon}</span>
                 </Tile>
               ))}

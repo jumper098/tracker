@@ -49,6 +49,16 @@ export function lockHint(item, ctx) {
   return ''
 }
 
+// Wodurch ein Look frei wurde (fuer freigeschaltete Kacheln)
+export function unlockReason(item) {
+  const u = item.unlock
+  if (!u) return 'Startlook'
+  if (typeof u === 'string') { const a = ACHIEVEMENTS.find(x => x.id === u); return a ? `${a.icon} ${badgeName(u)}` : '' }
+  if (u.wins) return `${u.wins} Abende im Plus`
+  if (u.crown) return '👑 Spieler des Monats'
+  return ''
+}
+
 export const BACKS = [
   { id: 'filz', name: 'Filz', unlock: null, css: 'linear-gradient(145deg, #1F5A3C 0%, #123524 50%, #0D2B1A 100%)' },
   { id: 'bordeaux', name: 'Bordeaux', unlock: 'first_win', css: 'linear-gradient(145deg, #6B1E2C 0%, #3E1019 55%, #240810 100%)' },
