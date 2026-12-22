@@ -567,8 +567,9 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                   return (
                     <div key={s.id} style={{
                       display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px',
-                      padding: back ? '10px 10px' : '10px 0', borderBottom: '1px solid rgba(var(--fg-rgb),0.04)',
-                      ...(back ? { ...back, borderRadius: 12, margin: '6px 0', borderBottom: 'none', border: '1px solid rgba(var(--gold-rgb),0.2)' } : {}),
+                      padding: '10px 12px', borderRadius: 12, margin: '6px 0',
+                      background: 'rgba(var(--fg-rgb),0.025)', border: '1px solid rgba(var(--fg-rgb),0.06)',
+                      ...(back ? { ...back, border: '1px solid rgba(var(--gold-rgb),0.2)' } : {}),
                     }}>
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>

@@ -1,5 +1,5 @@
 import Avatar from '../components/Avatar'
-import PlayerAvatar, { PlayerTitle } from '../components/PlayerAvatar'
+import PlayerAvatar, { PlayerTitle, useLookOf, backStyle } from '../components/PlayerAvatar'
 import { calcYearBadges } from '../lib/badges'
 import { safeName } from '../lib/safeName'
 import { useState } from 'react'
@@ -70,6 +70,7 @@ function NeighborCard({ playerName, seatingHistory, sessions, avatars }) {
 }
 
 export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] }) {
+  const lookOf = useLookOf()
   const years = [...new Set(sessions.map(s => s.date.slice(0, 4)))].sort((a, b) => b - a)
   const [yearFilter, setYearFilter] = useState(() => years.length > 0 ? years[0] : years[0])
   const [expanded, setExpanded] = useState({})
@@ -326,8 +327,9 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
 
       {sorted.map((p, i) => {
         const isOpen = expanded[p.name]
+        const back = backStyle(lookOf(p.name))
         return (
-          <div key={p.name} className="card" style={{ marginBottom: '10px', padding: '0', cursor: 'pointer' }}
+          <div key={p.name} className="card" style={{ marginBottom: '10px', padding: '0', cursor: 'pointer', ...(back ? { ...back, borderColor: 'rgba(var(--gold-rgb),0.25)' } : {}) }}
             onClick={() => toggleExpand(p.name)}>
 
             {/* Always visible */}
@@ -343,7 +345,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
               </div>
 
               {/* Avatar — larger */}
-              <PlayerAvatar name={p.name} avatars={avatars} size={48} />
+              <PlayerAvatar name={p.name} avatars={avatars} size={48} gap={back ? 'rgba(0,0,0,.35)' : 'var(--surface)'} />
 
               {/* Name + badges */}
               <div style={{ flex: 1, minWidth: 0 }}>
