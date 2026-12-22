@@ -485,7 +485,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
             {id:'history',label:'🎰 Turniere'},
             {id:'rankings',label:'🏆 Rangliste'},
           ].map(v => (
-            <button key={v.id} onClick={() => setView(v.id)} className="btn-ghost"
+            <button key={v.id} data-write={v.id === 'create' || v.id === 'live' ? '' : undefined} onClick={() => setView(v.id)} className="btn-ghost"
               style={{
                 flex:1, textAlign:'center', fontSize:'0.65rem',
                 background: view===v.id ? 'rgba(var(--gold-rgb),0.2)' : undefined,
@@ -642,7 +642,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
               Level {realLevelNum} · {activePlayers} im Spiel · {totalPot}€ Pot
             </div>
           </div>
-          <button onClick={()=>setView('live')} style={{ padding:'9px 16px', borderRadius:'8px', border:'1px solid rgba(var(--pos-rgb),0.5)', background:'rgba(var(--pos-rgb),0.15)', color:'var(--pos)', fontFamily:'Cinzel,serif', fontSize:'0.7rem', letterSpacing:'0.08em', cursor:'pointer', flexShrink:0 }}>
+          <button data-write onClick={()=>setView('live')} style={{ padding:'9px 16px', borderRadius:'8px', border:'1px solid rgba(var(--pos-rgb),0.5)', background:'rgba(var(--pos-rgb),0.15)', color:'var(--pos)', fontFamily:'Cinzel,serif', fontSize:'0.7rem', letterSpacing:'0.08em', cursor:'pointer', flexShrink:0 }}>
             ▶ FORTSETZEN
           </button>
         </div>
@@ -977,7 +977,7 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                     <div className="font-display" style={{ fontSize:'0.85rem',color:'var(--gold)' }}>{ht.name}</div>
                     <div style={{ fontSize:'0.78rem',color:'var(--text-muted)' }}>{formatDate(ht.date)} · {(ht.players||[]).length} Spieler · {formatEuro(ht.buyin)} Buy-In</div>
                   </div>
-                  <button className="btn-danger" style={{ flexShrink:0,marginLeft:'8px' }} onClick={e=>{e.stopPropagation();deleteTournament(ht.id)}}>✕</button>
+                  <button data-write className="btn-danger" style={{ flexShrink:0,marginLeft:'8px' }} onClick={e=>{e.stopPropagation();deleteTournament(ht.id)}}>✕</button>
                 </div>
 
                 <div style={{ display:'flex',gap:'10px',alignItems:'stretch' }}>
@@ -1179,13 +1179,13 @@ export default function Turnier({ sessions, tournaments, onRefresh, players, ava
                           <div style={{ position:'relative',borderRadius:'12px',overflow:'hidden' }}>
                             <img src={photoUrl} alt={detailT.name} onClick={()=>setLightbox(photoUrl)}
                               style={{ width:'100%',maxHeight:'200px',objectFit:'cover',cursor:'pointer',display:'block' }} />
-                            <button onClick={()=>removeTourneyPhoto(detailT.id)}
+                            <button data-write onClick={()=>removeTourneyPhoto(detailT.id)}
                               style={{ position:'absolute',top:'8px',right:'8px',background:'rgba(0,0,0,0.7)',border:'1px solid rgba(var(--neg-rgb),0.5)',color:'var(--neg)',borderRadius:'6px',padding:'4px 10px',fontSize:'0.7rem',cursor:'pointer',fontFamily:'Cinzel,serif' }}>
                               🗑 Entfernen
                             </button>
                           </div>
                         ) : (
-                          <label style={{ display:'block',border:'2px dashed rgba(var(--gold-rgb),0.25)',borderRadius:'12px',padding:'16px',textAlign:'center',cursor:'pointer',background:'rgba(var(--gold-rgb),0.03)' }}>
+                          <label data-write style={{ display:'block',border:'2px dashed rgba(var(--gold-rgb),0.25)',borderRadius:'12px',padding:'16px',textAlign:'center',cursor:'pointer',background:'rgba(var(--gold-rgb),0.03)' }}>
                             <div style={{ fontSize:'1.5rem',marginBottom:'4px' }}>📷</div>
                             <div style={{ fontFamily:'Cinzel,serif',fontSize:'0.65rem',color:'var(--text-muted)',letterSpacing:'0.1em' }}>FOTO HINZUFÜGEN</div>
                             <input type="file" accept="image/*" style={{ display:'none' }}

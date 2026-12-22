@@ -537,7 +537,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                     <div style={{ position: 'relative' }}>
                       <img src={photoUrl} alt="Spielabend" onClick={() => setLightbox(photoUrl)}
                         style={{ width: '100%', borderRadius: '8px', cursor: 'pointer', maxHeight: '200px', objectFit: 'cover' }} />
-                      <button onClick={() => setConfirm({
+                      <button data-write onClick={() => setConfirm({
                         title: '🗑️ Foto löschen?', text: 'Foto dieses Abends wirklich löschen?',
                         onOk: () => { setConfirm(null); removePhoto(date) }
                       })} style={{
@@ -547,7 +547,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                       }}>✕</button>
                     </div>
                   ) : (
-                    <label style={{
+                    <label data-write style={{
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                       padding: '12px', borderRadius: '8px', cursor: 'pointer',
                       border: '1px dashed rgba(var(--gold-rgb),0.25)', color: 'var(--text-muted)', fontSize: '0.85rem',
@@ -594,15 +594,15 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                         <span className={`font-display ${profitClass(profit)}`} style={{ fontSize: '0.9rem', whiteSpace: 'nowrap' }}>
                           {formatEuroSign(profit)}
                         </span>
-                        <button className="btn-ghost" style={{ padding: '4px 8px', fontSize: '0.75rem' }}
+                        <button data-write className="btn-ghost" style={{ padding: '4px 8px', fontSize: '0.75rem' }}
                           onClick={() => openEdit(s)}>✏️</button>
-                        <button className="btn-danger" onClick={() => deleteSession(s.id)}>✕</button>
+                        <button data-write className="btn-danger" onClick={() => deleteSession(s.id)}>✕</button>
                       </div>
                     </div>
                   )
                 })}
 
-                <button className="btn-danger" style={{ marginTop: '12px', width: '100%' }}
+                <button data-write className="btn-danger" style={{ marginTop: '12px', width: '100%' }}
                   onClick={() => deleteNight(date)}>
                   ✕ Ganzen Abend löschen
                 </button>

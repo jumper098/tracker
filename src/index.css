@@ -395,3 +395,6 @@ body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 
   font-family: 'Inter', sans-serif; color: var(--text-primary); text-align: left;
   background: linear-gradient(135deg, rgba(var(--gold-rgb),.16), rgba(var(--gold-rgb),.04)); border: 1px solid rgba(var(--gold-rgb),.35); box-shadow: var(--shadow); }
 .guest-btn:active { transform: scale(.99); }
+
+/* Gastmodus: alles ausblenden, was schreibt */
+html.guest [data-write] { display: none !important; }

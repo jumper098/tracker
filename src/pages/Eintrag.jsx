@@ -1256,7 +1256,7 @@ export default function Eintrag({ players, avatars = {}, sessions = [], onSessio
     <div style={{ padding: '8px 16px 20px', maxWidth: 600, margin: '0 auto' }}>
       {/* Laufender Abend */}
       {hasLive && (
-        <button onClick={() => setMode('live')} className="card" style={{ width:'100%', display:'flex', alignItems:'center', gap:12, padding:'14px 16px', marginBottom:12, cursor:'pointer', textAlign:'left', border:'1px solid rgba(var(--pos-rgb),0.35)', fontFamily:'Inter, sans-serif', color:'var(--text-primary)' }}>
+        <button data-write onClick={() => setMode('live')} className="card" style={{ width:'100%', display:'flex', alignItems:'center', gap:12, padding:'14px 16px', marginBottom:12, cursor:'pointer', textAlign:'left', border:'1px solid rgba(var(--pos-rgb),0.35)', fontFamily:'Inter, sans-serif', color:'var(--text-primary)' }}>
           <span className="live-ping" />
           <span style={{ flex:1, minWidth:0 }}>
             <span style={{ display:'block', fontWeight:600, fontSize:'0.95rem' }}>Abend läuft</span>
@@ -1267,7 +1267,7 @@ export default function Eintrag({ players, avatars = {}, sessions = [], onSessio
       )}
 
       {/* Hauptknopf: Live-Abend starten */}
-      <button onClick={() => setMode('live')} className="hero start-btn" style={{ marginBottom: 28 }}>
+      <button data-write onClick={() => setMode('live')} className="hero start-btn" style={{ marginBottom: 28 }}>
         <span style={{ flex:1, minWidth:0 }}>
           <span className="section-label" style={{ display:'block', margin:0 }}>Cash-Abend</span>
           <span className="font-display" style={{ display:'block', fontSize:'1.45rem', fontWeight:500, color:'#F3EBD6', marginTop:6, lineHeight:1.15 }}>{hasLive ? 'Live-Abend öffnen' : 'Live-Abend starten'}</span>

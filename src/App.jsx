@@ -60,6 +60,8 @@ function AuthGate() {
 
 function MainApp({ avatarApi }) {
   const { players: playerRows, me, guest, reloadPlayers, signOut } = useAuth()
+  // Gastmodus: Knoepfe mit data-write ausblenden (siehe index.css)
+  useEffect(() => { document.documentElement.classList.toggle('guest', !!guest && !me) }, [guest, me])
   // 3 Bereiche statt 6. Alte gespeicherte Tabs werden umgeleitet.
   const [tab, setTab] = useState(() => OLD_TAB[localStorage.getItem('poker_tab')] || localStorage.getItem('poker_tab') || 'tisch')
   const [sub, setSub] = useState(() => ({
