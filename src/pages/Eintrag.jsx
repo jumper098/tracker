@@ -3,6 +3,7 @@ import { db } from '../lib/supabase'
 import { formatEuroSign } from '../lib/helpers'
 import { showToast } from '../components/Toast'
 import Avatar from '../components/Avatar'
+import PlayerAvatar, { PlayerTitle } from '../components/PlayerAvatar'
 import PlayerPicker from '../components/PlayerPicker'
 import { calcYearBadges } from '../lib/badges'
 
@@ -154,10 +155,11 @@ function PlayerOfMonth({ sessions, avatars }) {
           <>
             {/* Sieger im Rampenlicht */}
             <button onClick={() => setModalYM(currentYM)} style={{ display:'flex', alignItems:'center', gap:14, width:'calc(100% - 24px)', margin:'14px 12px 6px', padding:'14px', borderRadius:18, cursor:'pointer', textAlign:'left', fontFamily:'Inter, sans-serif', color:'var(--text-primary)', background:'linear-gradient(135deg, rgba(var(--gold-rgb),0.16), rgba(var(--gold-rgb),0.04))', border:'1px solid rgba(var(--gold-rgb),0.32)' }}>
-              <span className="ring r1"><span><Avatar name={winner.name} avatars={avatars} size={56} /></span></span>
+              <PlayerAvatar name={winner.name} avatars={avatars} size={56} />
               <span style={{ flex:1, minWidth:0 }}>
                 <span style={{ display:'flex', alignItems:'center', gap:6, color:'var(--gold)', fontSize:'0.72rem', fontWeight:600, letterSpacing:'.12em', textTransform:'uppercase' }}><Crown size={12} /> Führt</span>
                 <span style={{ display:'block', fontSize:'1.15rem', fontWeight:600, marginTop:2, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{winner.name}</span>
+                <PlayerTitle name={winner.name} style={{ marginTop: 4 }} />
                 <span style={{ display:'flex', gap:6, flexWrap:'wrap', marginTop:8 }}>
                   <span className="chip" style={{ color: winner.profit >= 0 ? 'var(--pos)' : 'var(--neg)' }}>{(winner.profit>=0?'+':'')+winner.profit.toFixed(0)} €</span>
                   <span className="chip">{winner.sessions} Abende</span>

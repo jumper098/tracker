@@ -1,4 +1,5 @@
 import Avatar from '../components/Avatar'
+import PlayerAvatar, { PlayerTitle } from '../components/PlayerAvatar'
 import { calcYearBadges } from '../lib/badges'
 import { safeName } from '../lib/safeName'
 import { useState } from 'react'
@@ -342,11 +343,12 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
               </div>
 
               {/* Avatar — larger */}
-              <Avatar name={p.name} avatars={avatars} size={52} />
+              <PlayerAvatar name={p.name} avatars={avatars} size={48} />
 
               {/* Name + badges */}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 700, fontSize: '1.05rem', marginBottom: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>
+                <PlayerTitle name={p.name} style={{ marginBottom: 4 }} />
                 {(yearBadges[p.name] || []).length > 0 && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
                     {(yearBadges[p.name] || []).map((b, bi) => (

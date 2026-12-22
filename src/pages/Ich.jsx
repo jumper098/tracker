@@ -1,5 +1,9 @@
 import { useMemo, useState } from 'react'
 import Avatar from '../components/Avatar'
+import PlayerAvatar from '../components/PlayerAvatar'
+import LookEditor from '../components/LookEditor'
+import Wrapped, { wrappedStats } from '../components/Wrapped'
+import { backCss, badgeName } from '../lib/looks'
 import { useAuth } from '../context/AuthContext'
 import { ACHIEVEMENTS } from '../lib/achievements'
 
@@ -16,6 +20,8 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
   const years = useMemo(() => [...new Set(sessions.map(s => s.date.slice(0, 4)))].sort((a, b) => b - a), [sessions])
   const [range, setRange] = useState(() => years[0] || 'all')
   const [view, setView] = useState('uebersicht')
+  const [lookOpen, setLookOpen] = useState(false)
+  const [wrapOpen, setWrapOpen] = useState(false)
 
   if (!me) {
     return (
@@ -30,6 +36,8 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
   }
 
   const name = me.name
+  const wrapYear = years[0]
+  const wrap = wrapYear ? wrappedStats(name, wrapYear, sessions, tournaments) : null
   const mineAll = sessions.filter(s => s.player_name.trim() === name).sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)))
   const inRange = s => range === 'all' || s.date.startsWith(range)
   const mine = mineAll.filter(inRange)
@@ -94,7 +102,20 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
   return (
     <div style={{ padding: '4px 16px 20px', maxWidth: 600, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
       {/* Player Pass */}
-      <section className="hero" style={{ padding: '20px 20px 16px' }} aria-label="Dein Player Pass">
+      {wrapOpen && wrap && <Wrapped stats={wrap} avatars={avatars} onClose={() => setWrapOpen(false)} />}
+      {wrap && (
+        <button onClick={() => setWrapOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 22, border: '1px solid rgba(232,201,122,.35)', cursor: 'pointer', textAlign: 'left',
+          background: 'radial-gradient(circle at 90% 0%, rgba(255,79,216,.35), transparent 50%), radial-gradient(circle at 0% 100%, rgba(47,168,224,.3), transparent 55%), linear-gradient(145deg, #241446, #0B0617)', color: '#F3EBD6', fontFamily: 'Inter, sans-serif' }}>
+          <span style={{ fontSize: 30 }}>✦</span>
+          <span style={{ flex: 1 }}>
+            <span style={{ display: 'block', fontSize: 11, letterSpacing: '.16em', textTransform: 'uppercase', fontWeight: 600, color: 'rgba(243,235,214,.7)' }}>Jahresrückblick</span>
+            <span className="font-display" style={{ display: 'block', fontSize: 20, marginTop: 2 }}>Dein Pokerjahr {wrap.year}</span>
+          </span>
+          <span style={{ fontSize: 22 }}>›</span>
+        </button>
+      )}
+      {lookOpen && <LookEditor sessions={sessions} tournaments={tournaments} avatars={avatars} onClose={() => setLookOpen(false)} />}
+      <section className="hero" style={{ padding: '20px 20px 16px', '--hero': backCss(me.look?.back) }} aria-label="Dein Player Pass">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <span className="section-label" style={{ margin: 0, color: 'var(--text-muted)' }}>Dein Player Pass</span>
           <select aria-label="Zeitraum" value={range} onChange={e => setRange(e.target.value)} style={{
@@ -107,15 +128,16 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <span style={{ position: 'relative', padding: 3, borderRadius: '50%', background: 'linear-gradient(135deg, #F2D68C, #8A6B28)', flexShrink: 0 }}>
-            <span style={{ display: 'block', padding: 2, borderRadius: '50%', background: '#123524' }}>
-              <Avatar name={name} avatars={avatars} size={72} />
-            </span>
+          <span style={{ position: 'relative', flexShrink: 0, lineHeight: 0 }}>
+            <PlayerAvatar name={name} avatars={avatars} size={72} gap="rgba(0,0,0,.35)" />
             {rank > 0 && <span style={{ position: 'absolute', right: -6, bottom: -4, background: 'linear-gradient(135deg, #F2D68C, #C9A84C)', color: '#1A1400', borderRadius: 10, padding: '2px 7px', font: "700 12px 'Inter', sans-serif" }}>#{rank}</span>}
           </span>
           <div style={{ minWidth: 0 }}>
             <div className="font-display" style={{ fontSize: 30, fontWeight: 600, lineHeight: 1.1, overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div>
+            {me.look?.title && <span className="player-title" style={{ marginTop: 6 }}>{badgeName(me.look.title)}</span>}
             {firstDate && <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>Im Club seit {fmtDate(firstDate)}</div>}
+            <button onClick={() => setLookOpen(true)} style={{ marginTop: 8, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, cursor: 'pointer',
+              background: 'rgba(232,201,122,.14)', border: '1px solid rgba(232,201,122,.4)', color: '#E8C97A', font: "600 12px 'Inter', sans-serif" }}>✦ Look anpassen</button>
           </div>
         </div>
 

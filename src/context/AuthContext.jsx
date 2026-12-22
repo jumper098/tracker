@@ -5,7 +5,7 @@ import { setTheme } from '../components/ThemeToggle'
 // Login pro Spieler: jeder Spieler ist ein Supabase-Auth-User.
 // Die E-Mail ist intern und wird nie angezeigt. Standard: Profil antippen und drin sein
 // (internes Passwort). Wer will, legt eine 4- bis 6-stellige PIN fest, die dann das Passwort ist.
-const AuthContext = createContext(null)
+export const AuthContext = createContext(null)
 const GUEST_KEY = 'poker_guest'
 
 export function playerEmail(playerId) {
@@ -29,7 +29,7 @@ export function AuthProvider({ children }) {
   const [guest, setGuest] = useState(() => localStorage.getItem(GUEST_KEY) === '1')
 
   const loadPlayers = useCallback(async () => {
-    const { data } = await db.from('players').select('id, name, user_id, is_admin, has_pin').order('name')
+    const { data } = await db.from('players').select('id, name, user_id, is_admin, has_pin, look').order('name')
     if (data) setPlayers(data)
     return data || []
   }, [])

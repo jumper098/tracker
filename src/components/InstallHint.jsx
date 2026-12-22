@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 // Danach bleibt oben links ein kleiner Knopf, um die Anleitung wieder zu oeffnen.
 const SEEN_KEY = 'poker_install_hint_seen'
 
-const isStandalone = () =>
+export const isStandalone = () =>
   window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true
 
 function platform() {
@@ -45,7 +45,7 @@ export default function InstallHint({ button = true }) {
 
   if (standalone) return button ? <span /> : null
 
-  function close() { sessionStorage.setItem(SEEN_KEY, '1'); setOpen(false) }
+  function close() { sessionStorage.setItem(SEEN_KEY, '1'); setOpen(false); window.dispatchEvent(new Event('poker-install-closed')) }
   async function install() {
     deferred.prompt()
     await deferred.userChoice.catch(() => null)

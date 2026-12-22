@@ -6,6 +6,8 @@ import TabBar from './components/TabBar'
 import ThemeToggle from './components/ThemeToggle'
 import LoginScreen from './components/LoginScreen'
 import InstallHint from './components/InstallHint'
+import DailyGreeting from './components/DailyGreeting'
+import LookEditor from './components/LookEditor'
 import ProfileMenu from './components/ProfileMenu'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import Eintrag from './pages/Eintrag'
@@ -67,6 +69,7 @@ function MainApp({ avatarApi }) {
   const [sessions, setSessions] = useState([])
   const [seatingHistory, setSeatingHistory] = useState([])
   const [tournaments, setTournaments] = useState([])
+  const [lookOpen, setLookOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [status, setStatus] = useState('connecting')
@@ -183,6 +186,8 @@ function MainApp({ avatarApi }) {
         ) : <ThemeToggle />}
       </header>
       <InstallHint button={false} />
+      <DailyGreeting sessions={sessions} tournaments={tournaments} avatars={avatars} onOpenLook={() => setLookOpen(true)} />
+      {lookOpen && <LookEditor sessions={sessions} tournaments={tournaments} avatars={avatars} onClose={() => setLookOpen(false)} />}
 
       {SUBS[tab] && (
         <div className="seg" role="tablist">

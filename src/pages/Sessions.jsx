@@ -5,6 +5,7 @@ import { calcSettlement } from '../lib/settlement'
 import { showToast } from '../components/Toast'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Avatar from '../components/Avatar'
+import PlayerAvatar, { PlayerTitle } from '../components/PlayerAvatar'
 import { calcYearBadges } from '../lib/badges'
 import { safeName } from '../lib/safeName'
 
@@ -396,7 +397,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                 const r = rankOf[idx]
                 return (
                   <div key={s.id} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                    <span className={'ring r' + r}><span><Avatar name={s.player_name} avatars={avatars} size={r === 1 ? 58 : 46} /></span></span>
+                    <PlayerAvatar name={s.player_name} avatars={avatars} size={r === 1 ? 58 : 46} gap="rgba(0,0,0,.35)" />
                     <div style={{ fontSize: '0.85rem', fontWeight: 600, marginTop: 8, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#F3EBD6' }}>{s.player_name}</div>
                     <div className="num" style={{ fontSize: '0.95rem', marginTop: 2, marginBottom: 10, color: profit >= 0 ? 'var(--pos)' : 'var(--neg)' }}>
                       {profit >= 0 ? '+' : ''}{profit.toFixed(0)} €

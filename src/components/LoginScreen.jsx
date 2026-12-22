@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import PlayerAvatar from './PlayerAvatar'
 import Avatar from './Avatar'
 import ThemeToggle from './ThemeToggle'
 import InstallHint from './InstallHint'
@@ -91,7 +92,7 @@ export default function LoginScreen({ avatars }) {
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '14px 4px 12px',
           }}>
             <div style={{ position: 'relative' }}>
-              <span style={{ display: 'block', padding: 2, borderRadius: '50%', background: 'linear-gradient(135deg, #F2D68C, #8A6B28)' }}><span style={{ display: 'block', padding: 2, borderRadius: '50%', background: 'var(--bg)' }}><Avatar name={p.name} avatars={avatars} size={60} /></span></span>
+              <PlayerAvatar name={p.name} avatars={avatars} size={60} gap="var(--surface)" />
               {p.has_pin && (
                 <span style={{
                   position: 'absolute', bottom: -2, right: -2, background: 'var(--surface-raised)',

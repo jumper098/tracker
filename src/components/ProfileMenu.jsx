@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import ThemeToggle from './ThemeToggle'
+import PlayerAvatar from './PlayerAvatar'
 import Avatar, { safeName } from './Avatar'
 import { showToast } from './Toast'
 import { db } from '../lib/supabase'
@@ -24,10 +25,8 @@ export default function ProfileMenu({ sessions, avatars, onUploadAvatar, onDelet
 
   return (
     <>
-      <button aria-label="Mein Profil" onClick={() => { if (onAvatarClick) onAvatarClick(); else { setOpen(true); setView('me') } }} style={{ ...chipStyle, padding: 2, borderRadius: '50%', background: 'linear-gradient(135deg, #F2D68C, #8A6B28)', border: 'none' }}>
-        <span style={{ display: 'block', padding: 2, borderRadius: '50%', background: 'var(--bg)' }}>
-          <Avatar name={me.name} avatars={avatars} size={38} />
-        </span>
+      <button aria-label="Mein Profil" onClick={() => { if (onAvatarClick) onAvatarClick(); else { setOpen(true); setView('me') } }} style={{ ...chipStyle, padding: 0, borderRadius: '50%', background: 'none', border: 'none', lineHeight: 0 }}>
+        <PlayerAvatar name={me.name} avatars={avatars} size={38} />
       </button>
 
       {open && (
