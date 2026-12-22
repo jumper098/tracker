@@ -55,7 +55,7 @@ export default function LookEditor({ sessions = [], tournaments = [], avatars, o
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <div>
             <div className="section-label" style={{ margin: 0 }}>Dein Look</div>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 2 }}>{wins} Abende im Plus · {count} freigeschaltet</div>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 2 }}>{wins} Abende im Plus · {count} von {FRAMES.length + BACKS.length + ACHIEVEMENTS.length} freigeschaltet</div>
           </div>
           <button onClick={onClose} aria-label="Schließen" style={{ width: 34, height: 34, borderRadius: '50%', background: 'rgba(var(--fg-rgb),0.07)', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>✕</button>
         </div>

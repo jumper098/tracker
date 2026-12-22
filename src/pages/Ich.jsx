@@ -166,7 +166,9 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
         const ym = new Date().toISOString().slice(0, 7)
         const ctx = { owned, wins: plusNights(name, sessions), name, monthPlayed: sessions.some(s => s.player_name === name && String(s.date || '').startsWith(ym)) }
         const all = [...FRAMES, ...BACKS]
-        const open = all.filter(x => isUnlocked(x, ctx)).length
+        // gleich gezaehlt wie im Fenster "Look anpassen": Rahmen + Kartenruecken + Titel
+        const open = all.filter(x => isUnlocked(x, ctx)).length + owned.size
+        const total = all.length + ACHIEVEMENTS.length
         return (
           <button onClick={() => setLookOpen(true)} className={backClass(me.look?.back, me.name)} aria-label="Look anpassen"
             style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '18px 18px', borderRadius: 22, cursor: 'pointer', textAlign: 'left', width: '100%',
@@ -177,9 +179,9 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
               <span style={{ display: 'block', fontSize: 11, letterSpacing: '.14em', textTransform: 'uppercase', fontWeight: 600, color: 'rgba(243,235,214,.75)', whiteSpace: 'nowrap' }}>Rahmen · Rücken · Titel</span>
               <span className="font-display" style={{ display: 'block', fontSize: 21, marginTop: 2, color: '#F3EBD6' }}>Dein Look</span>
               <span style={{ display: 'block', marginTop: 8, height: 5, borderRadius: 3, background: 'rgba(255,255,255,.14)', overflow: 'hidden' }}>
-                <span style={{ display: 'block', height: '100%', width: Math.round(open / all.length * 100) + '%', background: 'linear-gradient(90deg, #C9A84C, #F2D68C)' }} />
+                <span style={{ display: 'block', height: '100%', width: Math.round(open / total * 100) + '%', background: 'linear-gradient(90deg, #C9A84C, #F2D68C)' }} />
               </span>
-              <span style={{ display: 'block', marginTop: 5, fontSize: 12, color: 'rgba(243,235,214,.8)', whiteSpace: 'nowrap' }}>{open} von {all.length} freigeschaltet</span>
+              <span style={{ display: 'block', marginTop: 5, fontSize: 12, color: 'rgba(243,235,214,.8)', whiteSpace: 'nowrap' }}>{open} von {total} freigeschaltet</span>
             </span>
             <span style={{ padding: '9px 14px', borderRadius: 999, background: 'linear-gradient(135deg, #F2D68C, #C9A84C)', color: '#1A1407', font: "700 13px 'Inter', sans-serif", whiteSpace: 'nowrap' }}>Anpassen</span>
           </button>

@@ -6,10 +6,22 @@ import Avatar, { safeName } from './Avatar'
 import { showToast } from './Toast'
 import { db } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { FRAMES, BACKS, badgesFor, plusNights, isUnlocked } from '../lib/looks'
+
+// Hat der Spieler noch keinen eigenen Look, obwohl er schon etwas waehlen koennte?
+export function needsLook(me, sessions = [], tournaments = []) {
+  if (!me) return false
+  const l = me.look || {}
+  if ((l.frame && l.frame !== 'gold') || (l.back && l.back !== 'filz') || l.title) return false
+  const owned = badgesFor(me.name, sessions, tournaments)
+  if (owned.size > 0) return true
+  const ctx = { owned, wins: plusNights(me.name, sessions), name: me.name }
+  return [...FRAMES, ...BACKS].some(x => x.unlock && isUnlocked(x, ctx))
+}
 
 // Oben links: eigenes Profil (Avatar, PIN, Abmelden) und die Spielerverwaltung.
 // Jeder eingeloggte Spieler darf neue Spieler anlegen. Alles andere an fremden Profilen nur der Admin.
-export default function ProfileMenu({ sessions, avatars, onUploadAvatar, onDeleteAvatar, onRename, open: openProp, onOpenChange, onAvatarClick }) {
+export default function ProfileMenu({ sessions, tournaments = [], onOpenLook, avatars, onUploadAvatar, onDeleteAvatar, onRename, open: openProp, onOpenChange, onAvatarClick }) {
   const { me, isAdmin, guest, players, signOut, leaveGuest, setPin, removePin, reloadPlayers } = useAuth()
   const [openState, setOpenState] = useState(false)
   const open = openProp ?? openState
@@ -25,14 +37,18 @@ export default function ProfileMenu({ sessions, avatars, onUploadAvatar, onDelet
   if (!me) return null
   // Rotes Rufzeichen, solange der eingeloggte Spieler kein Profilbild hat (erst wenn Bilder geladen sind)
   const noPic = !!avatars && Object.keys(avatars).length > 0 && !avatars[safeName(me.name)]
+  // ... und solange er noch nichts am Profil angepasst hat (Rahmen, Kartenruecken oder Titel)
+  const noLook = needsLook(me, sessions, tournaments)
+  const alert = noPic || noLook
+  const alertLabel = [noPic && 'noch kein Profilbild', noLook && 'noch kein eigener Look'].filter(Boolean).join(', ')
 
   return (
     <>
-      <button aria-label={noPic ? 'Mein Profil – noch kein Profilbild' : 'Mein Profil'}
-        onClick={() => { if (onAvatarClick && !noPic) onAvatarClick(); else { setOpen(true); setView('me') } }}
+      <button aria-label={alert ? 'Mein Profil – ' + alertLabel : 'Mein Profil'}
+        onClick={() => { if (onAvatarClick && !alert) onAvatarClick(); else { setOpen(true); setView('me') } }}
         style={{ ...chipStyle, padding: 0, borderRadius: '50%', background: 'none', border: 'none', lineHeight: 0, position: 'relative' }}>
         <PlayerAvatar name={me.name} avatars={avatars} size={38} />
-        {noPic && <span className="pic-alert" aria-hidden="true">!</span>}
+        {alert && <span className="pic-alert" aria-hidden="true">!</span>}
       </button>
 
       {open && (
@@ -45,7 +61,8 @@ export default function ProfileMenu({ sessions, avatars, onUploadAvatar, onDelet
             </div>
 
             {view === 'me' ? (
-              <MyProfile me={me} isAdmin={isAdmin} sessions={sessions} avatars={avatars}
+              <MyProfile me={me} isAdmin={isAdmin} sessions={sessions} avatars={avatars} noLook={noLook}
+                onOpenLook={onOpenLook ? () => { setOpen(false); onOpenLook() } : null}
                 onUploadAvatar={onUploadAvatar} onRename={onRename} setPin={setPin} removePin={removePin}
                 onSignOut={async () => { setOpen(false); await signOut() }} />
             ) : (
@@ -62,7 +79,7 @@ export default function ProfileMenu({ sessions, avatars, onUploadAvatar, onDelet
   )
 }
 
-function MyProfile({ me, isAdmin, sessions, avatars, onUploadAvatar, onRename, setPin, removePin, onSignOut }) {
+function MyProfile({ me, isAdmin, sessions, avatars, noLook, onOpenLook, onUploadAvatar, onRename, setPin, removePin, onSignOut }) {
   const [pinOpen, setPinOpen] = useState(false)
   const [nameEdit, setNameEdit] = useState(null)
   const [pin, setPinValue] = useState('')
@@ -95,6 +112,16 @@ function MyProfile({ me, isAdmin, sessions, avatars, onUploadAvatar, onRename, s
           <span aria-hidden="true" style={{ fontSize: '1.2rem' }}>📷</span>
           <input type="file" accept="image/*" style={{ display: 'none' }} onChange={upload} />
         </label>
+      )}
+      {noLook && onOpenLook && (
+        <button className="pic-hint" onClick={onOpenLook} style={{ width: '100%', cursor: 'pointer', font: 'inherit' }}>
+          <span className="pic-alert static" aria-hidden="true">!</span>
+          <span style={{ flex: 1, textAlign: 'left' }}>
+            <span style={{ display: 'block', fontWeight: 600, fontSize: '0.9rem' }}>Du hast noch keinen eigenen Look</span>
+            <span style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>Tippe hier und wähle einen Rahmen, Kartenrücken oder Titel. Du hast schon welche freigeschaltet.</span>
+          </span>
+          <span aria-hidden="true" style={{ fontSize: '1.2rem' }}>✦</span>
+        </button>
       )}
       <label style={{ cursor: 'pointer', display: 'inline-block', position: 'relative' }}>
         <Avatar name={me.name} avatars={avatars} size={88} />

@@ -166,6 +166,8 @@ function MainApp({ avatarApi }) {
       <header className="topbar">
         <ProfileMenu
           sessions={sessions}
+          tournaments={tournaments}
+          onOpenLook={() => setLookOpen(true)}
           avatars={avatars}
           onUploadAvatar={uploadAvatar}
           onDeleteAvatar={deleteAvatar}
