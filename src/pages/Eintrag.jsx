@@ -3,7 +3,7 @@ import { db } from '../lib/supabase'
 import { formatEuroSign } from '../lib/helpers'
 import { showToast } from '../components/Toast'
 import Avatar from '../components/Avatar'
-import PlayerAvatar, { PlayerTitle } from '../components/PlayerAvatar'
+import PlayerAvatar, { PlayerTitle, useLookOf, backStyle } from '../components/PlayerAvatar'
 import PlayerPicker from '../components/PlayerPicker'
 import { calcYearBadges } from '../lib/badges'
 
@@ -174,7 +174,7 @@ function PlayerOfMonth({ sessions, avatars }) {
             {rest.map((p, i) => (
               <button key={p.name} className="list-row" onClick={() => setModalYM(currentYM)} style={{ padding:'10px 18px' }}>
                 <span className={'rank-dot r' + (i + 2)}>{i + 2}</span>
-                <Avatar name={p.name} avatars={avatars} size={36} />
+                <PlayerAvatar name={p.name} avatars={avatars} size={36} gap="var(--surface)" />
                 <span style={{ flex:1, minWidth:0 }}>
                   <span style={{ display:'block', fontWeight:500, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{p.name}</span>
                   <span style={{ display:'block', fontSize:'0.75rem', color:'var(--text-muted)', marginTop:1 }}>
@@ -199,7 +199,7 @@ function PlayerOfMonth({ sessions, avatars }) {
               if (!w) return null
               return (
                 <button key={ym} className="list-row" onClick={() => setModalYM(ym)}>
-                  <Avatar name={w.name} avatars={avatars} size={34} />
+                  <PlayerAvatar name={w.name} avatars={avatars} size={34} gap="var(--surface)" />
                   <span style={{ flex:1, minWidth:0 }}>
                     <span style={{ display:'block', fontWeight:500, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{w.name}</span>
                     <span style={{ display:'block', fontSize:'0.75rem', color:'var(--text-muted)', marginTop:1 }}>{getMonthLabel(ym)}</span>
@@ -282,6 +282,7 @@ function applyEvents(meta, events) {
 }
 
 function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
+  const lookOf = useLookOf()
   const [session, setSession] = useState(null)
   const [view, setView] = useState('setup')
   const sessionRef = useRef(null)
@@ -656,14 +657,15 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
         const profit = p.cashout !== null ? p.cashout - totalBuyin : null
         const hasCashout = p.cashout !== null
         const seatInfo = seatResult?.find(s => s.name === p.name)
+        const back = backStyle(lookOf(p.name))
         return (
           <div key={p.name} className="card" style={{ marginBottom:'10px', padding:'16px',
-            border:`1px solid ${hasCashout ? 'rgba(var(--pos-rgb),0.3)' : 'rgba(var(--fg-rgb),0.08)'}`,
-            background: hasCashout ? 'rgba(var(--pos-rgb),0.05)' : undefined }}>
+            border:`1px solid ${hasCashout ? 'rgba(var(--pos-rgb),0.45)' : back ? 'rgba(var(--gold-rgb),0.25)' : 'rgba(var(--fg-rgb),0.08)'}`,
+            background: hasCashout ? 'rgba(var(--pos-rgb),0.05)' : undefined, ...(back || {}) }}>
 
             {/* Top row: Avatar + Name + Info */}
             <div style={{ display:'flex', alignItems:'center', gap:'12px', marginBottom:'12px' }}>
-              <Avatar name={p.name} avatars={avatars} size={48} />
+              <PlayerAvatar name={p.name} avatars={avatars} size={48} gap={back ? 'rgba(0,0,0,.35)' : 'var(--surface)'} />
               <div style={{ flex:1, minWidth:0 }}>
                 <div style={{ display:'flex', alignItems:'center', gap:'6px', flexWrap:'wrap', marginBottom:'4px' }}>
                   <span style={{ fontWeight:700, fontSize:'1.05rem' }}>{p.name}</span>
@@ -699,7 +701,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
             <div style={{ display:'flex', gap:'8px' }}>
               {!hasCashout ? (
                 <button onClick={() => { setCashoutModal(p.name); setCashoutValue('') }}
-                  style={{ flex:2, padding:'9px', borderRadius:'8px', border:'1px solid rgba(var(--pos-rgb),0.45)', background:'rgba(var(--pos-rgb),0.1)', color:'var(--pos)', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer', fontWeight:600 }}>
+                  style={{ flex:1.6, padding:'9px 4px', whiteSpace:'nowrap', borderRadius:'8px', border:'1px solid rgba(var(--pos-rgb),0.45)', background:'rgba(var(--pos-rgb),0.1)', color:'var(--pos)', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer', fontWeight:600 }}>
                   💰 Cash-Out
                 </button>
               ) : (
@@ -708,7 +710,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
                 </div>
               )}
               <button onClick={() => setRebuyModal(p.name)}
-                style={{ flex:1, padding:'9px', borderRadius:'8px', border:'1px solid rgba(244,114,182,0.35)', background:'rgba(244,114,182,0.08)', color:'#f472b6', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer' }}>
+                style={{ flex:1, padding:'9px 4px', whiteSpace:'nowrap', borderRadius:'8px', border:'1px solid rgba(244,114,182,0.35)', background:'rgba(244,114,182,0.08)', color:'#f472b6', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer' }}>
                 + Rebuy
               </button>
               {p.rebuys.length > 0 && (
@@ -717,7 +719,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
                   title="Letzten Rebuy rückgängig">↩</button>
               )}
               <button onClick={() => setAddonModal(p.name)}
-                style={{ flex:1, padding:'9px', borderRadius:'8px', border:'1px solid rgba(251,146,60,0.35)', background:'rgba(251,146,60,0.08)', color:'#fb923c', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer' }}>
+                style={{ flex:1, padding:'9px 4px', whiteSpace:'nowrap', borderRadius:'8px', border:'1px solid rgba(251,146,60,0.35)', background:'rgba(251,146,60,0.08)', color:'#fb923c', fontFamily:'Cinzel,serif', fontSize:'0.75rem', cursor:'pointer' }}>
                 + Add-on
               </button>
               {addons.length > 0 && (

@@ -5,11 +5,12 @@ import { calcSettlement } from '../lib/settlement'
 import { showToast } from '../components/Toast'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Avatar from '../components/Avatar'
-import PlayerAvatar, { PlayerTitle } from '../components/PlayerAvatar'
+import PlayerAvatar, { PlayerTitle, useLookOf, backStyle } from '../components/PlayerAvatar'
 import { calcYearBadges } from '../lib/badges'
 import { safeName } from '../lib/safeName'
 
 export default function Sessions({ sessions, onRefresh, avatars = {} }) {
+  const lookOf = useLookOf()
   const [openNights, setOpenNights] = useState({})
   const [settlementNight, setSettlementNight] = useState(null)
   const [showMonat, setShowMonat] = useState(false)
@@ -562,26 +563,16 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                 {/* Player entries */}
                 {night.slice().sort((a, b) => (b.cash_out - b.buy_in) - (a.cash_out - a.buy_in)).map(s => {
                   const profit = s.cash_out - s.buy_in
+                  const back = backStyle(lookOf(s.player_name))
                   return (
                     <div key={s.id} style={{
-                      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                      padding: '10px 0', borderBottom: '1px solid rgba(var(--fg-rgb),0.04)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px',
+                      padding: back ? '10px 10px' : '10px 0', borderBottom: '1px solid rgba(var(--fg-rgb),0.04)',
+                      ...(back ? { ...back, borderRadius: 12, margin: '6px 0', borderBottom: 'none', border: '1px solid rgba(var(--gold-rgb),0.2)' } : {}),
                     }}>
-                      <div>
+                      <div style={{ minWidth: 0, flex: 1 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-                          {avatars[s.player_name] ? (
-                            <img src={avatars[safeName(s.player_name)]} alt={s.player_name} style={{
-                              width: '28px', height: '28px', borderRadius: '50%',
-                              objectFit: 'cover', border: '1px solid rgba(var(--gold-rgb),0.3)', flexShrink: 0,
-                            }} />
-                          ) : (
-                            <div style={{
-                              width: '28px', height: '28px', borderRadius: '50%',
-                              background: 'rgba(var(--gold-rgb),0.1)', border: '1px dashed rgba(var(--gold-rgb),0.25)',
-                              display: 'flex', alignItems: 'center', justifyContent: 'center',
-                              fontSize: '0.8rem', flexShrink: 0,
-                            }}>👤</div>
-                          )}
+                          <PlayerAvatar name={s.player_name} avatars={avatars} size={28} gap={back ? 'rgba(0,0,0,.35)' : 'var(--sheet)'} />
                           <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                               <div style={{ fontWeight: 600, fontSize: "0.95rem" }}>{s.player_name}</div>
                               {(yearBadges[s.player_name] || []).map((b, i) => (
@@ -600,7 +591,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                         </div>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span className={`font-display ${profitClass(profit)}`} style={{ fontSize: '0.9rem' }}>
+                        <span className={`font-display ${profitClass(profit)}`} style={{ fontSize: '0.9rem', whiteSpace: 'nowrap' }}>
                           {formatEuroSign(profit)}
                         </span>
                         <button className="btn-ghost" style={{ padding: '4px 8px', fontSize: '0.75rem' }}

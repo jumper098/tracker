@@ -72,6 +72,16 @@ export default function LoginScreen({ avatars }) {
         <h1 className="font-display" style={{ fontSize: 30, fontWeight: 400, letterSpacing: '0.03em' }}>Wer spielt <b style={{ fontWeight: 700, color: 'var(--gold)' }}>heute?</b></h1>
       </div>
 
+      <button onClick={enterGuest} className="guest-btn">
+        <span aria-hidden="true" style={{ fontSize: 22 }}>👀</span>
+        <span style={{ flex: 1, textAlign: 'left' }}>
+          <span style={{ display: 'block', fontWeight: 600, fontSize: '0.98rem' }}>Nur schauen</span>
+          <span style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>Ohne Profil reinschauen: Abende, Rangliste, Statistik</span>
+        </span>
+        <span aria-hidden="true" style={{ color: 'var(--gold)', fontSize: '1.2rem' }}>›</span>
+      </button>
+      <div className="section-label" style={{ margin: '22px 0 10px 4px' }}>Oder dein Profil antippen</div>
+
       {showAll && (
         <input className="input-field" placeholder="Name suchen…" value={search}
           onChange={e => setSearch(e.target.value)} style={{ marginBottom: 16 }} autoFocus />
@@ -117,12 +127,6 @@ export default function LoginScreen({ avatars }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 32 }}>
         <button className="btn-ghost" onClick={() => { setShowAll(!showAll); setSearch('') }}>
           {showAll ? 'Nur Stammspieler' : `Alle Spieler (${players.length})`}
-        </button>
-        <button onClick={enterGuest} style={{
-          background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer',
-          fontSize: '0.9rem', padding: 8, textDecoration: 'underline',
-        }}>
-          Nur zuschauen (Gast)
         </button>
       </div>
     </div>
