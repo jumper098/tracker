@@ -3,42 +3,12 @@ import { db } from '../lib/supabase'
 import { formatEuroSign } from '../lib/helpers'
 import { showToast } from '../components/Toast'
 import Avatar from '../components/Avatar'
-import PlayerAvatar, { PlayerTitle, useLookOf, backStyle } from '../components/PlayerAvatar'
+import PlayerAvatar, { PlayerTitle, PlayerNick, useLookOf, backStyle } from '../components/PlayerAvatar'
 import PlayerPicker from '../components/PlayerPicker'
 import { calcYearBadges } from '../lib/badges'
+import { calcMonthRanking, calcPlayerOfMonth } from '../lib/potm'
 
 // ─── Spieler des Monats ───────────────────────────────────────────────────────
-
-function calcMonthRanking(sessions, yearMonth) {
-  const [year, month] = yearMonth.split('-').map(Number)
-  const ms = sessions.filter(s => { const d = new Date(s.date); return d.getFullYear() === year && d.getMonth() + 1 === month })
-  if (ms.length === 0) return []
-  const st = {}
-  ms.forEach(s => {
-    if (!st[s.player_name]) st[s.player_name] = { name: s.player_name, sessions: 0, profit: 0, wins: 0, bestSession: -Infinity, totalRebuys: 0 }
-    const p = st[s.player_name], profit = s.cash_out - s.buy_in
-    p.sessions++; p.profit += profit; if (profit > 0) p.wins++
-    if (profit > p.bestSession) p.bestSession = profit
-    p.totalRebuys += (s.rebuy_count || 0)
-  })
-  const pool = Object.values(st)
-  if (pool.length === 0) return []
-  const profits = pool.map(p => p.profit)
-  const maxP = Math.max(...profits), minP = Math.min(...profits), range = maxP - minP || 1
-  return pool.map(p => {
-    const profitScore = ((p.profit - minP) / range) * 40
-    const winScore    = (p.wins / p.sessions) * 30
-    const sessScore   = Math.min(p.sessions / 6, 1) * 20
-    const bestScore   = Math.max(0, Math.min(p.bestSession / 100, 1)) * 5
-    const rebuyBonus  = (1 - Math.min(p.totalRebuys / p.sessions, 1)) * 5
-    return { ...p, profitScore, winScore, sessScore, bestScore, rebuyBonus, score: profitScore + winScore + sessScore + bestScore + rebuyBonus, qualified: p.sessions >= 2 }
-  }).sort((a, b) => a.qualified !== b.qualified ? (a.qualified ? -1 : 1) : b.score - a.score)
-}
-
-function calcPlayerOfMonth(sessions, yearMonth) {
-  const ranking = calcMonthRanking(sessions, yearMonth)
-  return ranking.find(p => p.qualified) || ranking[0] || null
-}
 
 function getMonthLabel(yearMonth) {
   const [year, month] = yearMonth.split('-').map(Number)
@@ -159,6 +129,7 @@ function PlayerOfMonth({ sessions, avatars }) {
               <span style={{ flex:1, minWidth:0 }}>
                 <span style={{ display:'flex', alignItems:'center', gap:6, color:'var(--gold)', fontSize:'0.72rem', fontWeight:600, letterSpacing:'.12em', textTransform:'uppercase' }}><Crown size={12} /> Führt</span>
                 <span style={{ display:'block', fontSize:'1.15rem', fontWeight:600, marginTop:2, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{winner.name}</span>
+                <PlayerNick name={winner.name} />
                 <PlayerTitle name={winner.name} style={{ marginTop: 4 }} />
                 <span style={{ display:'flex', gap:6, flexWrap:'wrap', marginTop:8 }}>
                   <span className="chip" style={{ color: winner.profit >= 0 ? 'var(--pos)' : 'var(--neg)' }}>{(winner.profit>=0?'+':'')+winner.profit.toFixed(0)} €</span>
@@ -680,6 +651,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
                     {seatInfo.dealer ? '🃏 ' : ''}Sitzplatz {seatInfo.seat}
                   </span>}
                 </div>
+                <PlayerNick name={p.name} style={{ marginBottom: 3 }} />
                 <div style={{ display:'flex', alignItems:'center', gap:'12px' }}>
                   <span style={{ fontSize:'0.85rem', color:'var(--text-muted)' }}>Buy-In: <span style={{ color:'var(--text-primary)', fontWeight:600 }}>{totalBuyin}€</span></span>
                   {p.rebuys.length > 0 && <span style={{ fontSize:'0.8rem', color:'#f472b6', fontWeight:600 }}>{p.rebuys.length}× Rebuy</span>}

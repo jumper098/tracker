@@ -25,6 +25,7 @@ function pinPassword(playerId, pin) {
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [players, setPlayers] = useState([])   // Zeilen aus public.players
+  const [nicknames, setNicknames] = useState([])
   const [ready, setReady] = useState(false)
   const [guest, setGuest] = useState(() => localStorage.getItem(GUEST_KEY) === '1')
 
@@ -34,19 +35,26 @@ export function AuthProvider({ children }) {
     return data || []
   }, [])
 
+  const loadNicknames = useCallback(async () => {
+    const { data, error } = await db.from('nicknames').select('*').neq('status', 'abgelehnt')
+    if (!error && data) setNicknames(data)
+  }, [])
+
   useEffect(() => {
     let alive = true
     Promise.all([
       db.auth.getSession().then(({ data }) => { if (alive) setSession(data.session) }),
       loadPlayers(),
+      loadNicknames(),
     ]).finally(() => { if (alive) setReady(true) })
 
     const { data: sub } = db.auth.onAuthStateChange((_event, s) => setSession(s))
     const channel = db.channel('players_changes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'players' }, loadPlayers)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'nicknames' }, loadNicknames)
       .subscribe()
     return () => { alive = false; sub.subscription.unsubscribe(); db.removeChannel(channel) }
-  }, [loadPlayers])
+  }, [loadPlayers, loadNicknames])
 
   // Hell/Dunkel aus dem Profil uebernehmen (gespeichert im Konto)
   useEffect(() => {
@@ -125,7 +133,7 @@ export function AuthProvider({ children }) {
   }
 
   const value = {
-    ready, session, players, me, guest,
+    ready, session, players, me, guest, nicknames, reloadNicknames: loadNicknames,
     isAdmin: !!me?.is_admin,
     loggedIn: !!me,
     reloadPlayers: loadPlayers,

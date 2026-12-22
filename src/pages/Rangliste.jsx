@@ -1,5 +1,7 @@
 import Avatar from '../components/Avatar'
-import PlayerAvatar, { PlayerTitle, useLookOf, backStyle } from '../components/PlayerAvatar'
+import PlayerAvatar, { PlayerTitle, PlayerNick, useLookOf, backStyle } from '../components/PlayerAvatar'
+import { NickSheet } from '../components/Nicknames'
+import { useAuth } from '../context/AuthContext'
 import { calcYearBadges } from '../lib/badges'
 import { safeName } from '../lib/safeName'
 import { useState } from 'react'
@@ -71,6 +73,8 @@ function NeighborCard({ playerName, seatingHistory, sessions, avatars }) {
 
 export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] }) {
   const lookOf = useLookOf()
+  const { me } = useAuth()
+  const [nickFor, setNickFor] = useState(null)
   const years = [...new Set(sessions.map(s => s.date.slice(0, 4)))].sort((a, b) => b - a)
   const [yearFilter, setYearFilter] = useState(() => years.length > 0 ? years[0] : years[0])
   const [expanded, setExpanded] = useState({})
@@ -245,6 +249,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
 
   return (
     <div style={{ padding: '8px 16px 20px', maxWidth: 600, margin: '0 auto' }}>
+      {nickFor && <NickSheet target={nickFor} onClose={() => setNickFor(null)} />}
 
       {/* Live Quick Stats */}
       {quickStats && (
@@ -350,6 +355,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
               {/* Name + badges */}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 700, fontSize: '1.05rem', marginBottom: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>
+                <PlayerNick name={p.name} style={{ marginTop: -3, marginBottom: 4 }} />
                 <PlayerTitle name={p.name} style={{ marginBottom: 4 }} />
                 {(yearBadges[p.name] || []).length > 0 && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
@@ -385,6 +391,11 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
                   onClick={() => { setH2hA(p.name); setH2hB(''); setH2hOpen(true) }}>
                   ⚔ HEAD-TO-HEAD VERGLEICH
                 </button>
+                {me && me.name !== p.name && (
+                  <button data-write className="btn-ghost" style={{ width: '100%', fontSize: '0.75rem', marginBottom: '14px' }} onClick={() => setNickFor(p.name)}>
+                    🏷️ Nickname vorschlagen
+                  </button>
+                )}
 
                 {/* Stats grid */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginBottom: '10px' }}>

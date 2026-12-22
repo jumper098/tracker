@@ -5,7 +5,7 @@ import { calcSettlement } from '../lib/settlement'
 import { showToast } from '../components/Toast'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Avatar from '../components/Avatar'
-import PlayerAvatar, { PlayerTitle, useLookOf, backStyle } from '../components/PlayerAvatar'
+import PlayerAvatar, { PlayerTitle, PlayerNick, useLookOf, backStyle } from '../components/PlayerAvatar'
 import { calcYearBadges } from '../lib/badges'
 import { safeName } from '../lib/safeName'
 
@@ -584,6 +584,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                               ))}
                             </div>
                         </div>
+                        <PlayerNick name={s.player_name} style={{ marginBottom: 2 }} />
                         <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                           Buy-In: {formatEuro(s.buy_in)}
                           {s.rebuy_count > 0 && ` · ${s.rebuy_count}× Rebuy`}

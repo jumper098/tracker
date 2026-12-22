@@ -1,8 +1,19 @@
 import { ACHIEVEMENTS } from './achievements'
 
 // Freischaltbare Looks. Jeder Look haengt an einem Abzeichen (unlock = Abzeichen-ID).
+// unlock: Abzeichen-ID (String) | { wins: n } = n Abende im Plus | { crown: true } = aktueller Kronen-Traeger
+export const WIN_STEPS = { chip: 10, suits: 15, glanz: 25, blitz: 35, diamantkrone: 45 }
 export const FRAMES = [
   { id: 'gold', name: 'Gold', unlock: null },
+  { id: 'chip', name: 'Pokerchip', unlock: { wins: WIN_STEPS.chip } },
+  { id: 'suits', name: 'Kartenfarben', unlock: { wins: WIN_STEPS.suits } },
+  { id: 'glanz', name: 'Goldglanz', unlock: { wins: WIN_STEPS.glanz } },
+  { id: 'blitz', name: 'Blitz', unlock: { wins: WIN_STEPS.blitz } },
+  { id: 'diamantkrone', name: 'Diamantkrone', unlock: { wins: WIN_STEPS.diamantkrone } },
+  { id: 'krone', name: 'Monatskrone', unlock: { crown: true } },
+  { id: 'hattrick', name: 'Hat Trick', unlock: 'hat_trick' },
+  { id: 'badbeat', name: 'Bad Beat', unlock: 'bad_beat' },
+  { id: 'lorbeer', name: 'Lorbeer', unlock: 'tourney_winner' },
   { id: 'smaragd', name: 'Smaragd', unlock: 'veteran' },
   { id: 'obsidian', name: 'Obsidian', unlock: 'iron_wallet' },
   { id: 'feuer', name: 'Feuer', unlock: 'big_winner' },
@@ -11,6 +22,32 @@ export const FRAMES = [
   { id: 'diamant', name: 'Diamant', unlock: 'profit_emperor' },
   { id: 'neon', name: 'Neon', unlock: 'legend' },
 ]
+
+// Kronen-Traeger (Spieler des Monats des letzten Monats). App setzt ihn nach dem Laden der Abende.
+let crownName = null
+export const setCrownHolder = name => { crownName = name }
+export const getCrownHolder = () => crownName
+
+// Abende im Plus (Allzeit)
+export const plusNights = (name, sessions = []) => sessions.filter(s => s.player_name === name && (Number(s.cash_out) || 0) - (Number(s.buy_in) || 0) > 0).length
+
+// ctx: { owned: Set, wins: Zahl, name }
+export function isUnlocked(item, ctx) {
+  const u = item.unlock
+  if (!u) return true
+  if (typeof u === 'string') return ctx.owned.has(u)
+  if (u.wins) return ctx.wins >= u.wins
+  if (u.crown) return !!ctx.name && ctx.name === crownName
+  return false
+}
+export function lockHint(item, ctx) {
+  const u = item.unlock
+  if (!u) return ''
+  if (typeof u === 'string') return badgeName(u)
+  if (u.wins) { const left = u.wins - ctx.wins; return left === 1 ? 'noch 1 Abend im Plus' : `noch ${left} Abende im Plus` }
+  if (u.crown) return 'nur der Spieler des Monats'
+  return ''
+}
 
 export const BACKS = [
   { id: 'filz', name: 'Filz', unlock: null, css: 'linear-gradient(145deg, #1F5A3C 0%, #123524 50%, #0D2B1A 100%)' },

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import Avatar from '../components/Avatar'
-import PlayerAvatar from '../components/PlayerAvatar'
+import PlayerAvatar, { PlayerNick } from '../components/PlayerAvatar'
+import { NickInbox } from '../components/Nicknames'
 import LookEditor from '../components/LookEditor'
 import Wrapped, { wrappedStats } from '../components/Wrapped'
 import { backCss, badgeName } from '../lib/looks'
@@ -101,6 +102,7 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
 
   return (
     <div style={{ padding: '4px 16px 20px', maxWidth: 600, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <NickInbox sessions={sessions} />
       {/* Player Pass */}
       {wrapOpen && wrap && <Wrapped stats={wrap} avatars={avatars} onClose={() => setWrapOpen(false)} />}
       {wrap && (
@@ -134,6 +136,7 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
           </span>
           <div style={{ minWidth: 0 }}>
             <div className="font-display" style={{ fontSize: 30, fontWeight: 600, lineHeight: 1.1, overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div>
+            <PlayerNick name={name} style={{ fontSize: 14, marginTop: 2 }} />
             {me.look?.title && <span className="player-title" style={{ marginTop: 6 }}>{badgeName(me.look.title)}</span>}
             {firstDate && <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>Im Club seit {fmtDate(firstDate)}</div>}
             <button onClick={() => setLookOpen(true)} style={{ marginTop: 8, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, cursor: 'pointer',

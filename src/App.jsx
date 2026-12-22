@@ -1,4 +1,7 @@
 import { useState, useEffect } from 'react'
+import { setCrownHolder } from './lib/looks'
+import { crownHolder } from './lib/potm'
+import { setLatestNight } from './lib/nicks'
 import { db, fetchAll } from './lib/supabase'
 import { useAvatars } from './hooks/useAvatars'
 import { Toast, showToast } from './components/Toast'
@@ -117,6 +120,8 @@ function MainApp({ avatarApi }) {
     const { data: seatingData } = await db.from('seating_history').select('*').order('created_at', { ascending: false })
     if (seatingData) setSeatingHistory(seatingData)
     if (error) { setStatus('error'); return }
+    setCrownHolder(crownHolder(data || []))
+    setLatestNight((data || []).reduce((m, s) => (s.date > m ? s.date : m), '') || null)
     setSessions(data || [])
     // Neue Namen aus Sessions legt die Datenbank selbst als Spieler an
     reloadPlayers()

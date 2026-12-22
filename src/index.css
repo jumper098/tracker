@@ -430,3 +430,36 @@ html.guest [data-write] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .pic-alert { animation: none; } }
 .pic-hint { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 16px; border-radius: 14px; cursor: pointer;
   background: rgba(226,51,42,.10); border: 1px solid rgba(226,51,42,.45); color: var(--text-primary); }
+
+/* Neue Rahmen (animiert) */
+@property --fa { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes frameSpin { to { --fa: 360deg; } }
+@keyframes orbitSpin { to { transform: rotate(360deg); } }
+.frame-chip { background-image: repeating-conic-gradient(from var(--fa), #C0392B 0 20deg, #F5F0E6 20deg 30deg, #C0392B 30deg 45deg); animation: frameSpin 7s linear infinite; }
+.frame-suits { background-image: conic-gradient(from var(--fa), #E8C97A, #8A6B28, #E8C97A, #8A6B28, #E8C97A); animation: frameSpin 9s linear infinite; }
+.frame-glanz { background-image: linear-gradient(110deg, #7A5A1E 0%, #E8C97A 32%, #FFF8DC 48%, #E8C97A 62%, #7A5A1E 100%); background-size: 250% 100%; animation: frameFlow 2.4s linear infinite; box-shadow: 0 0 12px rgba(232,201,122,.5); }
+.frame-blitz { background-image: conic-gradient(from var(--fa), #2FE0FF, #7B5CFF, #FFFFFF, #2FE0FF, #7B5CFF, #2FE0FF); animation: frameSpin 1.8s linear infinite, blitzFlick 2.6s steps(1) infinite; }
+@keyframes blitzFlick { 0%, 100% { box-shadow: 0 0 6px rgba(47,224,255,.45); } 6% { box-shadow: 0 0 20px rgba(255,255,255,.95); } 9% { box-shadow: 0 0 4px rgba(47,224,255,.3); } 13% { box-shadow: 0 0 18px rgba(123,92,255,.95); } 17% { box-shadow: 0 0 6px rgba(47,224,255,.45); } }
+.frame-diamantkrone { background-image: conic-gradient(from var(--fa), #E6F8FF, #8FD3FF, #FFFFFF, #C9B6FF, #8FD3FF, #E6F8FF); animation: frameSpin 4s linear infinite; box-shadow: 0 0 16px rgba(143,211,255,.65); }
+.frame-krone { background-image: linear-gradient(135deg, #FFF3C4, #E8C97A 40%, #B8892E 70%, #FFF3C4); box-shadow: 0 0 14px rgba(232,201,122,.6); }
+.frame-hattrick { background-image: conic-gradient(from var(--fa), #FFE08A, #FF8A2A, #E2332A, #FF8A2A, #FFE08A); animation: frameSpin 3s linear infinite; }
+.frame-badbeat { background-image: linear-gradient(135deg, #B9BEC3 0%, #3A3D40 30%, #D9DDE1 34%, #3A3D40 38%, #8A8F94 62%, #E8EBEE 66%, #3A3D40 70%, #9AA0A6 100%); animation: badPulse 2.6s ease-in-out infinite; }
+@keyframes badPulse { 0%, 100% { box-shadow: 0 0 0 rgba(226,51,42,0); } 50% { box-shadow: 0 0 16px rgba(226,51,42,.85); } }
+.frame-lorbeer { background-image: linear-gradient(135deg, #A8D672, #3C8D4A 45%, #E8C97A 55%, #2E6B3A); }
+.frame-orbit { position: absolute; inset: 0; pointer-events: none; line-height: 1; animation: orbitSpin 10s linear infinite; }
+.frame-orbit > span { position: absolute; left: 50%; top: 50%; width: 1.2em; height: 1.2em; margin: -.6em 0 0 -.6em; display: flex; align-items: center; justify-content: center; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.orbit-suits > span:nth-child(odd) { color: #F5F0E6; }
+.orbit-suits > span:nth-child(even) { color: #E2332A; }
+.orbit-hattrick { animation-duration: 4s; }
+.orbit-lorbeer { animation-duration: 14s; }
+.orbit-lorbeer > span:nth-child(1) { color: #F2D68C; } .orbit-lorbeer > span:nth-child(2) { color: #FF6FA8; } .orbit-lorbeer > span:nth-child(3) { color: #7BD8A0; } .orbit-lorbeer > span:nth-child(4) { color: #8FD3FF; } .orbit-lorbeer > span:nth-child(5) { color: #FFB347; }
+.frame-crown { position: absolute; top: -.55em; left: -.15em; line-height: 1; transform: rotate(-22deg); filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); pointer-events: none; }
+.crown-blitz { top: auto; bottom: -.2em; left: auto; right: -.25em; transform: none; animation: blitzZap 2.6s steps(1) infinite; }
+@keyframes blitzZap { 0%, 100% { opacity: 1; } 7%, 14% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .frame-orbit, .frame-crown { animation: none !important; } }
+
+/* Nicknames */
+.player-nick { display: block; font: italic 500 12px 'Inter', sans-serif; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; margin-top: 1px; }
+.player-nick.sieger { color: var(--gold); }
+.nick-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); color: var(--text-primary); font-family: 'Inter', sans-serif; }
+.nick-card.winner { background: linear-gradient(135deg, rgba(var(--gold-rgb),.18), rgba(var(--gold-rgb),.04)); border-color: rgba(var(--gold-rgb),.4); }
