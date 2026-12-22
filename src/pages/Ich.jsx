@@ -105,17 +105,6 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
       <NickInbox sessions={sessions} />
       {/* Player Pass */}
       {wrapOpen && wrap && <Wrapped stats={wrap} avatars={avatars} onClose={() => setWrapOpen(false)} />}
-      {wrap && (
-        <button onClick={() => setWrapOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 22, border: '1px solid rgba(232,201,122,.35)', cursor: 'pointer', textAlign: 'left',
-          background: 'radial-gradient(circle at 90% 0%, rgba(255,79,216,.35), transparent 50%), radial-gradient(circle at 0% 100%, rgba(47,168,224,.3), transparent 55%), linear-gradient(145deg, #241446, #0B0617)', color: '#F3EBD6', fontFamily: 'Inter, sans-serif' }}>
-          <span style={{ fontSize: 30 }}>✦</span>
-          <span style={{ flex: 1 }}>
-            <span style={{ display: 'block', fontSize: 11, letterSpacing: '.16em', textTransform: 'uppercase', fontWeight: 600, color: 'rgba(243,235,214,.7)' }}>Jahresrückblick</span>
-            <span className="font-display" style={{ display: 'block', fontSize: 20, marginTop: 2 }}>Dein Pokerjahr {wrap.year}</span>
-          </span>
-          <span style={{ fontSize: 22 }}>›</span>
-        </button>
-      )}
       {lookOpen && <LookEditor sessions={sessions} tournaments={tournaments} avatars={avatars} onClose={() => setLookOpen(false)} />}
       <section className={'hero ' + backClass(me.look?.back, me.name)} style={{ padding: '20px 20px 16px', '--hero': backCss(me.look?.back, me.name) }} aria-label="Dein Player Pass">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
@@ -187,6 +176,17 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
           </button>
         )
       })()}
+      {wrap && (
+        <button onClick={() => setWrapOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 22, border: '1px solid rgba(232,201,122,.35)', cursor: 'pointer', textAlign: 'left',
+          background: 'radial-gradient(circle at 90% 0%, rgba(255,79,216,.35), transparent 50%), radial-gradient(circle at 0% 100%, rgba(47,168,224,.3), transparent 55%), linear-gradient(145deg, #241446, #0B0617)', color: '#F3EBD6', fontFamily: 'Inter, sans-serif' }}>
+          <span style={{ fontSize: 30 }}>✦</span>
+          <span style={{ flex: 1 }}>
+            <span style={{ display: 'block', fontSize: 11, letterSpacing: '.16em', textTransform: 'uppercase', fontWeight: 600, color: 'rgba(243,235,214,.7)' }}>Jahresrückblick</span>
+            <span className="font-display" style={{ display: 'block', fontSize: 20, marginTop: 2 }}>Dein Pokerjahr {wrap.year}</span>
+          </span>
+          <span style={{ fontSize: 22 }}>›</span>
+        </button>
+      )}
 
       <div className="seg" role="tablist" style={{ margin: 0 }}>
         {[['uebersicht', 'Übersicht'], ['abzeichen', `Abzeichen · ${unlocked.length}`], ['verlauf', 'Verlauf']].map(([id, l]) => (
