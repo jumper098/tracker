@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import ThemeToggle from './ThemeToggle'
+import CardPad from './CardPad'
 import PlayerAvatar from './PlayerAvatar'
 import Avatar, { safeName } from './Avatar'
 import { showToast } from './Toast'
@@ -64,13 +65,13 @@ function MyProfile({ me, isAdmin, sessions, avatars, onUploadAvatar, onRename, s
   const profit = mine.reduce((sum, s) => sum + (s.cash_out - s.buy_in), 0)
 
   async function savePin() {
-    if (!/^\d{4,6}$/.test(pin)) { showToast('⚠ Die PIN hat 4 bis 6 Ziffern'); return }
-    try { await setPin(pin); showToast('✓ PIN gespeichert'); setPinOpen(false); setPinValue('') }
+    if (!/^\d{4}$/.test(pin)) { showToast('⚠ Der Code hat 4 Ziffern'); return }
+    try { await setPin(pin); showToast('✓ Code gespeichert'); setPinOpen(false); setPinValue('') }
     catch (e) { showToast('⚠ ' + e.message) }
   }
 
   async function dropPin() {
-    try { await removePin(); showToast('✓ PIN entfernt, Profil ist wieder offen') }
+    try { await removePin(); showToast('✓ Code entfernt, Profil ist wieder offen') }
     catch (e) { showToast('⚠ ' + e.message) }
   }
 
@@ -101,22 +102,33 @@ function MyProfile({ me, isAdmin, sessions, avatars, onUploadAvatar, onRename, s
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 20 }}>
-        {pinOpen ? (
-          <div style={{ display: 'flex', gap: 8 }}>
-            <input className="input-field" type="password" inputMode="numeric" maxLength={6} placeholder="Neue PIN (4–6 Ziffern)"
-              value={pin} onChange={e => setPinValue(e.target.value.replace(/\D/g, '').slice(0, 6))} autoFocus
-              style={{ textAlign: 'center', letterSpacing: '0.4em' }} />
-            <button className="btn-gold" style={{ padding: '10px 16px' }} onClick={savePin}>✓</button>
+        <div className="card" style={{ padding: '12px 14px', textAlign: 'left' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <span aria-hidden="true" style={{ fontSize: '1.2rem' }}>{me.has_pin ? '🔒' : '🔓'}</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>Code fürs Profil</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                {me.has_pin ? 'Aktiv: nur mit deinem Code kommt man rein.' : 'Aus: jeder kann dein Profil antippen.'}
+                {isAdmin && ' Als Admin brauchst du immer einen.'}
+              </div>
+            </div>
+            {!pinOpen && (
+              <button className="btn-ghost" style={{ padding: '8px 12px', fontSize: '0.8rem', whiteSpace: 'nowrap' }} onClick={() => setPinOpen(true)}>
+                {me.has_pin ? 'Ändern' : 'Festlegen'}
+              </button>
+            )}
           </div>
-        ) : (
-          <button className="btn-ghost" onClick={() => setPinOpen(true)}>🔒 {me.has_pin ? 'PIN ändern' : 'PIN festlegen (optional)'}</button>
-        )}
-        {me.has_pin && !isAdmin && !pinOpen && (
-          <button className="btn-ghost" onClick={dropPin}>🔓 PIN entfernen</button>
-        )}
-        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-          {me.has_pin ? 'Dein Profil ist mit PIN geschützt.' : 'Ohne PIN kann jeder dein Profil auswählen.'}
-          {isAdmin && ' Als Admin brauchst du immer eine PIN.'}
+          {pinOpen && (
+            <div style={{ marginTop: 12 }}>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', textAlign: 'center', marginBottom: 6 }}>Neuer Code: 4 Ziffern</div>
+              <CardPad value={pin} onChange={setPinValue} onSubmit={savePin} max={4} dots={4} />
+              <button className="btn-ghost" style={{ width: '100%', marginTop: 12 }} onClick={() => { setPinOpen(false); setPinValue('') }}>Abbrechen</button>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 6 }}>Vergessen? Der Admin kann ihn zurücksetzen.</div>
+            </div>
+          )}
+          {me.has_pin && !isAdmin && !pinOpen && (
+            <button className="link-btn" style={{ marginTop: 8, padding: '6px 0 0', fontSize: '0.8rem', color: 'var(--text-muted)' }} onClick={dropPin}>Code entfernen</button>
+          )}
         </div>
         <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', marginTop: 4 }}>
           <div style={{ flex: 1, minWidth: 0 }}>

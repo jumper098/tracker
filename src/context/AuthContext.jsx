@@ -68,7 +68,7 @@ export function AuthProvider({ children }) {
       if (error && /invalid/i.test(error.message) && pin.length >= 6) {
         ;({ error } = await db.auth.signInWithPassword({ email, password: pin }))
       }
-      if (error) throw new Error(/invalid/i.test(error.message) ? 'PIN falsch' : error.message)
+      if (error) throw new Error(/invalid/i.test(error.message) ? 'Code falsch' : error.message)
     } else if (player.user_id) {
       const { error } = await db.auth.signInWithPassword({ email, password: openPassword(player.id) })
       if (error) throw new Error('Login fehlgeschlagen: ' + error.message)

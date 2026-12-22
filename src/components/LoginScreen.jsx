@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import PlayerAvatar from './PlayerAvatar'
+import CardPad from './CardPad'
 import Avatar from './Avatar'
 import ThemeToggle from './ThemeToggle'
 import InstallHint from './InstallHint'
@@ -138,38 +139,40 @@ function PinPanel({ player, avatars, onBack, signIn }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  async function submit() {
+  async function submit(code = pin) {
     setError('')
-    if (!/^\d{4,6}$/.test(pin)) { setError('Die PIN hat 4 bis 6 Ziffern'); return }
+    if (!/^\d{4,6}$/.test(code)) { setError('Der Code hat 4 Ziffern'); return }
     setBusy(true)
-    try { await signIn(player, pin) } catch (e) { setError(e.message); setBusy(false) }
+    try { await signIn(player, code) } catch (e) { setError(e.message); setBusy(false) }
+  }
+
+  // Bei 4 Ziffern direkt pruefen. Aeltere, laengere PINs: einfach weitertippen und ✓ druecken.
+  function change(v) {
+    setError('')
+    setPin(v)
+    if (v.length === 4) submit(v)
   }
 
   return (
     <div style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-      <div className="card" style={{ width: '100%', maxWidth: 360, padding: '32px 26px', textAlign: 'center' }}>
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
-          <Avatar name={player.name} avatars={avatars} size={92} />
+      <div className="card" style={{ width: '100%', maxWidth: 360, padding: '28px 22px', textAlign: 'center' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
+          <Avatar name={player.name} avatars={avatars} size={76} />
         </div>
-        <div style={{ fontSize: '1.4rem', marginBottom: 4 }}>{player.name}</div>
-        <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: 22 }}>🔒 PIN eingeben</div>
+        <div style={{ fontSize: '1.3rem', marginBottom: 2 }}>{player.name}</div>
+        <div style={{ color: 'var(--text-muted)', fontSize: '0.88rem', marginBottom: 16 }}>🔒 Code eingeben</div>
 
-        <input className="input-field" type="password" inputMode="numeric" autoComplete="off" autoFocus
-          maxLength={6} placeholder="PIN" value={pin}
-          onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-          onKeyDown={e => e.key === 'Enter' && submit()}
-          style={{ textAlign: 'center', fontSize: '1.6rem', letterSpacing: '0.5em', marginBottom: 12 }} />
+        <CardPad value={pin} onChange={change} onSubmit={() => submit()} max={6} dots={4} busy={busy} error={!!error} />
 
-        {error && <div style={{ color: 'var(--neg)', fontSize: '0.85rem', marginBottom: 12 }}>✕ {error}</div>}
+        <div style={{ minHeight: 22, marginTop: 12 }}>
+          {error && <div style={{ color: 'var(--neg)', fontSize: '0.85rem' }}>✕ {error}</div>}
+        </div>
 
-        <button className="btn-gold" style={{ width: '100%' }} onClick={submit} disabled={busy}>
-          {busy ? '…' : '♠ Einloggen'}
-        </button>
-        <button className="btn-ghost" style={{ width: '100%', marginTop: 10 }} onClick={onBack} disabled={busy}>
+        <button className="btn-ghost" style={{ width: '100%', marginTop: 6 }} onClick={onBack} disabled={busy}>
           ← Anderer Spieler
         </button>
-        <div style={{ marginTop: 18, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-          PIN vergessen? Der Admin kann dein Profil zurücksetzen.
+        <div style={{ marginTop: 14, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+          Code vergessen? Der Admin kann dein Profil zurücksetzen.
         </div>
       </div>
     </div>
