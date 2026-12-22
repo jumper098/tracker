@@ -3,7 +3,7 @@ import { db } from '../lib/supabase'
 import { formatEuroSign } from '../lib/helpers'
 import { showToast } from '../components/Toast'
 import Avatar from '../components/Avatar'
-import PlayerAvatar, { PlayerTitle, PlayerNick, useLookOf, backStyle } from '../components/PlayerAvatar'
+import PlayerAvatar, { PlayerTitle, PlayerNick, useLookOf, backStyle, backAnim } from '../components/PlayerAvatar'
 import PlayerPicker from '../components/PlayerPicker'
 import { calcYearBadges } from '../lib/badges'
 import { calcMonthRanking, calcPlayerOfMonth } from '../lib/potm'
@@ -630,7 +630,7 @@ function LiveSession({ players, avatars = {}, sessions = [], onEnd, onBack }) {
         const seatInfo = seatResult?.find(s => s.name === p.name)
         const back = backStyle(lookOf(p.name))
         return (
-          <div key={p.name} className="card" style={{ marginBottom:'10px', padding:'16px',
+          <div key={p.name} className={'card ' + backAnim(lookOf(p.name))} style={{ marginBottom:'10px', padding:'16px',
             border:`1px solid ${hasCashout ? 'rgba(var(--pos-rgb),0.45)' : back ? 'rgba(var(--gold-rgb),0.25)' : 'rgba(var(--fg-rgb),0.08)'}`,
             background: hasCashout ? 'rgba(var(--pos-rgb),0.05)' : undefined, ...(back || {}) }}>
 

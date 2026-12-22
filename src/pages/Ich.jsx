@@ -4,7 +4,7 @@ import PlayerAvatar, { PlayerNick } from '../components/PlayerAvatar'
 import { NickInbox } from '../components/Nicknames'
 import LookEditor from '../components/LookEditor'
 import Wrapped, { wrappedStats } from '../components/Wrapped'
-import { backCss, badgeName } from '../lib/looks'
+import { backCss, backClass, badgeName } from '../lib/looks'
 import { useAuth } from '../context/AuthContext'
 import { ACHIEVEMENTS } from '../lib/achievements'
 
@@ -117,7 +117,7 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
         </button>
       )}
       {lookOpen && <LookEditor sessions={sessions} tournaments={tournaments} avatars={avatars} onClose={() => setLookOpen(false)} />}
-      <section className="hero" style={{ padding: '20px 20px 16px', '--hero': backCss(me.look?.back) }} aria-label="Dein Player Pass">
+      <section className={'hero ' + backClass(me.look?.back, me.name)} style={{ padding: '20px 20px 16px', '--hero': backCss(me.look?.back, me.name) }} aria-label="Dein Player Pass">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <span className="section-label" style={{ margin: 0, color: 'var(--text-muted)' }}>Dein Player Pass</span>
           <select aria-label="Zeitraum" value={range} onChange={e => setRange(e.target.value)} style={{

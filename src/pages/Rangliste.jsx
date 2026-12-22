@@ -1,5 +1,5 @@
 import Avatar from '../components/Avatar'
-import PlayerAvatar, { PlayerTitle, PlayerNick, useLookOf, backStyle } from '../components/PlayerAvatar'
+import PlayerAvatar, { PlayerTitle, PlayerNick, useLookOf, backStyle, backAnim } from '../components/PlayerAvatar'
 import { NickSheet } from '../components/Nicknames'
 import { useAuth } from '../context/AuthContext'
 import { calcYearBadges } from '../lib/badges'
@@ -334,7 +334,7 @@ export default function Rangliste({ sessions, avatars = {}, seatingHistory = [] 
         const isOpen = expanded[p.name]
         const back = backStyle(lookOf(p.name))
         return (
-          <div key={p.name} className="card" style={{ marginBottom: '10px', padding: '0', cursor: 'pointer', ...(back ? { ...back, borderColor: 'rgba(var(--gold-rgb),0.25)' } : {}) }}
+          <div key={p.name} className={'card ' + backAnim(lookOf(p.name))} style={{ marginBottom: '10px', padding: '0', cursor: 'pointer', ...(back ? { ...back, borderColor: 'rgba(var(--gold-rgb),0.25)' } : {}) }}
             onClick={() => toggleExpand(p.name)}>
 
             {/* Always visible */}

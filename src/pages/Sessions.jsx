@@ -5,7 +5,7 @@ import { calcSettlement } from '../lib/settlement'
 import { showToast } from '../components/Toast'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Avatar from '../components/Avatar'
-import PlayerAvatar, { PlayerTitle, PlayerNick, useLookOf, backStyle } from '../components/PlayerAvatar'
+import PlayerAvatar, { PlayerTitle, PlayerNick, useLookOf, backStyle, backAnim } from '../components/PlayerAvatar'
 import { calcYearBadges } from '../lib/badges'
 import { safeName } from '../lib/safeName'
 
@@ -565,7 +565,7 @@ export default function Sessions({ sessions, onRefresh, avatars = {} }) {
                   const profit = s.cash_out - s.buy_in
                   const back = backStyle(lookOf(s.player_name))
                   return (
-                    <div key={s.id} style={{
+                    <div key={s.id} className={backAnim(lookOf(s.player_name))} style={{
                       display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px',
                       padding: '10px 12px', borderRadius: 12, margin: '6px 0',
                       background: 'rgba(var(--fg-rgb),0.025)', border: '1px solid rgba(var(--fg-rgb),0.06)',

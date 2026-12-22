@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import Avatar from './Avatar'
 import { AuthContext } from '../context/AuthContext'
-import { badgeName, backCss, getCrownHolder } from '../lib/looks'
+import { badgeName, backCss, backClass, getCrownHolder } from '../lib/looks'
 import { activeNick } from '../lib/nicks'
 
 // Look eines Spielers (Rahmen, Kartenruecken, Titel) aus der Spielerliste
@@ -15,7 +15,7 @@ export function useLook(name) {
 export function useLookOf() {
   const ctx = useContext(AuthContext)
   const rows = ctx?.players || []
-  return name => rows.find(x => x.name === name)?.look || {}
+  return name => ({ ...(rows.find(x => x.name === name)?.look || {}), who: name })
 }
 
 // Kartenruecken als Hintergrund einer Spielerzeile/-karte (nur wenn gewaehlt).
@@ -23,7 +23,7 @@ export function useLookOf() {
 export function backStyle(look) {
   if (!look?.back) return null
   return {
-    background: 'linear-gradient(90deg, rgba(0,0,0,.30), rgba(0,0,0,.10)), ' + backCss(look.back),
+    background: 'linear-gradient(90deg, rgba(0,0,0,.30), rgba(0,0,0,.10)), ' + backCss(look.back, look.who),
     color: '#F3EBD6',
     '--text-primary': '#F3EBD6',
     '--text-muted': 'rgba(243,235,214,.68)',
@@ -31,6 +31,9 @@ export function backStyle(look) {
     '--neg': '#F08A80',
   }
 }
+
+// Klasse fuer bewegte Kartenruecken (leer, wenn keiner gewaehlt oder er sich nicht bewegt)
+export const backAnim = look => look?.back ? backClass(look.back, look.who) : ''
 
 // Verzierungen um den Rahmen: kreisende Symbole oder eine Krone
 const ORBIT = { suits: ['♠', '♥', '♦', '♣'], hattrick: ['🔥', '🔥', '🔥'], lorbeer: ['✦', '✦', '✦', '✦', '✦'] }

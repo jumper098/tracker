@@ -3,7 +3,7 @@ import PlayerAvatar from './PlayerAvatar'
 import { useAuth } from '../context/AuthContext'
 import { db } from '../lib/supabase'
 import { showToast } from './Toast'
-import { FRAMES, BACKS, backCss, badgesFor, badgeName, plusNights, isUnlocked, lockHint, unlockReason } from '../lib/looks'
+import { FRAMES, BACKS, backCss, backClass, badgesFor, badgeName, plusNights, isUnlocked, lockHint, unlockReason } from '../lib/looks'
 import { ACHIEVEMENTS } from '../lib/achievements'
 
 const LOCK = <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -18,7 +18,9 @@ export default function LookEditor({ sessions = [], tournaments = [], avatars, o
   const wins = useMemo(() => me ? plusNights(me.name, sessions) : 0, [me, sessions])
   if (!me) return null
 
-  const ctx = { owned, wins, name: me.name }
+  const ym = new Date().toISOString().slice(0, 7)
+  const monthPlayed = sessions.some(s => s.player_name === me.name && String(s.date || '').startsWith(ym))
+  const ctx = { owned, wins, name: me.name, monthPlayed }
   const isOpen = item => isUnlocked(item, ctx)
   const titles = ACHIEVEMENTS.filter(a => !a.meta || owned.has(a.id))
   const count = [...FRAMES, ...BACKS].filter(isOpen).length + owned.size
@@ -59,7 +61,7 @@ export default function LookEditor({ sessions = [], tournaments = [], avatars, o
         </div>
 
         {/* Vorschau: so sehen dich die anderen */}
-        <div className="hero" style={{ '--hero': backCss(look.back), padding: 18, display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16 }}>
+        <div className={'hero ' + backClass(look.back)} style={{ '--hero': backCss(look.back), padding: 18, display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16 }}>
           <PlayerAvatar name={me.name} avatars={avatars} size={64} frame={look.frame} gap="rgba(0,0,0,.35)" />
           <div style={{ minWidth: 0 }}>
             <div className="font-display" style={{ fontSize: '1.3rem', color: '#F3EBD6' }}>{me.name}</div>
@@ -82,7 +84,7 @@ export default function LookEditor({ sessions = [], tournaments = [], avatars, o
           ))}
           {tab === 'back' && BACKS.map(b => (
             <Tile key={b.id} open={isOpen(b)} active={look.back === b.id} onClick={() => setLook({ ...look, back: b.id })} label={b.name} hint={lockHint(b, ctx)} why={unlockReason(b)}>
-              <span style={{ width: '100%', height: 50, borderRadius: 10, background: b.css, border: '1px solid rgba(232,201,122,.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(232,201,122,.5)', fontSize: 20 }}>♠</span>
+              <span className={b.anim ? 'back-anim back-' + b.anim : ''} style={{ width: '100%', height: 50, borderRadius: 10, background: b.css, border: '1px solid rgba(232,201,122,.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(232,201,122,.5)', fontSize: 20 }}>♠</span>
             </Tile>
           ))}
           {tab === 'title' && (
