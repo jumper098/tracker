@@ -31,7 +31,12 @@ export default function LoginScreen({ avatars }) {
     setError('')
     if (p.has_pin) { setPicked(p); return }
     setBusyId(p.id)
-    try { await signIn(p) } catch (e) { setError(p.name + ': ' + e.message); setBusyId(null) }
+    try { await signIn(p) } catch (e) {
+      setBusyId(null)
+      // Sicherheitsnetz: Profil hat doch einen Code (Schloss fehlt in der DB) -> Code abfragen
+      if (/invalid/i.test(e.message)) { setPicked({ ...p, has_pin: true }); return }
+      setError(p.name + ': ' + e.message)
+    }
   }
 
   // Sortierung nach Aktivitaet: Abende der letzten 3 Monate, danach Abende insgesamt

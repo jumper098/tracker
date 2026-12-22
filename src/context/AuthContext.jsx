@@ -86,18 +86,36 @@ export function AuthProvider({ children }) {
     leaveGuest()
   }
 
-  // Optionale PIN für das eigene Profil
+  // has_pin in der DB setzen, mit bis zu 3 Versuchen (schlechtes Netz)
+  async function markHasPin(has) {
+    let last = null
+    for (let i = 0; i < 3; i++) {
+      const { error } = await db.rpc('set_has_pin', { p_has: has })
+      if (!error) return
+      last = error
+      await new Promise(r => setTimeout(r, 600 * (i + 1)))
+    }
+    throw new Error(last?.message || 'Speichern fehlgeschlagen')
+  }
+
+  // Optionaler Code fuer das eigene Profil. Erst Passwort, dann Schloss in der DB.
+  // Klappt das Schloss nicht, wird das Passwort zurueckgesetzt, damit niemand ausgesperrt ist.
   async function setPin(newPin) {
     const { error } = await db.auth.updateUser({ password: pinPassword(me.id, newPin) })
     if (error) throw new Error(error.message)
-    await db.rpc('set_has_pin', { p_has: true })
+    try { await markHasPin(true) }
+    catch (e) {
+      if (!me.has_pin) await db.auth.updateUser({ password: openPassword(me.id) })
+      throw new Error('Nicht gespeichert, bitte nochmal versuchen')
+    }
     await loadPlayers()
   }
 
   async function removePin() {
     const { error } = await db.auth.updateUser({ password: openPassword(me.id) })
     if (error) throw new Error(error.message)
-    await db.rpc('set_has_pin', { p_has: false })
+    try { await markHasPin(false) }
+    catch (e) { throw new Error('Nicht ganz gespeichert, bitte nochmal „Code entfernen“ tippen') }
     await loadPlayers()
   }
 
