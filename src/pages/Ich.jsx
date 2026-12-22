@@ -4,7 +4,7 @@ import PlayerAvatar, { PlayerNick } from '../components/PlayerAvatar'
 import { NickInbox } from '../components/Nicknames'
 import LookEditor from '../components/LookEditor'
 import Wrapped, { wrappedStats } from '../components/Wrapped'
-import { backCss, backClass, badgeName } from '../lib/looks'
+import { backCss, backClass, badgeName, FRAMES, BACKS, badgesFor, plusNights, isUnlocked } from '../lib/looks'
 import { useAuth } from '../context/AuthContext'
 import { ACHIEVEMENTS } from '../lib/achievements'
 
@@ -139,8 +139,6 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
             <PlayerNick name={name} style={{ fontSize: 14, marginTop: 2 }} />
             {me.look?.title && <span className="player-title" style={{ marginTop: 6 }}>{badgeName(me.look.title)}</span>}
             {firstDate && <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>Im Club seit {fmtDate(firstDate)}</div>}
-            <button onClick={() => setLookOpen(true)} style={{ marginTop: 8, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, cursor: 'pointer',
-              background: 'rgba(232,201,122,.14)', border: '1px solid rgba(232,201,122,.4)', color: '#E8C97A', font: "600 12px 'Inter', sans-serif" }}>✦ Look anpassen</button>
           </div>
         </div>
 
@@ -162,6 +160,31 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
           </div>
         </div>
       </section>
+      {/* Dein Look: eigene, grosse Karte unter dem Player Pass */}
+      {(() => {
+        const owned = badgesFor(name, sessions, tournaments)
+        const ym = new Date().toISOString().slice(0, 7)
+        const ctx = { owned, wins: plusNights(name, sessions), name, monthPlayed: sessions.some(s => s.player_name === name && String(s.date || '').startsWith(ym)) }
+        const all = [...FRAMES, ...BACKS]
+        const open = all.filter(x => isUnlocked(x, ctx)).length
+        return (
+          <button onClick={() => setLookOpen(true)} className={backClass(me.look?.back, me.name)} aria-label="Look anpassen"
+            style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '18px 18px', borderRadius: 22, cursor: 'pointer', textAlign: 'left', width: '100%',
+              background: 'linear-gradient(90deg, rgba(0,0,0,.45), rgba(0,0,0,.15)), ' + backCss(me.look?.back, me.name),
+              border: '1px solid rgba(232,201,122,.55)', boxShadow: '0 14px 30px -16px rgba(0,0,0,.7)', color: '#F3EBD6', fontFamily: 'Inter, sans-serif' }}>
+            <PlayerAvatar name={name} avatars={avatars} size={56} gap="rgba(0,0,0,.35)" />
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: 'block', fontSize: 11, letterSpacing: '.14em', textTransform: 'uppercase', fontWeight: 600, color: 'rgba(243,235,214,.75)', whiteSpace: 'nowrap' }}>Rahmen · Rücken · Titel</span>
+              <span className="font-display" style={{ display: 'block', fontSize: 21, marginTop: 2, color: '#F3EBD6' }}>Dein Look</span>
+              <span style={{ display: 'block', marginTop: 8, height: 5, borderRadius: 3, background: 'rgba(255,255,255,.14)', overflow: 'hidden' }}>
+                <span style={{ display: 'block', height: '100%', width: Math.round(open / all.length * 100) + '%', background: 'linear-gradient(90deg, #C9A84C, #F2D68C)' }} />
+              </span>
+              <span style={{ display: 'block', marginTop: 5, fontSize: 12, color: 'rgba(243,235,214,.8)', whiteSpace: 'nowrap' }}>{open} von {all.length} freigeschaltet</span>
+            </span>
+            <span style={{ padding: '9px 14px', borderRadius: 999, background: 'linear-gradient(135deg, #F2D68C, #C9A84C)', color: '#1A1407', font: "700 13px 'Inter', sans-serif", whiteSpace: 'nowrap' }}>Anpassen</span>
+          </button>
+        )
+      })()}
 
       <div className="seg" role="tablist" style={{ margin: 0 }}>
         {[['uebersicht', 'Übersicht'], ['abzeichen', `Abzeichen · ${unlocked.length}`], ['verlauf', 'Verlauf']].map(([id, l]) => (
