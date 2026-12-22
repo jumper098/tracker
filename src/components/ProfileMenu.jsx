@@ -23,11 +23,16 @@ export default function ProfileMenu({ sessions, avatars, onUploadAvatar, onDelet
     )
   }
   if (!me) return null
+  // Rotes Rufzeichen, solange der eingeloggte Spieler kein Profilbild hat (erst wenn Bilder geladen sind)
+  const noPic = !!avatars && Object.keys(avatars).length > 0 && !avatars[safeName(me.name)]
 
   return (
     <>
-      <button aria-label="Mein Profil" onClick={() => { if (onAvatarClick) onAvatarClick(); else { setOpen(true); setView('me') } }} style={{ ...chipStyle, padding: 0, borderRadius: '50%', background: 'none', border: 'none', lineHeight: 0 }}>
+      <button aria-label={noPic ? 'Mein Profil – noch kein Profilbild' : 'Mein Profil'}
+        onClick={() => { if (onAvatarClick && !noPic) onAvatarClick(); else { setOpen(true); setView('me') } }}
+        style={{ ...chipStyle, padding: 0, borderRadius: '50%', background: 'none', border: 'none', lineHeight: 0, position: 'relative' }}>
         <PlayerAvatar name={me.name} avatars={avatars} size={38} />
+        {noPic && <span className="pic-alert" aria-hidden="true">!</span>}
       </button>
 
       {open && (
@@ -75,8 +80,22 @@ function MyProfile({ me, isAdmin, sessions, avatars, onUploadAvatar, onRename, s
     catch (e) { showToast('⚠ ' + e.message) }
   }
 
+  const noPic = !avatars?.[safeName(me.name)]
+  const upload = e => { if (e.target.files[0]) { onUploadAvatar(me.name, e.target.files[0]); e.target.value = '' } }
+
   return (
     <div style={{ textAlign: 'center' }}>
+      {noPic && (
+        <label className="pic-hint">
+          <span className="pic-alert static" aria-hidden="true">!</span>
+          <span style={{ flex: 1, textAlign: 'left' }}>
+            <span style={{ display: 'block', fontWeight: 600, fontSize: '0.9rem' }}>Du hast noch kein Profilbild</span>
+            <span style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>Tippe hier und lade eins hoch, damit dich alle erkennen.</span>
+          </span>
+          <span aria-hidden="true" style={{ fontSize: '1.2rem' }}>📷</span>
+          <input type="file" accept="image/*" style={{ display: 'none' }} onChange={upload} />
+        </label>
+      )}
       <label style={{ cursor: 'pointer', display: 'inline-block', position: 'relative' }}>
         <Avatar name={me.name} avatars={avatars} size={88} />
         <input type="file" accept="image/*" style={{ display: 'none' }}
